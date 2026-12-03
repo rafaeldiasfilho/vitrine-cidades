@@ -71,3 +71,47 @@ test("search: inner double spaces are collapsed and offers keep their price date
   assert.equal(searchResult.code, "SUCCESS_OFFERS_FOUND");
   searchResult.offers.forEach((offer) => assert.match(offer.priceUpdatedOn, /^\d{4}-\d{2}-\d{2}$/));
 });
+
+test("cheapest tag: same dish in two or more places marks the lowest price and the saving", () => {
+  const { annotateCheapestFoodMatches } = require("../src/price_comparison_logic.js");
+  const matches = [
+    { businessSlug: "a", businessName: "A", product: { productName: "X-salada", priceCents: 1800 } },
+    { businessSlug: "b", businessName: "B", product: { productName: "x-salada ", priceCents: 1500 } },
+    { businessSlug: "c", businessName: "C", product: { productName: "Coxinha", priceCents: 600 } },
+    { businessSlug: "d", businessName: "D", product: { productName: "X-Salada", priceCents: 2000 } }
+  ];
+  const annotated = annotateCheapestFoodMatches(matches);
+  assert.equal(annotated.length, 4);
+  assert.deepEqual(annotated.map((match) => Boolean(match.isCheapest)), [false, true, false, false]);
+  assert.equal(annotated[1].savingCents, 500);
+  assert.equal(annotated[2].savingCents, undefined);
+  assert.deepEqual(annotateCheapestFoodMatches([]), []);
+  assert.deepEqual(annotateCheapestFoodMatches(null), []);
+});
+
+test("cheapest tag: a tie or a single business does not mark anything", () => {
+  const { annotateCheapestFoodMatches } = require("../src/price_comparison_logic.js");
+  const tie = [
+    { businessSlug: "a", businessName: "A", product: { productName: "Suco", priceCents: 900 } },
+    { businessSlug: "b", businessName: "B", product: { productName: "Suco", priceCents: 900 } }
+  ];
+  assert.ok(annotateCheapestFoodMatches(tie).every((match) => !match.isCheapest));
+  const sameBusiness = [
+    { businessSlug: "a", businessName: "A", product: { productName: "Suco", priceCents: 900 } },
+    { businessSlug: "a", businessName: "A", product: { productName: "Suco", priceCents: 700 } }
+  ];
+  assert.ok(annotateCheapestFoodMatches(sameBusiness).every((match) => !match.isCheapest));
+});
+
+// 2026-12-02, bug (blind gate, package 3): a sold-out dish could still be marked "menor preço".
+test("bug sold-out dish marked as cheapest: sold-out products are left out of the comparison", () => {
+  const { annotateCheapestFoodMatches } = require("../src/price_comparison_logic.js");
+  const matches = [
+    { businessSlug: "a", businessName: "A", product: { productName: "Refrigerante lata", priceCents: 600 } },
+    { businessSlug: "b", businessName: "B", product: { productName: "Refrigerante lata", priceCents: 500, soldOut: true } },
+    { businessSlug: "c", businessName: "C", product: { productName: "Refrigerante lata", priceCents: 550 } }
+  ];
+  const annotated = annotateCheapestFoodMatches(matches);
+  assert.deepEqual(annotated.map((match) => Boolean(match.isCheapest)), [false, false, true]);
+  assert.equal(annotated[2].placesCount, 2);
+});

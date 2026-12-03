@@ -98,6 +98,9 @@ var DEMO_FOOD_BUSINESSES = [
       { sectionName: "Sorvetes", products: [
         { productSlug: "milkshake-400", productName: "Milk-shake 400 ml", productDescription: "Chocolate, morango ou ovomaltine", priceCents: 1400, productEmoji: "🥤" },
         { productSlug: "sundae", productName: "Sundae da casa", productDescription: "Duas bolas, calda e amendoim", priceCents: 1200, productEmoji: "🍨" }
+      ] },
+      { sectionName: "Bebidas", products: [
+        { productSlug: "refri-lata-geladinho", productName: "Refrigerante lata", productDescription: "Coca ou Guaraná, bem gelado", priceCents: 500, productEmoji: "🥤" }
       ] }
     ]
   }

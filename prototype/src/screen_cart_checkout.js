@@ -1,5 +1,5 @@
 "use strict";
-/* Cart with checkout form, and the generated WhatsApp message screen. */
+/* Cart with checkout form. The generated message screen is in screen_order_message.js. */
 
 var SELECTED_DELIVERY_MODE = "delivery";
 var ORDER_AVAILABILITY_TIMER_ID = null;
@@ -92,7 +92,7 @@ function renderCartScreen(screenRootElement) {
   screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' +
     buildCartItemsHtml(cartBusiness) + buildCheckoutFormHtml(cartBusiness) + buildCartTotalsHtml(cartBusiness) + closedNoticeHtml +
     '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button>" +
-    '<div class="demo-footer-note">Na demonstração a mensagem é só exibida. No app real, ela abre direto no WhatsApp do comércio.</div>';
+    '<div class="demo-footer-note">Na demonstração, a mensagem pode ir para um número de teste seu. No app real, ela abre direto no WhatsApp do comércio.</div>';
 
   function refreshDeliveryModeView() {
     screenRootElement.querySelectorAll("[data-delivery-mode]").forEach(function (modeButton) {
@@ -162,23 +162,4 @@ function handleGenerateOrderClick(cartBusiness) {
   }
   LAST_GENERATED_ORDER = { messageText: messageResult.messageText, businessName: cartBusiness.businessName, whatsappNumber: cartBusiness.whatsappNumber };
   window.location.hash = "#/pedido-gerado";
-}
-
-function renderOrderMessageScreen(screenRootElement) {
-  if (!LAST_GENERATED_ORDER) { window.location.hash = "#/carrinho"; return; }
-  var messageAsHtml = escapeHtmlText(LAST_GENERATED_ORDER.messageText).replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>");
-  screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/carrinho" aria-label="Voltar">←</a>' +
-    '<h1 class="screen-title">Mensagem pronta</h1></div>' +
-    '<p class="muted-text" style="margin:0 16px">É assim que o pedido chega no WhatsApp de ' + escapeHtmlText(LAST_GENERATED_ORDER.businessName) + ":</p>" +
-    '<div class="whatsapp-preview-backdrop"><div class="whatsapp-bubble">' + messageAsHtml + "</div></div>" +
-    '<button class="primary-button" id="copy-message-button">Copiar mensagem</button>' +
-    '<div style="text-align:center; margin-bottom:10px"><a class="ghost-button" href="#/" id="new-order-link">Começar outro pedido</a></div>' +
-    '<div class="demo-footer-note">Demonstração: o número do comércio é fictício, então o WhatsApp não abre de verdade.</div>';
-
-  document.getElementById("copy-message-button").addEventListener("click", function () {
-    copyTextWithClipboardApi(navigator.clipboard, LAST_GENERATED_ORDER.messageText).then(function (copyResult) {
-      showToastMessage(copyResult.code === "SUCCESS_TEXT_COPIED" ? "Mensagem copiada." : "Não deu para copiar. Selecione o texto e copie manualmente.");
-    });
-  });
-  document.getElementById("new-order-link").addEventListener("click", function () { clearCurrentCartState(); });
 }

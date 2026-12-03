@@ -26,6 +26,7 @@
   --field-line: #8C8374;
   --call-bg: #C7351B;
   --badge-bg: #C7351B;
+  --wa-green: #1A7F44;
   --tile-snack-bg: #FFF3D1;
   --tile-snack-line: #F0DCA4;
   --tile-homemade-bg: #FBE9EE;
@@ -116,7 +117,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .primary-button:disabled { background: #B9C9BF; cursor: not-allowed; }
 .ghost-button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; background: var(--card);
-  border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ink);
+  border: 1px solid var(--field-line); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ink);
 }
 
 /* Chips and tags */
@@ -156,7 +157,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
     --chip-open-bg: #1E4230; --chip-closed-bg: #3B362B; --tag-ink: #F0CC6E;
     --tag-rx-bg: #46231C; --tag-rx-ink: #F49E8C; --notice-bg: #332E20; --notice-line: #4A4330;
     --wa-backdrop: #141D18;
-    --focus-ring: #FFC527; --accent-text: #5FBF8A; --field-line: #7A7160; --call-bg: #B8432C; --badge-bg: #B8432C;
+    --focus-ring: #FFC527; --accent-text: #5FBF8A; --field-line: #7A7160; --call-bg: #B8432C; --badge-bg: #B8432C; --wa-green: #1A7F44;
     --tile-snack-bg: #41360F; --tile-snack-line: #5C4D1C;
     --tile-homemade-bg: #3B2129; --tile-homemade-line: #56323E;
     --tile-icecream-bg: #1E3327; --tile-icecream-line: #2E4C3B;
@@ -170,7 +171,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
   --chip-open-bg: #1E4230; --chip-closed-bg: #3B362B; --tag-ink: #F0CC6E;
   --tag-rx-bg: #46231C; --tag-rx-ink: #F49E8C; --notice-bg: #332E20; --notice-line: #4A4330;
   --wa-backdrop: #141D18;
-    --focus-ring: #FFC527; --accent-text: #5FBF8A; --field-line: #7A7160; --call-bg: #B8432C; --badge-bg: #B8432C;
+    --focus-ring: #FFC527; --accent-text: #5FBF8A; --field-line: #7A7160; --call-bg: #B8432C; --badge-bg: #B8432C; --wa-green: #1A7F44;
   --tile-snack-bg: #41360F; --tile-snack-line: #5C4D1C;
   --tile-homemade-bg: #3B2129; --tile-homemade-line: #56323E;
   --tile-icecream-bg: #1E3327; --tile-icecream-line: #2E4C3B;

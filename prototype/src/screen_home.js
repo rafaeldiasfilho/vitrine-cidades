@@ -52,11 +52,15 @@ function renderHomeScreen(screenRootElement) {
   screenRootElement.innerHTML =
     '<header class="home-awning">' +
     '<h1 class="home-city-name">Vitrine de ' + escapeHtmlText(DEMO_CITY.cityName) + "</h1>" +
-    '<div class="home-awning-subtitle">O comércio da cidade inteira na sua mão</div></header>' +
+    '<div class="home-awning-subtitle">O comércio da cidade inteira na sua mão</div>' +
+    '<a class="awning-merchant-link" href="#/seu-comercio">Tem um comércio? Veja sua loja aqui →</a></header>' +
     '<div class="home-content">' +
     buildDutyBannerHtml() +
     '<h2 class="section-heading">O que você procura?</h2>' + buildCategoryGridHtml() +
     '<h2 class="section-heading">Abertos agora</h2>' + buildOpenNowRailHtml() +
     buildHighlightedBusinessesHtml() +
+    '<h2 class="section-heading">Para comerciantes</h2>' +
+    '<div class="merchant-links"><a class="ghost-button" href="#/seu-comercio">Veja sua loja no app</a>' +
+    '<a class="ghost-button" href="#/painel">Painel do comerciante</a></div>' +
     '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';
 }

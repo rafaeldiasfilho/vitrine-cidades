@@ -82,6 +82,8 @@ function renderCurrentRoute(routeChangeEvent) {
   else if (routeName === "buscar") { renderSearchScreen(screenRootElement); markActiveNavigationTab("search"); }
   else if (routeName === "farmacias") { renderPharmacyDutyScreen(screenRootElement); markActiveNavigationTab("pharmacy"); }
   else if (routeName === "carrinho") { renderCartScreen(screenRootElement); markActiveNavigationTab("cart"); }
+  else if (routeName === "seu-comercio") { renderMerchantPreviewScreen(screenRootElement); markActiveNavigationTab("home"); }
+  else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement); markActiveNavigationTab("home"); }
   else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement); markActiveNavigationTab("cart"); }
   else { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
 

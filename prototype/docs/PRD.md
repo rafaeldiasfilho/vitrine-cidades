@@ -22,7 +22,7 @@ Um protótipo **estático e clicável**, com comércios fictícios de Ibirá (SP
 2. Lista por categoria com situação aberto/fechado calculada pela hora real.
 3. Página do comércio: capa, horários, entrega/retirada, formas de pagamento, cardápio por seções.
 4. Produto com adicionais, quantidade e observação.
-5. Carrinho → dados do pedido → **mensagem de WhatsApp gerada e exibida** (não abre o WhatsApp de verdade: números fictícios).
+5. Carrinho → dados do pedido → **mensagem de WhatsApp gerada e exibida**. O número do comércio é fictício e nunca é usado; desde o pacote 3, a mensagem pode ser enviada para um número de teste digitado pelo apresentador.
 6. Busca por produto, com comparação de preço entre farmácias (menor primeiro, com data da última atualização).
 7. Tela de plantão: hoje, amanhã e próximas semanas, calculadas por rodízio automático.
 8. Produtos especiais: "sob encomenda" (comida caseira), "sob orçamento" (manipulados), "exige receita", "esgotado hoje".
@@ -53,4 +53,10 @@ Um protótipo **estático e clicável**, com comércios fictícios de Ibirá (SP
 
 ## Fora de escopo do protótipo
 
-Login, painel do comerciante, painel do gestor, backend, pagamento online, notificações, abrir o WhatsApp de verdade, dados reais de comércios.
+Login, painel do gestor, backend, pagamento online, notificações, dados reais de comércios.
+
+Mudança de escopo (pacote 3, 2026-12-02, pedido do dono): entram três peças de demonstração para comerciantes, sem backend:
+- "Seu comércio aqui" (`#/seu-comercio`): prévia da loja montada na hora a partir de nome, horário e três produtos; nada é salvo.
+- Painel do comerciante simulado (`#/painel`): pedidos de exemplo e marcar produto esgotado (vale até recarregar).
+- Enviar o pedido no WhatsApp **somente para um número de teste digitado pelo apresentador**. O número fictício do comércio nunca é usado.
+Também: compartilhar a farmácia de plantão pelo WhatsApp (o usuário escolhe o contato) e a etiqueta "mais barato entre N lugares" em pratos iguais de comércios diferentes (só alimentação, ignora esgotados).

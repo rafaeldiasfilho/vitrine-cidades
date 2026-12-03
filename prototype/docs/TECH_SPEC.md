@@ -31,6 +31,11 @@ prototype/
   src/checkout_form_logic.js       opções do formulário (pagamento com placeholder vazio)
   src/device_actions_logic.js      copiar (Clipboard API injetada), link de ligação, armadilha de foco
   src/route_parsing_logic.js       leitura do hash da URL (hash malformado volta ao início)
+  src/demo_share_logic.js          número de teste do apresentador, texto de compartilhar o plantão, link wa.me sem número
+  src/merchant_demo_logic.js       prévia "Seu comércio aqui", preço em texto → centavos, marcar esgotado
+  src/screen_order_message.js      mensagem gerada: enviar para o número de teste, copiar
+  src/screen_merchant_preview.js   tela "Seu comércio aqui"
+  src/screen_merchant_panel.js     painel do comerciante simulado
   src/cart_state.js               estado do carrinho (memória + localStorage opcional)
   src/app_router.js               rotas por hash, toast, utilidades de DOM
   src/screen_home.js
@@ -80,7 +85,7 @@ prototype/
 
 ## Rotas (hash)
 
-`#/` início · `#/categoria/<slug>` · `#/loja/<slug>` · `#/buscar` · `#/farmacias` · `#/carrinho` · `#/pedido-gerado`
+`#/` início · `#/categoria/<slug>` · `#/loja/<slug>` · `#/buscar` · `#/farmacias` · `#/carrinho` · `#/pedido-gerado` · `#/seu-comercio` · `#/painel`
 
 ## Testes
 

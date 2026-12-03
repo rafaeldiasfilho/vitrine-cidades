@@ -15,9 +15,10 @@ test("bug closed business accepted orders: checkout screen asks the hours helper
 });
 
 test("bug copy toast lied: copy button uses the promise-aware helper, not a bare writeText", () => {
-  const checkoutSource = readProjectFile("src/screen_cart_checkout.js");
-  assert.match(checkoutSource, /copyTextWithClipboardApi\(navigator\.clipboard/);
-  assert.doesNotMatch(checkoutSource, /navigator\.clipboard\.writeText\(/);
+  assert.match(readProjectFile("src/screen_order_message.js"), /copyTextWithClipboardApi\(navigator\.clipboard/);
+  for (const screenFile of ["src/screen_order_message.js", "src/screen_cart_checkout.js"]) {
+    assert.doesNotMatch(readProjectFile(screenFile), /navigator\.clipboard\.writeText\(/, screenFile);
+  }
 });
 
 test("bug payment preselected: checkout builds payment options from the placeholder helper", () => {
@@ -74,4 +75,51 @@ test("cart screen re-checks open/closed every 30 s without redrawing", () => {
 test("route change moves focus to the new heading; main has no aria-live", () => {
   assert.match(readProjectFile("src/app_router.js"), /routeChangeEvent\.type === "hashchange"\) \{ focusScreenHeading/);
   assert.doesNotMatch(readProjectFile("index.html"), /<main[^>]*aria-live/);
+});
+
+test("demo send never uses the fictitious business number; only the presenter's typed number", () => {
+  const orderMessageSource = readProjectFile("src/screen_order_message.js");
+  assert.doesNotMatch(orderMessageSource, /LAST_GENERATED_ORDER\.whatsappNumber/);
+  assert.match(orderMessageSource, /normalizeDemoWhatsappNumber\(/);
+  assert.match(orderMessageSource, /buildWhatsappShareLink\(demoWhatsappNumber, messageText\)/);
+});
+
+test("duty share adds the app link only for http(s) pages, never a local file path", () => {
+  const dutySource = readProjectFile("src/screen_pharmacy_duty.js");
+  assert.match(dutySource, /\/\^https\?:\$\/\.test\(window\.location\.protocol\)/);
+  assert.match(dutySource, /appUrl: isWebPage \?/);
+});
+
+test("search marks the cheapest dish through annotateCheapestFoodMatches", () => {
+  assert.match(readProjectFile("src/screen_category_and_search.js"), /annotateCheapestFoodMatches\(foodMatches\)/);
+});
+
+test("index.html loads the package 3 logic before the screens and the new screens before the router", () => {
+  const indexSource = readProjectFile("index.html");
+  const firstScreenAt = indexSource.indexOf('src="src/screen_');
+  for (const logicFile of ["demo_share_logic", "merchant_demo_logic"]) {
+    const logicAt = indexSource.indexOf('src="src/' + logicFile + '.js"');
+    assert.ok(logicAt > 0 && logicAt < firstScreenAt, logicFile);
+  }
+  const routerAt = indexSource.indexOf('src="src/app_router.js"');
+  for (const screenFile of ["screen_order_message", "screen_merchant_preview", "screen_merchant_panel"]) {
+    const screenAt = indexSource.indexOf('src="src/' + screenFile + '.js"');
+    assert.ok(screenAt > 0 && screenAt < routerAt, screenFile);
+  }
+});
+
+test("demo number lives in sessionStorage only (next merchant never sees it) and is cleared on a new order", () => {
+  const orderMessageSource = readProjectFile("src/screen_order_message.js");
+  assert.doesNotMatch(orderMessageSource, /localStorage/);
+  assert.match(orderMessageSource, /sessionStorage\.setItem\(DEMO_WHATSAPP_STORAGE_KEY/);
+  assert.match(orderMessageSource, /clearCurrentCartState\(\); storeDemoWhatsappNumber\(""\);/);
+  assert.match(orderMessageSource, /maskDemoWhatsappNumber\(demoWhatsappNumber\)/);
+});
+
+test("duty share always marks the text as a demo", () => {
+  assert.match(readProjectFile("src/screen_pharmacy_duty.js"), /isDemo: true/);
+});
+
+test("merchant panel builds sample orders from all available products", () => {
+  assert.match(readProjectFile("src/screen_merchant_panel.js"), /pickSampleOrderProducts\(business, 2\)/);
 });

@@ -32,11 +32,12 @@ function buildPharmacyOffersHtml(pharmacyOffers) {
 }
 
 function buildFoodMatchesHtml(foodMatches) {
-  var matchRows = foodMatches.map(function (foodMatch) {
+  var matchRows = annotateCheapestFoodMatches(foodMatches).map(function (foodMatch) {
+    var cheapestHtml = foodMatch.isCheapest ? ' <span class="info-tag tag-cheapest">mais barato entre ' + foodMatch.placesCount + " lugares</span>" : "";
     return '<a class="business-row" href="#/loja/' + foodMatch.businessSlug + '">' +
       '<span class="business-row-emoji" aria-hidden="true">' + (foodMatch.product.productEmoji || "🍽️") + "</span>" +
       "<span><span class=\"business-row-name\">" + escapeHtmlText(foodMatch.product.productName) + "</span>" +
-      '<span class="business-row-meta">' + escapeHtmlText(foodMatch.businessName) + " — <strong>" + formatPriceCentsAsBRL(foodMatch.product.priceCents) + "</strong></span></span></a>";
+      '<span class="business-row-meta">' + escapeHtmlText(foodMatch.businessName) + " — <strong>" + formatPriceCentsAsBRL(foodMatch.product.priceCents) + "</strong></span>" + cheapestHtml + "</span></a>";
   }).join("");
   return '<h2 class="section-heading">Nos cardápios</h2><div class="business-list">' + matchRows + "</div>";
 }

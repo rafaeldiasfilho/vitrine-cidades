@@ -69,10 +69,37 @@ function searchFoodProductMatches(foodBusinessList, queryText) {
   return { code: "SUCCESS_MATCHES_FOUND", matches: productMatches };
 }
 
+/* Marks the cheapest place for a dish sold by two or more businesses; ties mark nothing. */
+function annotateCheapestFoodMatches(foodMatches) {
+  if (!Array.isArray(foodMatches)) { return []; }
+  var matchesByDish = {};
+  foodMatches.forEach(function (foodMatch, matchIndex) {
+    if (!foodMatch || !foodMatch.product || !Number.isInteger(foodMatch.product.priceCents) || foodMatch.product.soldOut) { return; }
+    var dishKey = normalizeSearchText(foodMatch.product.productName);
+    (matchesByDish[dishKey] = matchesByDish[dishKey] || []).push(matchIndex);
+  });
+  var annotatedMatches = foodMatches.map(function (foodMatch) { return Object.assign({}, foodMatch); });
+  Object.keys(matchesByDish).forEach(function (dishKey) {
+    var dishIndexes = matchesByDish[dishKey];
+    var businessSlugs = dishIndexes.map(function (matchIndex) { return foodMatches[matchIndex].businessSlug; });
+    if (new Set(businessSlugs).size < 2) { return; }
+    var dishPrices = dishIndexes.map(function (matchIndex) { return foodMatches[matchIndex].product.priceCents; });
+    var lowestPrice = Math.min.apply(null, dishPrices);
+    var highestPrice = Math.max.apply(null, dishPrices);
+    var lowestIndexes = dishIndexes.filter(function (matchIndex) { return foodMatches[matchIndex].product.priceCents === lowestPrice; });
+    if (lowestIndexes.length !== 1 || lowestPrice === highestPrice) { return; }
+    annotatedMatches[lowestIndexes[0]].isCheapest = true;
+    annotatedMatches[lowestIndexes[0]].placesCount = new Set(businessSlugs).size;
+    annotatedMatches[lowestIndexes[0]].savingCents = highestPrice - lowestPrice;
+  });
+  return annotatedMatches;
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     normalizeSearchText: normalizeSearchText,
     searchPharmacyProductOffers: searchPharmacyProductOffers,
-    searchFoodProductMatches: searchFoodProductMatches
+    searchFoodProductMatches: searchFoodProductMatches,
+    annotateCheapestFoodMatches: annotateCheapestFoodMatches
   };
 }

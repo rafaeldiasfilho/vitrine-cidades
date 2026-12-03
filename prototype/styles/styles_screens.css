@@ -125,3 +125,16 @@
 .empty-state .empty-state-emoji { font-size: 34px; }
 
 .demo-footer-note { padding: 26px 16px 20px; text-align: center; font-size: 13px; color: var(--ink-soft); }
+
+/* Package 3: merchant demo */
+.whatsapp-send-button { display: block; text-align: center; background: var(--wa-green); color: #fff; }
+.link-button { border: 0; background: none; padding: 0 6px; color: var(--accent-text); font-size: 14px; text-decoration: underline; min-height: 44px; }
+.share-button { width: 100%; margin-top: 8px; }
+.info-tag.tag-cheapest { background: transparent; border: 1px solid var(--open-green); color: var(--open-green); }
+.preview-stale { opacity: 0.6; }
+.sold-out-state { margin-left: auto; color: var(--ink-soft); font-size: 13px; }
+.awning-merchant-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: #fff; font-size: 14px; font-weight: 600; text-decoration: underline; }
+.merchant-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 16px; }
+.preview-product-pair { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 8px; }
+.merchant-preview-frame { margin: 0 16px; border: 2px dashed var(--field-line); border-radius: var(--radius-card); overflow: hidden; background: var(--paper); }
+.merchant-preview-frame .back-button { display: none; }

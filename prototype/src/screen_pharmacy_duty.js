@@ -21,6 +21,20 @@ function buildGoogleMapsSearchLink(addressLine) {
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addressLine + ", " + DEMO_CITY.cityName + " " + DEMO_CITY.stateCode);
 }
 
+/* Shares today's duty pharmacy; the app link is added only when served over http(s), never a local file path. */
+function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
+  var isWebPage = /^https?:$/.test(window.location.protocol);
+  var shareText = buildDutyShareMessage({
+    pharmacyName: dutyPharmacy.businessName, addressLine: dutyPharmacy.addressLine,
+    periodEndLabel: buildDutyEndDayLabel(periodEndDate).replace(/^De plantão até /, "").replace(/^De plantão$/, ""),
+    isDemo: true, /* every record in this prototype is fictitious */
+    appUrl: isWebPage ? window.location.origin + window.location.pathname + "#/farmacias" : ""
+  });
+  var shareLink = buildWhatsappShareLinkWithoutNumber(shareText);
+  if (shareLink.code !== "SUCCESS_LINK_BUILT") { return ""; }
+  return '<a class="ghost-button share-button" href="' + escapeHtmlText(shareLink.linkUrl) + '" target="_blank" rel="noopener">Compartilhar no grupo da família</a>';
+}
+
 function buildDutyTodayCardHtml() {
   var todayDutyResult = findPharmacyOnDutyForDate(DEMO_PHARMACY_DUTY_ROTATION, new Date());
   if (todayDutyResult.code !== "SUCCESS_DUTY_FOUND") {
@@ -38,7 +52,7 @@ function buildDutyTodayCardHtml() {
     '<h2 class="duty-banner-name" style="font-size:22px">' + escapeHtmlText(dutyPharmacy.businessName) + "</h2>" +
     '<div class="business-head-meta">' + escapeHtmlText(dutyPharmacy.addressLine) + "<br>" + escapeHtmlText(dutyPharmacy.phoneLine) +
     "<br>Semana de " + formatDateRangeAsPt(todayDutyResult.periodStartDate, todayDutyResult.periodEndDate) + "</div>" +
-    callButtonHtml + '<div style="display:flex; gap:8px; margin-top:12px">' +
+    callButtonHtml + buildDutyShareButtonHtml(dutyPharmacy, todayDutyResult.periodEndDate) + '<div style="display:flex; gap:8px; margin-top:12px">' +
     '<a class="ghost-button" href="' + buildGoogleMapsSearchLink(dutyPharmacy.addressLine) + '" target="_blank" rel="noopener">Como chegar</a>' +
     '<a class="ghost-button" href="#/loja/' + dutyPharmacy.businessSlug + '">Ver preços</a></div></div>';
 }
