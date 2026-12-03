@@ -27,11 +27,18 @@ function buildDutyTodayCardHtml() {
     return '<div class="empty-state">A escala de plantão ainda não foi cadastrada. Confirme por telefone com a sua farmácia.</div>';
   }
   var dutyPharmacy = findDemoBusinessBySlug(todayDutyResult.pharmacySlug);
-  return '<div class="duty-today-card"><span class="duty-banner-label">De plantão até domingo</span>' +
+  if (!dutyPharmacy) {
+    return '<div class="empty-state">Não encontramos a farmácia de plantão desta semana. Confirme por telefone com a sua farmácia.</div>';
+  }
+  var callAction = buildPharmacyCallAction(dutyPharmacy.phoneLine);
+  var callButtonHtml = "";
+  if (callAction.code === "SUCCESS_LINK_BUILT") { callButtonHtml = '<a class="call-button" href="' + callAction.linkUrl + '">Ligar agora</a>'; }
+  if (callAction.code === "SUCCESS_DEMO_CALL") { callButtonHtml = '<button type="button" class="call-button" data-demo-call>Ligar agora</button>'; }
+  return '<div class="duty-today-card"><span class="duty-banner-label">' + escapeHtmlText(buildDutyEndDayLabel(todayDutyResult.periodEndDate)) + "</span>" +
     '<h2 class="duty-banner-name" style="font-size:22px">' + escapeHtmlText(dutyPharmacy.businessName) + "</h2>" +
     '<div class="business-head-meta">' + escapeHtmlText(dutyPharmacy.addressLine) + "<br>" + escapeHtmlText(dutyPharmacy.phoneLine) +
     "<br>Semana de " + formatDateRangeAsPt(todayDutyResult.periodStartDate, todayDutyResult.periodEndDate) + "</div>" +
-    '<div style="display:flex; gap:8px; margin-top:12px">' +
+    callButtonHtml + '<div style="display:flex; gap:8px; margin-top:12px">' +
     '<a class="ghost-button" href="' + buildGoogleMapsSearchLink(dutyPharmacy.addressLine) + '" target="_blank" rel="noopener">Como chegar</a>' +
     '<a class="ghost-button" href="#/loja/' + dutyPharmacy.businessSlug + '">Ver preços</a></div></div>';
 }

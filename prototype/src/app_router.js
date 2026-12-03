@@ -79,6 +79,10 @@ function renderCurrentRoute() {
 }
 
 window.addEventListener("hashchange", renderCurrentRoute);
+document.addEventListener("click", function (clickEvent) {
+  if (!clickEvent.target.closest || !clickEvent.target.closest("[data-demo-call]")) { return; }
+  showToastMessage("Demonstração: o número é fictício. No app real, este botão liga para a farmácia.");
+});
 window.addEventListener("DOMContentLoaded", function () {
   loadCartStateFromStorage();
   renderCurrentRoute();

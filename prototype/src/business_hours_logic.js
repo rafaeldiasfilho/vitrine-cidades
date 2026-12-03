@@ -87,10 +87,18 @@ function getBusinessOpenStatus(weeklyHours, referenceDate) {
   return { code: "SUCCESS_CLOSED", isOpenNow: false, nextOpeningLabel: buildNextOpeningLabel(weeklyHours, referenceDate), closesLabel: null };
 }
 
+function checkBusinessAcceptsOrderNow(weeklyHours, referenceDate) {
+  var openStatus = getBusinessOpenStatus(weeklyHours, referenceDate);
+  if (openStatus.code === "ERROR_MISSING_WEEKLY_HOURS") { return { code: "ERROR_MISSING_WEEKLY_HOURS", nextOpeningLabel: null }; }
+  if (!openStatus.isOpenNow) { return { code: "ERROR_BUSINESS_CLOSED", nextOpeningLabel: openStatus.nextOpeningLabel }; }
+  return { code: "SUCCESS_BUSINESS_ACCEPTS_ORDER", nextOpeningLabel: null };
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     parseClockTimeToMinutes: parseClockTimeToMinutes,
     getBusinessOpenStatus: getBusinessOpenStatus,
-    buildNextOpeningLabel: buildNextOpeningLabel
+    buildNextOpeningLabel: buildNextOpeningLabel,
+    checkBusinessAcceptsOrderNow: checkBusinessAcceptsOrderNow
   };
 }

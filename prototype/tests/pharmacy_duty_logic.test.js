@@ -42,3 +42,10 @@ test("invalid anchor date returns an error code", () => {
   const brokenRotation = { anchorMondayDate: "not-a-date", periodDays: 7, pharmacySlugsInOrder: ["pharmacy-a"] };
   assert.equal(findPharmacyOnDutyForDate(brokenRotation, new Date()).code, "ERROR_INVALID_ANCHOR_DATE");
 });
+
+test("duty end-day label comes from the period end date, not a fixed weekday", () => {
+  const { buildDutyEndDayLabel } = require("../src/pharmacy_duty_logic.js");
+  assert.equal(buildDutyEndDayLabel(new Date(2026, 10, 15, 12, 0)), "De plantão até domingo"); // 2026-11-15 is a Sunday (getDay() === 0)
+  assert.equal(buildDutyEndDayLabel(new Date(2026, 10, 11, 12, 0)), "De plantão até quarta"); // 2026-11-11 is a Wednesday (getDay() === 3)
+  assert.equal(buildDutyEndDayLabel(null), "De plantão");
+});

@@ -100,8 +100,9 @@ function openProductSheet(business, menuProduct) {
     return '<label class="addon-option"><input type="checkbox" data-addon-index="' + addonIndex + '"> ' +
       escapeHtmlText(addon.addonName) + " <span class=\"muted-text\">+" + formatPriceCentsAsBRL(addon.priceCents) + "</span></label>";
   }).join("");
-  sheetOverlayElement.innerHTML = '<div class="product-sheet" role="dialog" aria-label="' + escapeHtmlText(menuProduct.productName) + '">' +
-    '<h2 class="sheet-title">' + escapeHtmlText(menuProduct.productName) + "</h2>" +
+  sheetOverlayElement.innerHTML = '<div class="product-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title-text">' +
+    '<div class="sheet-head"><h2 class="sheet-title" id="sheet-title-text" tabindex="-1">' + escapeHtmlText(menuProduct.productName) + "</h2>" +
+    '<button type="button" class="sheet-close-button" id="sheet-close-button" aria-label="Fechar">✕</button></div>' +
     '<p class="muted-text">' + escapeHtmlText(menuProduct.productDescription) + "</p>" +
     (menuProduct.orderOnlyMinDays ? '<p class="muted-text"><span class="info-tag">sob encomenda</span> pedir com ' + menuProduct.orderOnlyMinDays + " dias de antecedência.</p>" : "") +
     (addonsHtml ? '<h3 class="section-heading" style="margin-left:0">Adicionais</h3>' + addonsHtml : "") +
@@ -111,7 +112,28 @@ function openProductSheet(business, menuProduct) {
     '<span class="quantity-stepper"><button type="button" data-step="-1" aria-label="Menos um">−</button>' +
     '<strong id="sheet-quantity-value">1</strong><button type="button" data-step="1" aria-label="Mais um">+</button></span>' +
     '<button class="primary-button" id="sheet-add-button" style="flex:1; margin:0"></button></div></div>';
+  var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(sheetOverlayElement);
+  document.body.classList.add("sheet-open");
+
+  function closeProductSheet() {
+    document.removeEventListener("keydown", handleSheetKeydown);
+    document.body.classList.remove("sheet-open");
+    sheetOverlayElement.remove();
+    if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === "function") { previouslyFocusedElement.focus(); }
+  }
+  function handleSheetKeydown(keyEvent) {
+    if (keyEvent.key === "Escape") { closeProductSheet(); return; }
+    if (keyEvent.key !== "Tab") { return; }
+    var focusableElements = Array.prototype.slice.call(sheetOverlayElement.querySelectorAll("button, input, [href]"));
+    var targetIndex = pickFocusTrapTargetIndex(focusableElements.length, focusableElements.indexOf(document.activeElement), keyEvent.shiftKey);
+    if (targetIndex < 0) { return; }
+    keyEvent.preventDefault();
+    focusableElements[targetIndex].focus();
+  }
+  document.addEventListener("keydown", handleSheetKeydown);
+  document.getElementById("sheet-close-button").addEventListener("click", closeProductSheet);
+  document.getElementById("sheet-title-text").focus();
 
   var selectedQuantity = 1;
   function readSelectedAddons() {
@@ -128,7 +150,7 @@ function openProductSheet(business, menuProduct) {
   refreshAddButtonLabel();
 
   sheetOverlayElement.addEventListener("click", function (clickEvent) {
-    if (clickEvent.target === sheetOverlayElement) { sheetOverlayElement.remove(); }
+    if (clickEvent.target === sheetOverlayElement) { closeProductSheet(); }
   });
   sheetOverlayElement.querySelectorAll("[data-step]").forEach(function (stepButton) {
     stepButton.addEventListener("click", function () {
@@ -150,7 +172,7 @@ function openProductSheet(business, menuProduct) {
       addResult = addProductToCurrentCart(business.businessSlug, menuProduct, selectedQuantity, readSelectedAddons(), noteText);
     }
     if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage("Não deu para adicionar esse item."); return; }
-    sheetOverlayElement.remove();
+    closeProductSheet();
     updateCartBadgeCount();
     showToastMessage("Adicionado. O carrinho está na aba de baixo.");
   });

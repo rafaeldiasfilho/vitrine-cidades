@@ -48,3 +48,16 @@ test("invalid clock text parses to null instead of breaking", () => {
   assert.equal(parseClockTimeToMinutes(null), null);
   assert.equal(parseClockTimeToMinutes("08:30"), 510);
 });
+
+// 2026-12-02, bug: a closed business still produced an order message. Root cause: checkout never
+// asked whether the business was open (PRD: "pedido bloqueado com explicação").
+test("bug closed business accepted orders: checkBusinessAcceptsOrderNow blocks a closed business", () => {
+  const { checkBusinessAcceptsOrderNow } = require("../src/business_hours_logic.js");
+  const mondayNight = new Date(2026, 10, 9, 20, 0); // 2026-11-09 is a Monday (getDay() === 1), closed all day
+  const closedResult = checkBusinessAcceptsOrderNow(SAMPLE_WEEKLY_HOURS, mondayNight);
+  assert.equal(closedResult.code, "ERROR_BUSINESS_CLOSED");
+  assert.equal(closedResult.nextOpeningLabel, "abre amanhã às 18:00");
+  const tuesdayEvening = new Date(2026, 10, 10, 19, 0); // 2026-11-10 is a Tuesday (getDay() === 2)
+  assert.equal(checkBusinessAcceptsOrderNow(SAMPLE_WEEKLY_HOURS, tuesdayEvening).code, "SUCCESS_BUSINESS_ACCEPTS_ORDER");
+  assert.equal(checkBusinessAcceptsOrderNow(null, tuesdayEvening).code, "ERROR_MISSING_WEEKLY_HOURS");
+});

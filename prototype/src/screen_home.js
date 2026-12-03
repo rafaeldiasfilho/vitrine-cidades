@@ -6,10 +6,15 @@ function buildDutyBannerHtml() {
   if (dutyResult.code !== "SUCCESS_DUTY_FOUND") { return ""; }
   var dutyPharmacy = findDemoBusinessBySlug(dutyResult.pharmacySlug);
   if (!dutyPharmacy) { return ""; }
-  return '<a class="duty-banner" href="#/farmacias">' +
+  var callAction = buildPharmacyCallAction(dutyPharmacy.phoneLine);
+  var callButtonHtml = "";
+  if (callAction.code === "SUCCESS_LINK_BUILT") { callButtonHtml = '<a class="call-button call-button-compact" href="' + callAction.linkUrl + '">Ligar</a>'; }
+  if (callAction.code === "SUCCESS_DEMO_CALL") { callButtonHtml = '<button type="button" class="call-button call-button-compact" data-demo-call>Ligar</button>'; }
+  return '<div class="duty-banner"><a class="duty-banner-link" href="#/farmacias">' +
     '<span class="duty-banner-label">Farmácia de plantão hoje</span>' +
-    '<div class="duty-banner-name">' + escapeHtmlText(dutyPharmacy.businessName) + "</div>" +
-    '<div class="duty-banner-address">' + escapeHtmlText(dutyPharmacy.addressLine) + " — toque para ver a semana</div></a>";
+    '<span class="duty-banner-name">' + escapeHtmlText(dutyPharmacy.businessName) + "</span>" +
+    '<span class="duty-banner-address">' + escapeHtmlText(dutyPharmacy.addressLine) + " — toque para ver a semana</span></a>" +
+    callButtonHtml + "</div>";
 }
 
 function buildCategoryGridHtml() {

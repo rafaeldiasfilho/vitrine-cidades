@@ -56,6 +56,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .phone-screen { height: min(860px, 88vh); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; scrollbar-width: none; }
 .phone-screen::-webkit-scrollbar { display: none; }
+body.sheet-open, body.sheet-open .phone-screen { overflow: hidden; }
 #screen-root { flex: 1 0 auto; display: flex; flex-direction: column; }
 @media (max-width: 520px) {
   .page-backdrop { padding: 0; }
@@ -74,7 +75,8 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .screen-header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
 .back-button {
   border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  width: 38px; height: 38px; border-radius: 50%; font-size: 18px; line-height: 1; flex: none;
+  width: 44px; height: 44px; border-radius: 50%; font-size: 18px; line-height: 1; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 
 /* Bottom navigation */
@@ -103,7 +105,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 }
 .primary-button:disabled { background: #B9C9BF; cursor: not-allowed; }
 .ghost-button {
-  display: inline-block; padding: 10px 14px; background: var(--card);
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; background: var(--card);
   border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ink);
 }
 

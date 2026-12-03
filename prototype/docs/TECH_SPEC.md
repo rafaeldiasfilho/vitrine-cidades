@@ -28,6 +28,8 @@ prototype/
   src/cart_logic.js               carrinho, totais, formatação de preço
   src/order_whatsapp_message_logic.js
   src/price_comparison_logic.js
+  src/checkout_form_logic.js       opções do formulário (pagamento com placeholder vazio)
+  src/device_actions_logic.js      copiar (Clipboard API injetada), link de ligação, armadilha de foco
   src/cart_state.js               estado do carrinho (memória + localStorage opcional)
   src/app_router.js               rotas por hash, toast, utilidades de DOM
   src/screen_home.js
@@ -36,6 +38,7 @@ prototype/
   src/screen_cart_checkout.js
   src/screen_pharmacy_duty.js
   tests/<um .test.js por arquivo de lógica>
+  tests/screen_wiring_guard.test.js   checagem textual de que as telas chamam os helpers dos bugs corrigidos
 ```
 
 ## Convenções (do método)

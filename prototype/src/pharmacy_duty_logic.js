@@ -62,12 +62,20 @@ function listUpcomingDutyPeriods(dutyRotation, fromDate, periodsCount) {
   return { code: "SUCCESS_PERIODS_LISTED", periods: upcomingPeriods };
 }
 
+var DUTY_WEEKDAY_NAMES_PT_BY_JS_DAY = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+function buildDutyEndDayLabel(periodEndDate) {
+  if (!(periodEndDate instanceof Date) || isNaN(periodEndDate.getTime())) { return "De plantão"; }
+  return "De plantão até " + DUTY_WEEKDAY_NAMES_PT_BY_JS_DAY[periodEndDate.getDay()];
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     parseIsoDateAtNoon: parseIsoDateAtNoon,
     countDaysBetweenDates: countDaysBetweenDates,
     addDaysToDate: addDaysToDate,
     findPharmacyOnDutyForDate: findPharmacyOnDutyForDate,
-    listUpcomingDutyPeriods: listUpcomingDutyPeriods
+    listUpcomingDutyPeriods: listUpcomingDutyPeriods,
+    buildDutyEndDayLabel: buildDutyEndDayLabel
   };
 }
