@@ -44,3 +44,34 @@ test("index.html loads every logic file before the screens that use it", () => {
     assert.ok(logicAt > 0 && logicAt < firstScreenAt, logicFile);
   }
 });
+
+test("bug stored cart trusted without checks: cart loading goes through validateStoredCartState", () => {
+  assert.match(readProjectFile("src/cart_state.js"), /validateStoredCartState\(JSON\.parse\(storedText\)/);
+});
+
+test("bug malformed hash left a blank screen: router parses the hash with parseRouteFromHash", () => {
+  const routerSource = readProjectFile("src/app_router.js");
+  assert.match(routerSource, /parseRouteFromHash\(window\.location\.hash\)/);
+  assert.doesNotMatch(routerSource, /decodeURIComponent\(/);
+  const indexSource = readProjectFile("index.html");
+  assert.ok(indexSource.indexOf('src="src/route_parsing_logic.js"') < indexSource.indexOf('src="src/app_router.js"'));
+});
+
+test("bug delivery mode carried over: checkout resolves the mode for the current business", () => {
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /resolveDeliveryModeForBusiness\(SELECTED_DELIVERY_MODE, cartBusiness\)/);
+});
+
+test("bug business page crashed on a malformed turn: business page uses buildTodayHoursLabel", () => {
+  const businessSource = readProjectFile("src/screen_business_page.js");
+  assert.match(businessSource, /buildTodayHoursLabel\(business\.weeklyHours, new Date\(\)\)/);
+  assert.doesNotMatch(businessSource, /turn\[0\] \+ " às "/);
+});
+
+test("cart screen re-checks open/closed every 30 s without redrawing", () => {
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /setInterval\(function \(\) \{ applyOrderAvailability\(cartBusiness\); \}, 30000\)/);
+});
+
+test("route change moves focus to the new heading; main has no aria-live", () => {
+  assert.match(readProjectFile("src/app_router.js"), /routeChangeEvent\.type === "hashchange"\) \{ focusScreenHeading/);
+  assert.doesNotMatch(readProjectFile("index.html"), /<main[^>]*aria-live/);
+});

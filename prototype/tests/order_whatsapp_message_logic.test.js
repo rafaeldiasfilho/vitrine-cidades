@@ -53,3 +53,33 @@ test("share link encodes the message and validates the number", () => {
   assert.equal(buildWhatsappShareLink("abc", "oi").code, "ERROR_INVALID_WHATSAPP_NUMBER");
   assert.equal(buildWhatsappShareLink("5517990000001", "").code, "ERROR_EMPTY_MESSAGE");
 });
+
+// 2026-12-02, bug: newlines and * _ ~ typed by the customer broke the WhatsApp bold and indentation.
+// Root cause: free text went into the message unchanged.
+test("bug free text broke WhatsApp formatting: newlines and markers are removed from customer text", () => {
+  const messyOrder = Object.assign({}, SAMPLE_ORDER, {
+    customerName: "Ana *VIP*\nSilva", deliveryAddressLine: "Rua _A_, 1\r\nfundos", orderNoteText: "~sem~ pressa",
+    items: [{ productName: "X-salada", unitPriceCents: 1800, quantity: 1, selectedAddons: [], noteText: "sem\ncebola*" }]
+  });
+  const messageResult = buildOrderWhatsappMessage(messyOrder);
+  assert.equal(messageResult.code, "SUCCESS_MESSAGE_BUILT");
+  assert.match(messageResult.messageText, /Nome: Ana VIP Silva/);
+  assert.match(messageResult.messageText, /Entrega em: Rua A, 1 fundos/);
+  assert.match(messageResult.messageText, /obs: sem cebola\n/);
+  assert.match(messageResult.messageText, /Observações: sem pressa/);
+});
+
+// 2026-12-02, bug: an item with an invalid price produced "Total: R$" with nothing after it.
+// Root cause: no integer guard; NaN reached the formatter, which returns "".
+test("bug invalid item price gave an empty total: ERROR_INVALID_ORDER_ITEM", () => {
+  const brokenOrder = Object.assign({}, SAMPLE_ORDER, { items: [{ productName: "X", unitPriceCents: "18", quantity: 1, selectedAddons: [] }] });
+  assert.equal(buildOrderWhatsappMessage(brokenOrder).code, "ERROR_INVALID_ORDER_ITEM");
+  const zeroQuantityOrder = Object.assign({}, SAMPLE_ORDER, { items: [{ productName: "X", unitPriceCents: 1800, quantity: 1.5, selectedAddons: [] }] });
+  assert.equal(buildOrderWhatsappMessage(zeroQuantityOrder).code, "ERROR_INVALID_ORDER_ITEM");
+});
+
+test("share link encodes line breaks and accents; a broken character does not throw", () => {
+  const linkResult = buildWhatsappShareLink("5517999990000", "Olá\nPão");
+  assert.equal(linkResult.linkUrl, "https://wa.me/5517999990000?text=Ol%C3%A1%0AP%C3%A3o");
+  assert.equal(buildWhatsappShareLink("5517999990000", "a\uD800b").code, "ERROR_INVALID_MESSAGE_TEXT");
+});

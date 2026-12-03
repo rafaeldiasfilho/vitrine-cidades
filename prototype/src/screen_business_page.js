@@ -2,10 +2,7 @@
 /* Business page: cover, info, menu (food) or price list (pharmacy), product sheet. */
 
 function buildTodayHoursText(business) {
-  var weekdayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-  var todayTurns = (business.weeklyHours || {})[weekdayKeys[new Date().getDay()]] || [];
-  if (todayTurns.length === 0) { return "hoje: fechado"; }
-  return "hoje: " + todayTurns.map(function (turn) { return turn[0] + " às " + turn[1]; }).join(" e ");
+  return buildTodayHoursLabel(business.weeklyHours, new Date());
 }
 
 function buildBusinessHeadHtml(business, openStatus) {
@@ -16,7 +13,7 @@ function buildBusinessHeadHtml(business, openStatus) {
   var statusLineHtml = openStatus.isOpenNow
     ? '<span class="status-chip chip-open">aberto</span> ' + escapeHtmlText(openStatus.closesLabel || "")
     : '<span class="status-chip chip-closed">fechado</span> ' + escapeHtmlText(openStatus.nextOpeningLabel || "");
-  return '<div class="business-cover" style="' + coverStyle + '"><a class="back-button" href="#/categoria/' + business.categorySlug + '" aria-label="Voltar">←</a>' + business.coverEmoji + "</div>" +
+  return '<div class="business-cover" style="' + coverStyle + '"><a class="back-button" href="#/categoria/' + business.categorySlug + '" aria-label="Voltar">←</a><span aria-hidden="true">' + business.coverEmoji + "</span></div>" +
     '<div class="business-head"><h1 class="screen-title">' + escapeHtmlText(business.businessName) + "</h1>" +
     '<div class="business-head-meta">' + statusLineHtml + "<br>" + escapeHtmlText(buildTodayHoursText(business)) + "<br>" +
     escapeHtmlText(deliveryText) + (business.avgPrepMinutes > 0 ? " — pedido fica pronto em ~" + business.avgPrepMinutes + " min" : "") + "<br>" +
@@ -32,12 +29,12 @@ function buildMenuSectionsHtml(business) {
     var productRows = menuSection.products.map(function (menuProduct) {
       var productTags = "";
       if (menuProduct.orderOnlyMinDays) { productTags += ' <span class="info-tag">sob encomenda, ' + menuProduct.orderOnlyMinDays + " dias</span>"; }
-      if (menuProduct.soldOut) { productTags += ' <span class="info-tag">esgotado hoje</span>'; }
-      return '<button class="menu-product-row' + (menuProduct.soldOut ? " product-sold-out" : "") + '" data-product-slug="' + menuProduct.productSlug + '">' +
-        '<span class="menu-product-emoji" style="background:' + business.coverGradient[0] + '">' + (menuProduct.productEmoji || "🍽️") + "</span>" +
+      if (menuProduct.soldOut) { productTags += ' <span class="info-tag tag-soldout">esgotado hoje</span>'; }
+      return '<button class="menu-product-row' + (menuProduct.soldOut ? " product-sold-out" : "") + '" data-product-slug="' + menuProduct.productSlug + '"' + (menuProduct.soldOut ? ' aria-disabled="true"' : "") + ">" +
+        '<span class="menu-product-emoji" aria-hidden="true" style="background:' + business.coverGradient[0] + '">' + (menuProduct.productEmoji || "🍽️") + "</span>" +
         '<span><span class="menu-product-name">' + escapeHtmlText(menuProduct.productName) + "</span>" + productTags +
-        '<div class="menu-product-description">' + escapeHtmlText(menuProduct.productDescription) + "</div>" +
-        '<div class="menu-product-price">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</div></span></button>";
+        '<span class="menu-product-description">' + escapeHtmlText(menuProduct.productDescription) + "</span>" +
+        '<span class="menu-product-price">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></span></button>";
     }).join("");
     return '<h2 class="section-heading">' + escapeHtmlText(menuSection.sectionName) + '</h2><div class="business-list">' + productRows + "</div>";
   }).join("");
@@ -47,10 +44,10 @@ function buildPharmacyProductsHtml(business) {
   var productRows = business.pharmacyProducts.map(function (pharmacyProduct) {
     var priceHtml = pharmacyProduct.quoteOnly
       ? '<button class="ghost-button" data-quote-only="1">Pedir orçamento</button>'
-      : "<strong>" + formatPriceCentsAsBRL(pharmacyProduct.priceCents) + "</strong>";
+      : (Number.isInteger(pharmacyProduct.priceCents) ? "<strong>" + formatPriceCentsAsBRL(pharmacyProduct.priceCents) + "</strong>" : '<span class="muted-text">preço indisponível</span>');
     var prescriptionTag = pharmacyProduct.requiresPrescription ? ' <span class="info-tag tag-prescription">exige receita</span>' : "";
     return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(pharmacyProduct.productName) + prescriptionTag +
-      '<div class="price-updated-note">preço atualizado em ' + formatIsoDateAsPt(pharmacyProduct.priceUpdatedOn) + "</div></span><span>" + priceHtml + "</span></div>";
+      '<span class="price-updated-note">preço atualizado em ' + formatIsoDateAsPt(pharmacyProduct.priceUpdatedOn) + "</span></span><span>" + priceHtml + "</span></div>";
   }).join("");
   return '<h2 class="section-heading">Preços desta farmácia</h2><div class="business-list">' + productRows + "</div>" +
     '<div class="demo-footer-note">A compra é sempre concluída com a própria farmácia. Medicamentos com receita exigem a apresentação da receita.</div>';
@@ -110,7 +107,7 @@ function openProductSheet(business, menuProduct) {
     '<input id="sheet-note-input" class="field-input" placeholder="Ex.: sem cebola"></div>' +
     '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px">' +
     '<span class="quantity-stepper"><button type="button" data-step="-1" aria-label="Menos um">−</button>' +
-    '<strong id="sheet-quantity-value">1</strong><button type="button" data-step="1" aria-label="Mais um">+</button></span>' +
+    '<strong id="sheet-quantity-value" aria-live="polite">1</strong><button type="button" data-step="1" aria-label="Mais um">+</button></span>' +
     '<button class="primary-button" id="sheet-add-button" style="flex:1; margin:0"></button></div></div>';
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(sheetOverlayElement);

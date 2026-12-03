@@ -49,3 +49,47 @@ test("price formatting uses Brazilian format", () => {
   assert.equal(formatPriceCentsAsBRL(123456), "R$ 1.234,56");
   assert.equal(formatPriceCentsAsBRL(null), "");
 });
+
+// 2026-12-02, bug: a cart read back from localStorage was trusted if it only had an items array.
+// Root cause: no validation on load (string quantity broke the stepper; unknown business showed "vazio" but counted items).
+test("bug stored cart trusted without checks: validateStoredCartState keeps only well-formed carts", () => {
+  const { validateStoredCartState } = require("../src/cart_logic.js");
+  const knownSlugs = ["trevo"];
+  const goodItem = { productSlug: "x-salada", productName: "X-salada", unitPriceCents: 1800, quantity: 2, selectedAddons: [{ addonName: "Bacon", priceCents: 300 }], noteText: "" };
+  const goodResult = validateStoredCartState({ businessSlug: "trevo", items: [goodItem] }, knownSlugs);
+  assert.equal(goodResult.code, "SUCCESS_CART_VALID");
+  assert.equal(goodResult.cartState.items.length, 1);
+  const invalidCarts = [
+    null, "x", { items: "no" },
+    { businessSlug: "unknown", items: [goodItem] },
+    { businessSlug: "trevo", items: [Object.assign({}, goodItem, { quantity: "2" })] },
+    { businessSlug: "trevo", items: [Object.assign({}, goodItem, { quantity: 0 })] },
+    { businessSlug: "trevo", items: [Object.assign({}, goodItem, { unitPriceCents: 18.5 })] },
+    { businessSlug: "trevo", items: [Object.assign({}, goodItem, { selectedAddons: [{ addonName: "<b>", priceCents: "3" }] })] }
+  ];
+  invalidCarts.forEach((storedCart) => {
+    const invalidResult = validateStoredCartState(storedCart, knownSlugs);
+    assert.equal(invalidResult.code, "ERROR_INVALID_STORED_CART");
+    assert.deepEqual(invalidResult.cartState, createEmptyCartState());
+  });
+  assert.equal(validateStoredCartState({ businessSlug: null, items: [] }, knownSlugs).code, "SUCCESS_CART_VALID");
+});
+
+// 2026-12-02, bug: addItemToCartState accepted a non-integer price, which later broke money math.
+test("bug cart accepted a non-integer price: addItemToCartState rejects it", () => {
+  const addResult = addItemToCartState(createEmptyCartState(), "trevo", { productSlug: "p", productName: "P", priceCents: "18" }, 1, [], "");
+  assert.equal(addResult.code, "ERROR_INVALID_PRICE");
+});
+
+test("quantity change: invalid index and negative quantity leave the cart unchanged", () => {
+  const cartWithItem = addItemToCartState(createEmptyCartState(), "trevo", SAMPLE_PRODUCT, 1, [], "").cartState;
+  assert.equal(changeItemQuantityInCartState(cartWithItem, 5, 2).code, "ERROR_ITEM_NOT_FOUND");
+  assert.equal(changeItemQuantityInCartState(cartWithItem, -1, 2).code, "ERROR_ITEM_NOT_FOUND");
+  assert.equal(changeItemQuantityInCartState(cartWithItem, 0, -1).code, "ERROR_INVALID_QUANTITY");
+});
+
+test("stored cart: items with null note and no addons stay valid", () => {
+  const { validateStoredCartState } = require("../src/cart_logic.js");
+  const plainItem = { productSlug: "x", productName: "X", unitPriceCents: 1000, quantity: 1, noteText: null };
+  assert.equal(validateStoredCartState({ businessSlug: "trevo", items: [plainItem] }, ["trevo"]).code, "SUCCESS_CART_VALID");
+});

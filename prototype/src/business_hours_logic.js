@@ -15,7 +15,19 @@ function parseClockTimeToMinutes(clockTimeText) {
   return hoursValue * 60 + minutesValue;
 }
 
+function isValidTurnPair(turnPair) {
+  return Array.isArray(turnPair) && turnPair.length === 2 &&
+    parseClockTimeToMinutes(turnPair[0]) !== null && parseClockTimeToMinutes(turnPair[1]) !== null;
+}
+
+function readValidTurnsForDay(weeklyHours, dayKey) {
+  var dayTurns = weeklyHours[dayKey];
+  if (!Array.isArray(dayTurns)) { return []; }
+  return dayTurns.filter(isValidTurnPair);
+}
+
 function isTurnCrossingMidnight(turnPair) {
+  if (!isValidTurnPair(turnPair)) { return false; }
   var openMinutes = parseClockTimeToMinutes(turnPair[0]);
   var closeMinutes = parseClockTimeToMinutes(turnPair[1]);
   if (openMinutes === null || closeMinutes === null) { return false; }
@@ -25,8 +37,8 @@ function isTurnCrossingMidnight(turnPair) {
 function findActiveTurnForMinute(weeklyHours, jsDayIndex, minuteOfDay) {
   var todayKey = WEEKDAY_KEYS_BY_JS_DAY[jsDayIndex];
   var yesterdayKey = WEEKDAY_KEYS_BY_JS_DAY[(jsDayIndex + 6) % 7];
-  var todayTurns = weeklyHours[todayKey] || [];
-  var yesterdayTurns = weeklyHours[yesterdayKey] || [];
+  var todayTurns = readValidTurnsForDay(weeklyHours, todayKey);
+  var yesterdayTurns = readValidTurnsForDay(weeklyHours, yesterdayKey);
   var turnIndex;
   for (turnIndex = 0; turnIndex < todayTurns.length; turnIndex += 1) {
     var openMinutes = parseClockTimeToMinutes(todayTurns[turnIndex][0]);
@@ -54,7 +66,7 @@ function buildNextOpeningLabel(weeklyHours, referenceDate) {
   var dayOffset;
   for (dayOffset = 0; dayOffset <= 7; dayOffset += 1) {
     var jsDayIndex = (referenceDate.getDay() + dayOffset) % 7;
-    var dayTurns = weeklyHours[WEEKDAY_KEYS_BY_JS_DAY[jsDayIndex]] || [];
+    var dayTurns = readValidTurnsForDay(weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[jsDayIndex]);
     var bestOpenText = null;
     var bestOpenMinutes = null;
     var turnIndex;
@@ -87,6 +99,13 @@ function getBusinessOpenStatus(weeklyHours, referenceDate) {
   return { code: "SUCCESS_CLOSED", isOpenNow: false, nextOpeningLabel: buildNextOpeningLabel(weeklyHours, referenceDate), closesLabel: null };
 }
 
+function buildTodayHoursLabel(weeklyHours, referenceDate) {
+  if (!weeklyHours || typeof weeklyHours !== "object") { return "hoje: fechado"; }
+  var todayTurns = readValidTurnsForDay(weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[referenceDate.getDay()]);
+  if (todayTurns.length === 0) { return "hoje: fechado"; }
+  return "hoje: " + todayTurns.map(function (turnPair) { return turnPair[0] + " às " + turnPair[1]; }).join(" e ");
+}
+
 function checkBusinessAcceptsOrderNow(weeklyHours, referenceDate) {
   var openStatus = getBusinessOpenStatus(weeklyHours, referenceDate);
   if (openStatus.code === "ERROR_MISSING_WEEKLY_HOURS") { return { code: "ERROR_MISSING_WEEKLY_HOURS", nextOpeningLabel: null }; }
@@ -99,6 +118,7 @@ if (typeof module !== "undefined" && module.exports) {
     parseClockTimeToMinutes: parseClockTimeToMinutes,
     getBusinessOpenStatus: getBusinessOpenStatus,
     buildNextOpeningLabel: buildNextOpeningLabel,
-    checkBusinessAcceptsOrderNow: checkBusinessAcceptsOrderNow
+    checkBusinessAcceptsOrderNow: checkBusinessAcceptsOrderNow,
+    buildTodayHoursLabel: buildTodayHoursLabel
   };
 }

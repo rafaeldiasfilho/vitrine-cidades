@@ -61,3 +61,43 @@ test("bug closed business accepted orders: checkBusinessAcceptsOrderNow blocks a
   assert.equal(checkBusinessAcceptsOrderNow(SAMPLE_WEEKLY_HOURS, tuesdayEvening).code, "SUCCESS_BUSINESS_ACCEPTS_ORDER");
   assert.equal(checkBusinessAcceptsOrderNow(null, tuesdayEvening).code, "ERROR_MISSING_WEEKLY_HOURS");
 });
+
+// 2026-12-02, bug: a malformed turn (null instead of a pair) threw a TypeError and broke the screen.
+// Root cause: turns were indexed without checking they are two-item arrays.
+test("bug malformed turn crashed open status: invalid turns are skipped", () => {
+  const brokenHours = { sun: [], mon: [null], tue: [["18:00"], ["18:00", "23:30"]], wed: ["x"], thu: [], fri: [], sat: [] };
+  const tuesdayEvening = new Date(2026, 10, 10, 19, 0); // 2026-11-10 is a Tuesday (getDay() === 2)
+  assert.equal(getBusinessOpenStatus(brokenHours, tuesdayEvening).isOpenNow, true);
+  const mondayNoon = new Date(2026, 10, 9, 12, 0); // 2026-11-09 is a Monday (getDay() === 1)
+  assert.equal(getBusinessOpenStatus(brokenHours, mondayNoon).nextOpeningLabel, "abre amanhã às 18:00");
+});
+
+test("overnight turn on its own day closes after midnight", () => {
+  const fridayLate = new Date(2026, 10, 13, 23, 0); // 2026-11-13 is a Friday (getDay() === 5)
+  const openStatus = getBusinessOpenStatus(SAMPLE_WEEKLY_HOURS, fridayLate);
+  assert.equal(openStatus.isOpenNow, true);
+  assert.equal(openStatus.closesLabel, "fecha às 00:30");
+});
+
+test("Saturday overnight turn is still open early on Sunday", () => {
+  const sundayAfterMidnight = new Date(2026, 10, 15, 0, 15); // 2026-11-15 is a Sunday (getDay() === 0)
+  assert.equal(getBusinessOpenStatus(SAMPLE_WEEKLY_HOURS, sundayAfterMidnight).isOpenNow, true);
+});
+
+test("next opening two days ahead names the weekday; a week without hours has no label", () => {
+  const sundayMorning = new Date(2026, 10, 15, 10, 0); // 2026-11-15 is a Sunday; Monday is closed
+  assert.equal(getBusinessOpenStatus(SAMPLE_WEEKLY_HOURS, sundayMorning).nextOpeningLabel, "abre terça às 18:00");
+  const emptyWeek = { sun: [], mon: [], tue: [], wed: [], thu: [], fri: [], sat: [] };
+  assert.equal(getBusinessOpenStatus(emptyWeek, sundayMorning).nextOpeningLabel, null);
+});
+
+// 2026-12-02, bug (blind gate, package 2): the business page built "hoje: …" from raw weeklyHours, so a malformed
+// turn crashed it (TypeError) or printed "18:00 às undefined". Root cause: the screen skipped the valid-turn guard.
+test("bug business page crashed on a malformed turn: buildTodayHoursLabel uses only valid turns", () => {
+  const { buildTodayHoursLabel } = require("../src/business_hours_logic.js");
+  const brokenHours = { sun: [], mon: [null, ["18:00"]], tue: [["08:00", "12:00"], ["18:00", "23:30"]], wed: "x", thu: [], fri: [], sat: [] };
+  assert.equal(buildTodayHoursLabel(brokenHours, new Date(2026, 10, 9, 12, 0)), "hoje: fechado"); // 2026-11-09 is a Monday
+  assert.equal(buildTodayHoursLabel(brokenHours, new Date(2026, 10, 10, 12, 0)), "hoje: 08:00 às 12:00 e 18:00 às 23:30"); // Tuesday
+  assert.equal(buildTodayHoursLabel(brokenHours, new Date(2026, 10, 11, 12, 0)), "hoje: fechado"); // Wednesday, not a list
+  assert.equal(buildTodayHoursLabel(null, new Date(2026, 10, 11, 12, 0)), "hoje: fechado");
+});

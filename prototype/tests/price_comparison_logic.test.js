@@ -52,3 +52,22 @@ test("food search matches by product and by business name", () => {
   assert.equal(searchFoodProductMatches(SAMPLE_FOOD, "salada").code, "SUCCESS_MATCHES_FOUND");
   assert.equal(searchFoodProductMatches(SAMPLE_FOOD, "trevo").matches.length, 1);
 });
+
+// 2026-12-02, bug: an offer with priceCents null (not quote-only) sorted as the cheapest. Root cause: `priceCents || 0`.
+test("bug offer without price sorted as cheapest: priced offers come first, then unpriced, then quote-only", () => {
+  const pharmacies = [
+    { businessSlug: "a", businessName: "A", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: null, priceUpdatedOn: "2026-11-08" }] },
+    { businessSlug: "b", businessName: "B", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: 900, priceUpdatedOn: "2026-11-08" }] },
+    { businessSlug: "c", businessName: "C", pharmacyProducts: [{ productName: "Dipirona 500 mg gotas", priceCents: null, quoteOnly: true, priceUpdatedOn: "2026-11-08" }] },
+    { businessSlug: "d", businessName: "D", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: 700, priceUpdatedOn: "2026-11-08" }] }
+  ];
+  const offerSlugs = searchPharmacyProductOffers(pharmacies, "dipirona").offers.map((offer) => offer.pharmacySlug);
+  assert.deepEqual(offerSlugs, ["d", "b", "a", "c"]);
+});
+
+test("search: inner double spaces are collapsed and offers keep their price date", () => {
+  assert.equal(normalizeSearchText("  Dipirona   500  "), "dipirona 500");
+  const searchResult = searchPharmacyProductOffers(SAMPLE_PHARMACIES, "dipirona  500");
+  assert.equal(searchResult.code, "SUCCESS_OFFERS_FOUND");
+  searchResult.offers.forEach((offer) => assert.match(offer.priceUpdatedOn, /^\d{4}-\d{2}-\d{2}$/));
+});

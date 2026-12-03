@@ -16,6 +16,15 @@ function buildPaymentOptionList(paymentMethods) {
   return { code: "SUCCESS_OPTIONS_BUILT", options: [placeholderOption].concat(methodOptions) };
 }
 
+function resolveDeliveryModeForBusiness(selectedDeliveryMode, business) {
+  var offersDelivery = Boolean(business && business.deliveryAvailable);
+  var offersPickup = Boolean(business && business.pickupAvailable);
+  if (!offersDelivery && !offersPickup) { return { code: "ERROR_NO_DELIVERY_MODE", deliveryMode: null }; }
+  if (selectedDeliveryMode === "pickup" && offersPickup) { return { code: "SUCCESS_MODE_RESOLVED", deliveryMode: "pickup" }; }
+  if (selectedDeliveryMode === "delivery" && offersDelivery) { return { code: "SUCCESS_MODE_RESOLVED", deliveryMode: "delivery" }; }
+  return { code: "SUCCESS_MODE_RESOLVED", deliveryMode: offersDelivery ? "delivery" : "pickup" };
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { buildPaymentOptionList: buildPaymentOptionList };
+  module.exports = { buildPaymentOptionList: buildPaymentOptionList, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness };
 }

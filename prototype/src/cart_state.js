@@ -9,8 +9,10 @@ function loadCartStateFromStorage() {
   try {
     var storedText = window.localStorage.getItem(CART_STORAGE_KEY);
     if (!storedText) { return; }
-    var parsedState = JSON.parse(storedText);
-    if (parsedState && Array.isArray(parsedState.items)) { CURRENT_CART_STATE = parsedState; }
+    var knownBusinessSlugs = getAllDemoBusinesses().map(function (business) { return business.businessSlug; });
+    var validationResult = validateStoredCartState(JSON.parse(storedText), knownBusinessSlugs);
+    CURRENT_CART_STATE = validationResult.cartState;
+    if (validationResult.code !== "SUCCESS_CART_VALID") { persistCartStateToStorage(); }
   } catch (storageError) { /* private mode etc.: keep in-memory cart */ }
 }
 

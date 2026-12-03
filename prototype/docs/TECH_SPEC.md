@@ -30,6 +30,7 @@ prototype/
   src/price_comparison_logic.js
   src/checkout_form_logic.js       opções do formulário (pagamento com placeholder vazio)
   src/device_actions_logic.js      copiar (Clipboard API injetada), link de ligação, armadilha de foco
+  src/route_parsing_logic.js       leitura do hash da URL (hash malformado volta ao início)
   src/cart_state.js               estado do carrinho (memória + localStorage opcional)
   src/app_router.js               rotas por hash, toast, utilidades de DOM
   src/screen_home.js
@@ -39,6 +40,7 @@ prototype/
   src/screen_pharmacy_duty.js
   tests/<um .test.js por arquivo de lógica>
   tests/screen_wiring_guard.test.js   checagem textual de que as telas chamam os helpers dos bugs corrigidos
+  tests/css_variables_guard.test.js   toda var(--x) usada existe; tokens do tema escuro existem no claro
 ```
 
 ## Convenções (do método)

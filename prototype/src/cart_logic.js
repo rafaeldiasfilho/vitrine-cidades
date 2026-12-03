@@ -40,6 +40,7 @@ function addItemToCartState(cartState, businessSlug, product, quantity, selected
   if (!product || typeof product.productSlug !== "string") { return { code: "ERROR_MISSING_PRODUCT", cartState: cartState }; }
   if (product.soldOut) { return { code: "ERROR_PRODUCT_SOLD_OUT", cartState: cartState }; }
   if (!Number.isInteger(quantity) || quantity < 1) { return { code: "ERROR_INVALID_QUANTITY", cartState: cartState }; }
+  if (!Number.isInteger(product.priceCents) || product.priceCents < 0) { return { code: "ERROR_INVALID_PRICE", cartState: cartState }; }
   var safeCartState = cartState || createEmptyCartState();
   if (safeCartState.businessSlug && safeCartState.businessSlug !== businessSlug && safeCartState.items.length > 0) {
     return { code: "ERROR_CART_HAS_OTHER_BUSINESS", cartState: safeCartState };
@@ -74,6 +75,27 @@ function changeItemQuantityInCartState(cartState, itemIndex, newQuantity) {
   return { code: "SUCCESS_QUANTITY_CHANGED", cartState: { businessSlug: updatedBusinessSlug, items: updatedItems } };
 }
 
+function isValidStoredCartItem(cartItem) {
+  if (!cartItem || typeof cartItem !== "object") { return false; }
+  if (typeof cartItem.productSlug !== "string" || typeof cartItem.productName !== "string") { return false; }
+  if (!Number.isInteger(cartItem.unitPriceCents) || cartItem.unitPriceCents < 0) { return false; }
+  if (!Number.isInteger(cartItem.quantity) || cartItem.quantity < 1) { return false; }
+  if (cartItem.noteText != null && typeof cartItem.noteText !== "string") { return false; }
+  if (cartItem.selectedAddons != null && !Array.isArray(cartItem.selectedAddons)) { return false; }
+  return (cartItem.selectedAddons || []).every(function (addon) {
+    return addon && typeof addon.addonName === "string" && Number.isInteger(addon.priceCents) && addon.priceCents >= 0;
+  });
+}
+
+function validateStoredCartState(storedCartState, knownBusinessSlugs) {
+  var invalidResult = { code: "ERROR_INVALID_STORED_CART", cartState: createEmptyCartState() };
+  if (!storedCartState || typeof storedCartState !== "object" || !Array.isArray(storedCartState.items)) { return invalidResult; }
+  if (storedCartState.items.length === 0) { return { code: "SUCCESS_CART_VALID", cartState: createEmptyCartState() }; }
+  if (!Array.isArray(knownBusinessSlugs) || knownBusinessSlugs.indexOf(storedCartState.businessSlug) === -1) { return invalidResult; }
+  if (!storedCartState.items.every(isValidStoredCartItem)) { return invalidResult; }
+  return { code: "SUCCESS_CART_VALID", cartState: { businessSlug: storedCartState.businessSlug, items: storedCartState.items } };
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     createEmptyCartState: createEmptyCartState,
@@ -83,6 +105,7 @@ if (typeof module !== "undefined" && module.exports) {
     calculateCartTotalCents: calculateCartTotalCents,
     countCartItems: countCartItems,
     addItemToCartState: addItemToCartState,
-    changeItemQuantityInCartState: changeItemQuantityInCartState
+    changeItemQuantityInCartState: changeItemQuantityInCartState,
+    validateStoredCartState: validateStoredCartState
   };
 }

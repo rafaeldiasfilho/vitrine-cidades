@@ -20,7 +20,7 @@ function buildDutyBannerHtml() {
 function buildCategoryGridHtml() {
   var categoryTiles = DEMO_CATEGORIES.map(function (category) {
     return '<a class="category-tile tile-' + category.categorySlug + '" href="#/categoria/' + category.categorySlug + '">' +
-      '<span class="category-tile-emoji">' + category.categoryEmoji + "</span><span>" + escapeHtmlText(category.categoryName) + "</span></a>";
+      '<span class="category-tile-emoji" aria-hidden="true">' + category.categoryEmoji + "</span><span>" + escapeHtmlText(category.categoryName) + "</span></a>";
   }).join("");
   return '<div class="category-grid">' + categoryTiles + "</div>";
 }
@@ -34,7 +34,7 @@ function buildOpenNowRailHtml() {
   }
   var openCards = openBusinesses.map(function (business) {
     return '<a class="open-now-card" href="#/loja/' + business.businessSlug + '">' +
-      '<div class="open-now-emoji">' + business.coverEmoji + "</div>" +
+      '<div class="open-now-emoji" aria-hidden="true">' + business.coverEmoji + "</div>" +
       '<div class="open-now-name">' + escapeHtmlText(business.businessName) + "</div>" +
       '<div class="open-now-meta">' + (business.avgPrepMinutes > 0 ? "~" + business.avgPrepMinutes + " min" : "ver horários") + "</div></a>";
   }).join("");

@@ -20,3 +20,14 @@ test("payment options: missing or empty list, and blank entries, are handled", (
   assert.equal(buildPaymentOptionList(["", "  "]).code, "ERROR_NO_PAYMENT_METHODS");
   assert.deepEqual(buildPaymentOptionList(["Pix", ""]).options.map((option) => option.optionValue), ["", "Pix"]);
 });
+
+// 2026-12-02, bug: the delivery mode chosen for one business carried over to the next, even when that business
+// did not offer it (no button active, address hidden, fee dropped). Root cause: the mode was only ever forced to pickup.
+test("bug delivery mode carried over: resolveDeliveryModeForBusiness picks a mode the business offers", () => {
+  const { resolveDeliveryModeForBusiness } = require("../src/checkout_form_logic.js");
+  assert.equal(resolveDeliveryModeForBusiness("pickup", { deliveryAvailable: true, pickupAvailable: false }).deliveryMode, "delivery");
+  assert.equal(resolveDeliveryModeForBusiness("delivery", { deliveryAvailable: false, pickupAvailable: true }).deliveryMode, "pickup");
+  assert.equal(resolveDeliveryModeForBusiness("pickup", { deliveryAvailable: true, pickupAvailable: true }).deliveryMode, "pickup");
+  assert.equal(resolveDeliveryModeForBusiness(undefined, { deliveryAvailable: true, pickupAvailable: true }).deliveryMode, "delivery");
+  assert.equal(resolveDeliveryModeForBusiness("pickup", { deliveryAvailable: false, pickupAvailable: false }).code, "ERROR_NO_DELIVERY_MODE");
+});

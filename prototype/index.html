@@ -14,7 +14,7 @@
 <div class="page-backdrop">
   <div class="phone-shell">
     <div class="phone-screen">
-      <main id="screen-root" aria-live="polite"></main>
+      <main id="screen-root"></main>
       <nav class="bottom-navigation" aria-label="Navegação principal">
         <a class="nav-tab" data-route-name="home" href="#/">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>
@@ -31,7 +31,7 @@
         <a class="nav-tab" data-route-name="cart" href="#/carrinho">
           <span class="nav-cart-badge" id="nav-cart-badge" aria-hidden="true"></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
-          Carrinho
+          Carrinho<span class="visually-hidden" id="nav-cart-count-text"></span>
         </a>
       </nav>
     </div>
@@ -50,6 +50,7 @@
 <script src="src/price_comparison_logic.js"></script>
 <script src="src/device_actions_logic.js"></script>
 <script src="src/checkout_form_logic.js"></script>
+<script src="src/route_parsing_logic.js"></script>
 <script src="src/cart_state.js"></script>
 <script src="src/screen_home.js"></script>
 <script src="src/screen_category_and_search.js"></script>

@@ -49,3 +49,12 @@ test("duty end-day label comes from the period end date, not a fixed weekday", (
   assert.equal(buildDutyEndDayLabel(new Date(2026, 10, 11, 12, 0)), "De plantão até quarta"); // 2026-11-11 is a Wednesday (getDay() === 3)
   assert.equal(buildDutyEndDayLabel(null), "De plantão");
 });
+
+test("upcoming duty periods cross a month boundary with correct dates", () => {
+  const listResult = listUpcomingDutyPeriods(SAMPLE_ROTATION, new Date(2026, 10, 25, 9, 0), 3); // 2026-11-25 is a Wednesday
+  assert.equal(listResult.code, "SUCCESS_PERIODS_LISTED");
+  const periodText = listResult.periods.map((period) => period.periodStartDate.getDate() + "/" + (period.periodStartDate.getMonth() + 1) +
+    "-" + period.periodEndDate.getDate() + "/" + (period.periodEndDate.getMonth() + 1));
+  assert.deepEqual(periodText, ["23/11-29/11", "30/11-6/12", "7/12-13/12"]);
+  assert.deepEqual(listResult.periods.map((period) => period.pharmacySlug), ["pharmacy-c", "pharmacy-a", "pharmacy-b"]);
+});

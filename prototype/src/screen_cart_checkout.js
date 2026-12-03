@@ -2,6 +2,25 @@
 /* Cart with checkout form, and the generated WhatsApp message screen. */
 
 var SELECTED_DELIVERY_MODE = "delivery";
+var ORDER_AVAILABILITY_TIMER_ID = null;
+
+function buildClosedNoticeText(cartBusiness, orderAcceptance) {
+  return cartBusiness.businessName + " está fechado agora" +
+    (orderAcceptance.nextOpeningLabel ? " (" + orderAcceptance.nextOpeningLabel + ")" : "") +
+    ". Você pode deixar o pedido montado e gerar a mensagem quando o comércio abrir.";
+}
+
+/* Re-checks open/closed while the cart stays on screen, without redrawing the form. */
+function applyOrderAvailability(cartBusiness) {
+  var generateButton = document.getElementById("generate-order-button");
+  var closedNotice = document.getElementById("checkout-closed-notice");
+  if (!generateButton || !closedNotice) { window.clearInterval(ORDER_AVAILABILITY_TIMER_ID); return; }
+  var orderAcceptance = checkBusinessAcceptsOrderNow(cartBusiness.weeklyHours, new Date());
+  var isOrderBlocked = orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
+  generateButton.disabled = isOrderBlocked;
+  closedNotice.hidden = !isOrderBlocked;
+  closedNotice.textContent = isOrderBlocked ? buildClosedNoticeText(cartBusiness, orderAcceptance) : "";
+}
 
 var CHECKOUT_ERROR_MESSAGES_BY_CODE = {
   ERROR_MISSING_CUSTOMER_NAME: "Escreva seu nome para o comércio saber de quem é o pedido.",
@@ -15,36 +34,36 @@ function buildCartItemsHtml(cartBusiness) {
   var itemRows = CURRENT_CART_STATE.items.map(function (cartItem, itemIndex) {
     var addonsText = (cartItem.selectedAddons || []).map(function (addon) { return "com " + addon.addonName; }).join(", ");
     return '<div class="cart-item-row"><div class="cart-item-top"><span><strong>' + escapeHtmlText(cartItem.productName) + "</strong>" +
-      (addonsText ? '<div class="muted-text">' + escapeHtmlText(addonsText) + "</div>" : "") +
-      (cartItem.noteText ? '<div class="muted-text">obs: ' + escapeHtmlText(cartItem.noteText) + "</div>" : "") +
+      (addonsText ? '<span class="muted-text block-text">' + escapeHtmlText(addonsText) + "</span>" : "") +
+      (cartItem.noteText ? '<span class="muted-text block-text">obs: ' + escapeHtmlText(cartItem.noteText) + "</span>" : "") +
       "</span><strong>" + formatPriceCentsAsBRL(calculateItemTotalCents(cartItem)) + "</strong></div>" +
       '<div style="margin-top:8px"><span class="quantity-stepper">' +
       '<button type="button" data-cart-step="-1" data-item-index="' + itemIndex + '" aria-label="Menos um">−</button>' +
       "<strong>" + escapeHtmlText(String(cartItem.quantity)) + "</strong>" +
       '<button type="button" data-cart-step="1" data-item-index="' + itemIndex + '" aria-label="Mais um">+</button></span></div></div>';
   }).join("");
-  return '<div class="section-heading" style="margin-top:14px">Pedido em ' + escapeHtmlText(cartBusiness.businessName) + "</div>" +
+  return '<h2 class="section-heading" style="margin-top:14px">Pedido em ' + escapeHtmlText(cartBusiness.businessName) + "</h2>" +
     '<div class="business-list" style="margin-bottom:14px">' + itemRows + "</div>";
 }
 
 function buildCheckoutFormHtml(cartBusiness) {
   var deliveryModeButtons = "";
-  if (cartBusiness.deliveryAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="delivery">Entrega</button>'; }
-  if (cartBusiness.pickupAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="pickup">Retirada</button>'; }
+  if (cartBusiness.deliveryAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="delivery" aria-pressed="false">Entrega</button>'; }
+  if (cartBusiness.pickupAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="pickup" aria-pressed="false">Retirada</button>'; }
   var paymentOptions = buildPaymentOptionList(cartBusiness.paymentMethods).options.map(function (paymentOption) {
     return '<option value="' + escapeHtmlText(paymentOption.optionValue) + '"' + (paymentOption.isPlaceholder ? " selected" : "") + ">" +
       escapeHtmlText(paymentOption.optionLabel) + "</option>";
   }).join("");
   return '<div class="segmented-control">' + deliveryModeButtons + "</div>" +
     '<div class="field-group"><label class="field-label" for="checkout-name-input">Seu nome</label>' +
-    '<input id="checkout-name-input" class="field-input" autocomplete="name">' +
-    '<div class="field-error-text" id="error-customer-name"></div></div>' +
+    '<input id="checkout-name-input" class="field-input" autocomplete="name" aria-describedby="error-customer-name">' +
+    '<div class="field-error-text" id="error-customer-name" role="alert"></div></div>' +
     '<div class="field-group" id="address-field-group"><label class="field-label" for="checkout-address-input">Endereço de entrega</label>' +
-    '<input id="checkout-address-input" class="field-input" placeholder="Rua, número e referência">' +
-    '<div class="field-error-text" id="error-delivery-address"></div></div>' +
+    '<input id="checkout-address-input" class="field-input" placeholder="Rua, número e referência" autocomplete="street-address" aria-describedby="error-delivery-address">' +
+    '<div class="field-error-text" id="error-delivery-address" role="alert"></div></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-payment-select">Pagamento</label>' +
-    '<select id="checkout-payment-select" class="field-select">' + paymentOptions + "</select>" +
-    '<div class="field-error-text" id="error-payment-method"></div></div>' +
+    '<select id="checkout-payment-select" class="field-select" aria-describedby="error-payment-method">' + paymentOptions + "</select>" +
+    '<div class="field-error-text" id="error-payment-method" role="alert"></div></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
     '<input id="checkout-note-input" class="field-input" placeholder="Opcional"></div>';
 }
@@ -61,16 +80,15 @@ function renderCartScreen(screenRootElement) {
   var cartBusiness = CURRENT_CART_STATE.businessSlug ? findDemoBusinessBySlug(CURRENT_CART_STATE.businessSlug) : null;
   if (!cartBusiness || CURRENT_CART_STATE.items.length === 0) {
     screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' +
-      '<div class="empty-state"><div class="empty-state-emoji">🛒</div>Seu carrinho está vazio.<br>Escolha um comércio no início e monte seu pedido.</div>' +
+      '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🛒</div>Seu carrinho está vazio.<br>Escolha um comércio no início e monte seu pedido.</div>' +
       '<div style="text-align:center"><a class="ghost-button" href="#/">Ver comércios</a></div>';
     return;
   }
-  if (!cartBusiness.deliveryAvailable) { SELECTED_DELIVERY_MODE = "pickup"; }
+  SELECTED_DELIVERY_MODE = resolveDeliveryModeForBusiness(SELECTED_DELIVERY_MODE, cartBusiness).deliveryMode || "pickup";
   var orderAcceptance = checkBusinessAcceptsOrderNow(cartBusiness.weeklyHours, new Date());
   var isOrderBlocked = orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
-  var closedNoticeHtml = isOrderBlocked ? '<div class="closed-notice" id="checkout-closed-notice">' + escapeHtmlText(cartBusiness.businessName) +
-    " está fechado agora" + (orderAcceptance.nextOpeningLabel ? " (" + escapeHtmlText(orderAcceptance.nextOpeningLabel) + ")" : "") +
-    ". Você pode deixar o pedido montado e gerar a mensagem quando o comércio abrir.</div>" : "";
+  var closedNoticeHtml = '<div class="closed-notice" id="checkout-closed-notice" role="status"' + (isOrderBlocked ? "" : " hidden") + ">" +
+    (isOrderBlocked ? escapeHtmlText(buildClosedNoticeText(cartBusiness, orderAcceptance)) : "") + "</div>";
   screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' +
     buildCartItemsHtml(cartBusiness) + buildCheckoutFormHtml(cartBusiness) + buildCartTotalsHtml(cartBusiness) + closedNoticeHtml +
     '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button>" +
@@ -78,13 +96,17 @@ function renderCartScreen(screenRootElement) {
 
   function refreshDeliveryModeView() {
     screenRootElement.querySelectorAll("[data-delivery-mode]").forEach(function (modeButton) {
-      modeButton.classList.toggle("segment-active", modeButton.getAttribute("data-delivery-mode") === SELECTED_DELIVERY_MODE);
+      var isSelectedMode = modeButton.getAttribute("data-delivery-mode") === SELECTED_DELIVERY_MODE;
+      modeButton.classList.toggle("segment-active", isSelectedMode);
+      modeButton.setAttribute("aria-pressed", isSelectedMode ? "true" : "false");
     });
     document.getElementById("address-field-group").style.display = SELECTED_DELIVERY_MODE === "delivery" ? "" : "none";
     var totalsBoxElement = screenRootElement.querySelector(".totals-box");
     totalsBoxElement.outerHTML = buildCartTotalsHtml(cartBusiness);
   }
   refreshDeliveryModeView();
+  window.clearInterval(ORDER_AVAILABILITY_TIMER_ID);
+  ORDER_AVAILABILITY_TIMER_ID = window.setInterval(function () { applyOrderAvailability(cartBusiness); }, 30000);
 
   screenRootElement.querySelectorAll("[data-delivery-mode]").forEach(function (modeButton) {
     modeButton.addEventListener("click", function () {
@@ -96,8 +118,11 @@ function renderCartScreen(screenRootElement) {
     stepButton.addEventListener("click", function () {
       var itemIndex = Number(stepButton.getAttribute("data-item-index"));
       var currentItem = CURRENT_CART_STATE.items[itemIndex];
-      changeCurrentCartItemQuantity(itemIndex, currentItem.quantity + Number(stepButton.getAttribute("data-cart-step")));
+      var stepDirection = stepButton.getAttribute("data-cart-step");
+      changeCurrentCartItemQuantity(itemIndex, currentItem.quantity + Number(stepDirection));
       renderCartScreen(screenRootElement);
+      var sameStepButton = screenRootElement.querySelector('[data-cart-step="' + stepDirection + '"][data-item-index="' + itemIndex + '"]');
+      if (sameStepButton) { sameStepButton.focus(); } else { focusScreenHeading(screenRootElement); }
     });
   });
   document.getElementById("generate-order-button").addEventListener("click", function () {
@@ -106,7 +131,8 @@ function renderCartScreen(screenRootElement) {
 }
 
 function handleGenerateOrderClick(cartBusiness) {
-  document.querySelectorAll(".field-error-text").forEach(function (errorElement) { errorElement.classList.remove("error-visible"); });
+  document.querySelectorAll(".field-error-text").forEach(function (errorElement) { errorElement.classList.remove("error-visible"); errorElement.textContent = ""; });
+  document.querySelectorAll("[aria-invalid]").forEach(function (fieldElement) { fieldElement.removeAttribute("aria-invalid"); });
   var orderAcceptance = checkBusinessAcceptsOrderNow(cartBusiness.weeklyHours, new Date());
   if (orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER") { showToastMessage(CHECKOUT_ERROR_MESSAGES_BY_CODE.ERROR_BUSINESS_CLOSED); return; }
   var messageResult = buildOrderWhatsappMessage({
@@ -127,6 +153,8 @@ function handleGenerateOrderClick(cartBusiness) {
     if (errorElement) {
       errorElement.textContent = CHECKOUT_ERROR_MESSAGES_BY_CODE[messageResult.code];
       errorElement.classList.add("error-visible");
+      var invalidField = document.querySelector('[aria-describedby="' + errorElement.id + '"]');
+      if (invalidField) { invalidField.setAttribute("aria-invalid", "true"); invalidField.focus(); }
       errorElement.scrollIntoView({ block: "center" });
     }
     if (!errorElement) { showToastMessage(CHECKOUT_ERROR_MESSAGES_BY_CODE[messageResult.code] || "Confira os dados do pedido."); }

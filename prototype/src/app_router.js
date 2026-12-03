@@ -30,10 +30,10 @@ function buildBusinessRowHtml(business) {
   var deliveryText = business.deliveryAvailable ? "entrega " + (business.deliveryFeeCents > 0 ? formatPriceCentsAsBRL(business.deliveryFeeCents) : "grátis") : "só retirada";
   var coverStyle = "background: linear-gradient(135deg, " + business.coverGradient[0] + ", " + business.coverGradient[1] + ");";
   return '<a class="business-row" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">' +
-    '<span class="business-row-emoji" style="' + coverStyle + '">' + business.coverEmoji + "</span>" +
+    '<span class="business-row-emoji" aria-hidden="true" style="' + coverStyle + '">' + business.coverEmoji + "</span>" +
     "<span><span class=\"business-row-name\">" + escapeHtmlText(business.businessName) + "</span>" +
-    '<div class="business-row-meta">' + escapeHtmlText(business.shortDescription) + "</div>" +
-    '<div class="business-row-meta">' + buildOpenStatusChipHtml(business) + " " + escapeHtmlText(deliveryText) + "</div></span></a>";
+    '<span class="business-row-meta">' + escapeHtmlText(business.shortDescription) + "</span>" +
+    '<span class="business-row-meta">' + buildOpenStatusChipHtml(business) + " " + escapeHtmlText(deliveryText) + "</span></span></a>";
 }
 
 function showToastMessage(messageText) {
@@ -49,6 +49,8 @@ function updateCartBadgeCount() {
   var itemsCount = countCartItems(CURRENT_CART_STATE);
   badgeElement.textContent = String(itemsCount);
   badgeElement.classList.toggle("badge-visible", itemsCount > 0);
+  var badgeSpokenElement = document.getElementById("nav-cart-count-text");
+  if (badgeSpokenElement) { badgeSpokenElement.textContent = itemsCount > 0 ? ", " + itemsCount + (itemsCount === 1 ? " item" : " itens") : ""; }
 }
 
 function markActiveNavigationTab(routeName) {
@@ -59,11 +61,20 @@ function markActiveNavigationTab(routeName) {
   });
 }
 
-function renderCurrentRoute() {
+/* After a route change, move focus to the new screen's heading so screen readers announce it. */
+function focusScreenHeading(screenRootElement) {
+  var headingElement = screenRootElement.querySelector("h1");
+  if (!headingElement) { return; }
+  if (document.activeElement && document.activeElement !== document.body && screenRootElement.contains(document.activeElement)) { return; }
+  headingElement.setAttribute("tabindex", "-1");
+  headingElement.focus({ preventScroll: true });
+}
+
+function renderCurrentRoute(routeChangeEvent) {
   var screenRootElement = document.getElementById("screen-root");
-  var hashParts = (window.location.hash || "#/").replace(/^#\//, "").split("/");
-  var routeName = hashParts[0] || "";
-  var routeParam = decodeURIComponent(hashParts[1] || "");
+  var parsedRoute = parseRouteFromHash(window.location.hash);
+  var routeName = parsedRoute.routeName;
+  var routeParam = parsedRoute.routeParam;
 
   if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
   else if (routeName === "categoria") { renderCategoryScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
@@ -76,6 +87,7 @@ function renderCurrentRoute() {
 
   document.querySelector(".phone-screen").scrollTop = 0;
   updateCartBadgeCount();
+  if (routeChangeEvent && routeChangeEvent.type === "hashchange") { focusScreenHeading(screenRootElement); }
 }
 
 window.addEventListener("hashchange", renderCurrentRoute);

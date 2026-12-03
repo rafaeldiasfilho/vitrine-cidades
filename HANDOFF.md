@@ -1,6 +1,6 @@
 # HANDOFF — Vitrine (protótipo clicável)
 
-Atualizado em 2026-12-02 (pacote 1 de melhorias). Só o que um agente de código precisa saber. O estado do projeto e as decisões ficam no card do vault (`01-Projects/vitrine-cidades.md`). O plano de negócio (`DOCUMENTO-DO-PROJETO.md`) é local e não deve ser lido para tarefas de código.
+Atualizado em 2026-12-02 (pacotes 1 e 2 de melhorias). Só o que um agente de código precisa saber. O estado do projeto e as decisões ficam no card do vault (`01-Projects/vitrine-cidades.md`). O plano de negócio (`DOCUMENTO-DO-PROJETO.md`) é local e não deve ser lido para tarefas de código.
 
 ## 1. Stack e pastas
 - HTML, CSS e JS puro (ES2020), sem build e sem dependências. Abre por `file://`, por isso usa scripts clássicos e nunca ES modules. Detalhes em `prototype/docs/TECH_SPEC.md`.
@@ -11,12 +11,15 @@ Atualizado em 2026-12-02 (pacote 1 de melhorias). Só o que um agente de código
 
 ## 2. Contratos e assinaturas disponíveis
 Os contratos de dados (Comércio, Product, Farmácia, Rodízio, Carrinho) e as rotas por hash estão em `TECH_SPEC.md`. As funções de lógica devolvem `{ code: "SUCCESS_…" | "ERROR_…", … }` e recebem a data por parâmetro, nunca usam um `Date` interno.
-- `business_hours_logic.js`: `checkBusinessAcceptsOrderNow(weeklyHours, referenceDate)` (`ERROR_BUSINESS_CLOSED` com `nextOpeningLabel`), `getBusinessOpenStatus(weeklyHours, referenceDate)`, `buildNextOpeningLabel(weeklyHours, referenceDate)`, `findActiveTurnForMinute(weeklyHours, jsDayIndex, minuteOfDay)`, `parseClockTimeToMinutes(clockTimeText)`, `isTurnCrossingMidnight(turnPair)`
+- `business_hours_logic.js`: `buildTodayHoursLabel(weeklyHours, referenceDate)`, `checkBusinessAcceptsOrderNow(weeklyHours, referenceDate)` (`ERROR_BUSINESS_CLOSED` com `nextOpeningLabel`), `getBusinessOpenStatus(weeklyHours, referenceDate)`, `buildNextOpeningLabel(weeklyHours, referenceDate)`, `findActiveTurnForMinute(weeklyHours, jsDayIndex, minuteOfDay)`, `parseClockTimeToMinutes(clockTimeText)`, `isTurnCrossingMidnight(turnPair)`
 - `pharmacy_duty_logic.js`: `buildDutyEndDayLabel(periodEndDate)`, `findPharmacyOnDutyForDate(dutyRotation, referenceDate)`, `listUpcomingDutyPeriods(dutyRotation, fromDate, periodsCount)`, `parseIsoDateAtNoon`, `normalizeDateToNoon`, `countDaysBetweenDates`, `addDaysToDate`
 - `cart_logic.js`: `createEmptyCartState()`, `addItemToCartState(cartState, businessSlug, product, quantity, selectedAddons, noteText)`, `changeItemQuantityInCartState(cartState, itemIndex, newQuantity)`, `calculateItemTotalCents`, `calculateCartSubtotalCents`, `calculateCartTotalCents(cartState, deliveryMode, deliveryFeeCents)`, `countCartItems`, `formatPriceCentsAsBRL`
 - `order_whatsapp_message_logic.js`: `buildOrderWhatsappMessage(orderDetails)`, `buildWhatsappShareLink(whatsappNumber, messageText)`, `buildOrderItemLines`, `computeOrderItemTotalCents`, `formatOrderCentsAsBrlText`
 - `price_comparison_logic.js`: `searchPharmacyProductOffers(pharmacyBusinessList, queryText)`, `searchFoodProductMatches(foodBusinessList, queryText)`, `normalizeSearchText`
-- `checkout_form_logic.js`: `buildPaymentOptionList(paymentMethods)` (primeira opção é o placeholder vazio)
+- `checkout_form_logic.js`: `buildPaymentOptionList(paymentMethods)` (primeira opção é o placeholder vazio), `resolveDeliveryModeForBusiness(selectedMode, business)`
+- `route_parsing_logic.js`: `parseRouteFromHash(hashText)` (`ERROR_MALFORMED_ROUTE` volta ao início)
+- `cart_logic.js` também: `validateStoredCartState(storedCart, knownBusinessSlugs)` (carrinho salvo inválido é descartado)
+- `order_whatsapp_message_logic.js` limpa o texto livre do cliente (quebras de linha, `*` `_` `~`) e devolve `ERROR_INVALID_ORDER_ITEM` para item com preço ou quantidade inválidos
 - `device_actions_logic.js`: `copyTextWithClipboardApi(clipboardApi, text)` (Promise com código), `buildTelephoneCallLink(phoneLine)`, `buildPharmacyCallAction(phoneLine)` (número fictício vira `SUCCESS_DEMO_CALL`, nunca disca), `pickFocusTrapTargetIndex(count, activeIndex, isShiftTab)`
 - `cart_state.js` (estado no navegador, com localStorage opcional): `addProductToCurrentCart`, `changeCurrentCartItemQuantity`, `replaceCurrentCartState`, `clearCurrentCartState`, `loadCartStateFromStorage`, `persistCartStateToStorage`
 
@@ -25,20 +28,21 @@ Modo: **leve** (um gate no fim de cada rodada de ajustes).
 - [x] PRD e TECH_SPEC (2026-11-10)
 - [x] Lógica com 28 testes passando (re-rodados em 2026-12-02)
 - [x] Pacote 1 da revisão (2026-12-02): bloqueio de comércio fechado, botão Ligar (demo não disca), cópia honesta, pagamento sem pré-seleção, alvos de toque de 44 px, ficha do produto acessível. 45 testes (inclui a checagem de ligação das telas). Gate refeito: APROVADO.
+- [x] Pacote 2 (2026-12-02): carrinho salvo validado, hash malformado, ordenação de preços, modo de entrega, texto livre no WhatsApp, horários malformados (lógica e página do comércio), reconferência de aberto/fechado a cada 30 s, contraste e tamanhos mínimos nos dois temas, leitor de tela (foco no título, erros anunciados, aria-pressed, contagem do carrinho), guardas de CSS. 71 testes. Gate: APROVADO na segunda rodada.
 - [x] Telas, tema escuro e publicação no GitHub Pages (2026-11-10)
 - [ ] O dono percorre o protótipo clicando e lista os ajustes
 - [ ] Rodada de ajustes (tarefas T-02 em diante, fatiadas a partir da lista do dono)
 - [ ] Validação com comerciantes da cidade piloto (fase 0 do documento do projeto)
 
 ## 4. Última tarefa e próxima
-- **Feito agora:** pacote 1 da revisão de 2026-12-02. Gate do blind-auditor: os dois achados maiores (foco saindo da ficha, Ligar discando número fictício) foram corrigidos com teste. Ficou de fora: o botão de gerar pedido só reavalia aberto/fechado ao redesenhar a tela.
+- **Feito agora:** pacote 2 (ver Progresso). Antes dele, o pacote 1 da revisão de 2026-12-02. Gate do blind-auditor: os dois achados maiores (foco saindo da ficha, Ligar discando número fictício) foram corrigidos com teste. Ficou de fora: o botão de gerar pedido só reavalia aberto/fechado ao redesenhar a tela.
 - **Atenção:**
   - Toda correção de bug vem com um teste de regressão que falha antes e passa depois, com o nome do bug (V-027; há um hook global que cobra isso).
   - Datas fixas nos testes levam o dia da semana calculado e comentado.
   - Antes de qualquer push: testes passando antes e leitura da página publicada depois (V-030).
   - Commit, push e deploy só com o OK do dono, a cada vez.
   - Nada de dados reais de comércios: tudo fictício.
-- **Próxima tarefa:** T-01, ou o pacote 2 da revisão (lista no card do vault). Item novo vindo da pesquisa: tirar remédios de receita da busca e da comparação de preços (RDC 44/2009 art. 54 e RDC 96/2008, ainda não confirmado por advogado).
+- **Próxima tarefa:** T-01, ou o pacote 3 (ideias da demo para comerciantes, lista no card do vault). Item novo vindo da pesquisa: tirar remédios de receita da busca e da comparação de preços (RDC 44/2009 art. 54 e RDC 96/2008, ainda não confirmado por advogado).
 
 ## 5. Tarefas
 | ID | Objetivo | Arquivos (1-3) | Skill | Critério de pronto |

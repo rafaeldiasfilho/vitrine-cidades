@@ -5,7 +5,7 @@ var MINIMUM_SEARCH_QUERY_LENGTH = 2;
 
 function normalizeSearchText(anyText) {
   if (typeof anyText !== "string") { return ""; }
-  return anyText.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  return anyText.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 }
 
 function searchPharmacyProductOffers(pharmacyBusinessList, queryText) {
@@ -29,9 +29,15 @@ function searchPharmacyProductOffers(pharmacyBusinessList, queryText) {
     });
   });
 
+  function rankOfferGroup(offer) {
+    if (offer.quoteOnly) { return 2; }
+    return Number.isInteger(offer.priceCents) ? 0 : 1;
+  }
   matchedOffers.sort(function (offerA, offerB) {
-    if (offerA.quoteOnly !== offerB.quoteOnly) { return offerA.quoteOnly ? 1 : -1; }
-    return (offerA.priceCents || 0) - (offerB.priceCents || 0);
+    var groupDifference = rankOfferGroup(offerA) - rankOfferGroup(offerB);
+    if (groupDifference !== 0) { return groupDifference; }
+    if (rankOfferGroup(offerA) !== 0) { return 0; }
+    return offerA.priceCents - offerB.priceCents;
   });
 
   if (matchedOffers.length === 0) { return { code: "SUCCESS_NO_OFFERS", offers: [] }; }
