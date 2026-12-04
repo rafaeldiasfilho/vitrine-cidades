@@ -5,11 +5,11 @@ const { searchPharmacyProductOffers, searchFoodProductMatches, normalizeSearchTe
 
 const SAMPLE_PHARMACIES = [
   { businessSlug: "pharmacy-a", businessName: "Farmácia A", pharmacyProducts: [
-    { productName: "Dipirona 500 mg", priceCents: 850, priceUpdatedOn: "2026-11-08" },
-    { productName: "Fórmula manipulada", priceCents: null, quoteOnly: true, priceUpdatedOn: "2026-11-08" }
+    { productName: "Dipirona 500 mg", priceCents: 850, isOtc: true, priceUpdatedOn: "2026-11-08" },
+    { productName: "Fórmula manipulada", priceCents: null, quoteOnly: true, isOtc: true, priceUpdatedOn: "2026-11-08" }
   ] },
   { businessSlug: "pharmacy-b", businessName: "Farmácia B", pharmacyProducts: [
-    { productName: "Dipirona 500 mg", priceCents: 790, priceUpdatedOn: "2026-11-09" }
+    { productName: "Dipirona 500 mg", priceCents: 790, isOtc: true, priceUpdatedOn: "2026-11-09" }
   ] }
 ];
 
@@ -56,10 +56,10 @@ test("food search matches by product and by business name", () => {
 // 2026-12-02, bug: an offer with priceCents null (not quote-only) sorted as the cheapest. Root cause: `priceCents || 0`.
 test("bug offer without price sorted as cheapest: priced offers come first, then unpriced, then quote-only", () => {
   const pharmacies = [
-    { businessSlug: "a", businessName: "A", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: null, priceUpdatedOn: "2026-11-08" }] },
-    { businessSlug: "b", businessName: "B", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: 900, priceUpdatedOn: "2026-11-08" }] },
-    { businessSlug: "c", businessName: "C", pharmacyProducts: [{ productName: "Dipirona 500 mg gotas", priceCents: null, quoteOnly: true, priceUpdatedOn: "2026-11-08" }] },
-    { businessSlug: "d", businessName: "D", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: 700, priceUpdatedOn: "2026-11-08" }] }
+    { businessSlug: "a", businessName: "A", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: null, isOtc: true, priceUpdatedOn: "2026-11-08" }] },
+    { businessSlug: "b", businessName: "B", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: 900, isOtc: true, priceUpdatedOn: "2026-11-08" }] },
+    { businessSlug: "c", businessName: "C", pharmacyProducts: [{ productName: "Dipirona 500 mg gotas", priceCents: null, quoteOnly: true, isOtc: true, priceUpdatedOn: "2026-11-08" }] },
+    { businessSlug: "d", businessName: "D", pharmacyProducts: [{ productName: "Dipirona 500 mg", priceCents: 700, isOtc: true, priceUpdatedOn: "2026-11-08" }] }
   ];
   const offerSlugs = searchPharmacyProductOffers(pharmacies, "dipirona").offers.map((offer) => offer.pharmacySlug);
   assert.deepEqual(offerSlugs, ["d", "b", "a", "c"]);
@@ -123,7 +123,7 @@ test("prescription-only medicines are left out of search, price comparison and t
   const pharmacies = [
     { businessSlug: "a", businessName: "A", pharmacyProducts: [
       { productName: "Amoxicilina 500 mg", priceCents: 2590, requiresPrescription: true, priceUpdatedOn: "2026-11-08" },
-      { productName: "Dipirona 500 mg", priceCents: 850, priceUpdatedOn: "2026-11-08" }
+      { productName: "Dipirona 500 mg", priceCents: 850, isOtc: true, priceUpdatedOn: "2026-11-08" }
     ] },
     { businessSlug: "b", businessName: "B", pharmacyProducts: [
       { productName: "Amoxicilina 500 mg", priceCents: 2440, requiresPrescription: true, priceUpdatedOn: "2026-11-09" }
@@ -133,4 +133,33 @@ test("prescription-only medicines are left out of search, price comparison and t
   assert.equal(searchPharmacyProductOffers(pharmacies, "500 mg").offers.length, 1);
   assert.deepEqual(listPublicPharmacyProducts(pharmacies[0]).map((product) => product.productName), ["Dipirona 500 mg"]);
   assert.deepEqual(listPublicPharmacyProducts(null), []);
+});
+
+// 2026-12-04, bug (review): the filter was a blacklist, so a prescription medicine missing its flag would be listed.
+// Fixed by switching to a whitelist: only products explicitly marked isOtc (venda livre) are public.
+test("bug prescription filter fail-open: only products marked isOtc are listed, searched or compared", () => {
+  const { listPublicPharmacyProducts } = require("../src/price_comparison_logic.js");
+  const pharmacy = { businessSlug: "a", businessName: "A", pharmacyProducts: [
+    { productName: "Dipirona 500 mg", priceCents: 850, isOtc: true, priceUpdatedOn: "2026-11-08" },
+    { productName: "Azitromicina 500 mg", priceCents: 3100, priceUpdatedOn: "2026-11-08" },
+    { productName: "Losartana 50 mg", priceCents: 1500, isOtc: "true", priceUpdatedOn: "2026-11-08" },
+    { productName: "Clonazepam 2 mg", priceCents: 1200, isOtc: true, requiresPrescription: true, priceUpdatedOn: "2026-11-08" }
+  ] };
+  assert.deepEqual(listPublicPharmacyProducts(pharmacy).map((product) => product.productName), ["Dipirona 500 mg"]);
+  assert.equal(searchPharmacyProductOffers([pharmacy], "azitromicina").code, "SUCCESS_NO_OFFERS");
+  assert.equal(searchPharmacyProductOffers([pharmacy], "losartana").code, "SUCCESS_NO_OFFERS");
+  assert.equal(searchPharmacyProductOffers([pharmacy], "clonazepam").code, "SUCCESS_NO_OFFERS");
+});
+
+// 2026-12-04, bug (review): Amoxicilina was hidden on screen but still shipped in the public data file.
+test("bug prescription medicine in public data: demo pharmacy data holds only products marked isOtc", () => {
+  const { DEMO_PHARMACIES } = require("../data/demo_pharmacy_data.js");
+  const allProducts = DEMO_PHARMACIES.flatMap((pharmacy) => pharmacy.pharmacyProducts);
+  assert.ok(allProducts.length > 0);
+  for (const product of allProducts) {
+    assert.equal(product.isOtc, true, product.productName + " must be marked isOtc");
+    assert.equal(product.requiresPrescription, undefined, product.productName + " must not carry a prescription flag");
+  }
+  const publicDataText = require("node:fs").readFileSync(require("node:path").join(__dirname, "../data/demo_pharmacy_data.js"), "utf8");
+  assert.doesNotMatch(publicDataText, /amoxicilina|manipulad/i);
 });

@@ -49,7 +49,7 @@ function buildPharmacyProductsHtml(business) {
       '<span class="price-updated-note">preço atualizado em ' + formatIsoDateAsPt(pharmacyProduct.priceUpdatedOn) + "</span></span><span>" + priceHtml + "</span></div>";
   }).join("");
   return '<h2 class="section-heading">Preços desta farmácia</h2><div class="business-list">' + productRows + "</div>" +
-    '<div class="demo-footer-note">A compra é sempre concluída com a própria farmácia. Remédios que exigem receita não aparecem no app: consulte a farmácia.</div>';
+    '<div class="demo-footer-note">A compra é sempre concluída com a própria farmácia. Aqui aparecem só produtos de venda livre. Para remédios com receita, fale direto com a farmácia.</div>';
 }
 
 function findMenuProductBySlug(business, productSlug) {
@@ -84,7 +84,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   });
   screenRootElement.querySelectorAll("[data-quote-only]").forEach(function (quoteButton) {
     quoteButton.addEventListener("click", function () {
-      showToastMessage("No app real, abre o WhatsApp da farmácia para enviar a foto da receita.");
+      showToastMessage("No app real, abre o WhatsApp da farmácia para pedir o orçamento.");
     });
   });
 }

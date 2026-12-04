@@ -23,9 +23,9 @@ Um protótipo **estático e clicável**, com comércios fictícios de Ibirá (SP
 3. Página do comércio: capa, horários, entrega/retirada, formas de pagamento, cardápio por seções.
 4. Produto com adicionais, quantidade e observação.
 5. Carrinho → dados do pedido → **mensagem de WhatsApp gerada e exibida**. O número do comércio é fictício e nunca é usado; desde o pacote 3, a mensagem pode ser enviada para um número de teste digitado pelo apresentador.
-6. Busca por produto, com comparação de preço entre farmácias (menor primeiro, com data da última atualização). Remédios que exigem receita não aparecem na busca, na comparação nem na lista da farmácia (decisão do dono em 2026-12-03, após pesquisa sobre a RDC 44/2009 art. 54 e a RDC 96/2008; não é parecer jurídico).
+6. Busca por produto, com comparação de preço entre farmácias (menor primeiro, com data da última atualização). Remédios que exigem receita não aparecem na busca, na comparação nem na lista da farmácia (decisão do dono em 2026-12-03, após pesquisa sobre a RDC 44/2009 art. 54 e a RDC 96/2008; não é parecer jurídico). Desde 2026-12-04 é lista branca: só entra produto marcado como venda livre, e remédio de receita nem fica no arquivo de dados público. A farmácia é só vitrine até parecer jurídico: o app não recebe receita nem foto de receita.
 7. Tela de plantão: hoje, amanhã e próximas semanas, calculadas por rodízio automático.
-8. Produtos especiais: "sob encomenda" (comida caseira), "sob orçamento" (manipulados), "exige receita", "esgotado hoje".
+8. Produtos especiais: "sob encomenda" (comida caseira), "sob orçamento" (suportado no código, sem exemplo na demo: manipulados ficaram de fora por dependerem de receita), "esgotado hoje".
 
 ## Regras de negócio
 
