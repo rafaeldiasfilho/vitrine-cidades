@@ -52,4 +52,4 @@ Modo: **leve** (um gate no fim de cada rodada de ajustes).
 | ID | Objetivo | Arquivos (1-3) | Skill | Critério de pronto |
 |---|---|---|---|---|
 | T-01 | Lista de ajustes do dono a partir do clique no protótipo | nenhum (entrada do dono) | — | Lista recebida e fatiada em T-02… |
-| T-02… | A definir a partir da T-01 | a definir | a definir | `node --test tests` passando, mais checagem visual no navegador em 390 px e no desktop |
+| T-02… | A definir a partir da T-01 | a definir | a definir | `node --test tests/*.test.js` passando, mais checagem visual no navegador em 390 px e no desktop |

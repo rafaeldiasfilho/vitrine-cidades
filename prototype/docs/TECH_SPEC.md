@@ -91,7 +91,7 @@ prototype/
 
 - Espelho por arquivo de lógica em `tests/`, com `node:test` + `node:assert/strict`.
 - Caminho feliz + os caminhos infelizes do PRD (mínimo 3 falhas por arquivo).
-- Rodar: `node --test tests` dentro de `prototype/`. Todo ajuste em lógica roda os testes de novo antes de reportar pronto.
+- Rodar: `node --test tests/*.test.js` dentro de `prototype/`. Todo ajuste em lógica roda os testes de novo antes de reportar pronto.
 
 ## Decisões de design (resumo)
 
