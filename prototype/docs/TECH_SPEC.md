@@ -55,6 +55,9 @@ prototype/
   src/plan_showcase_logic.js      vitrines por plano, link e QR da loja, imagem para story
   src/kaiten_belt_logic.js        geometria da esteira de sushi
   src/screen_plans.js             tela #/planos
+  src/merchant_dashboard_logic.js histórico fictício com semente por loja e dia, resumos, funil, meta, dicas (puro)
+  src/merchant_activity_state.js  cliques e pedidos deste aparelho em localStorage, sem dados do cliente
+  src/screen_owner_dashboard.js   tela #/dono (painel do dono)
   src/screen_plan_showcases.js    vitrines dos planos na página da loja
   src/screen_kaiten_showcase.js   esteira de sushi (Pro)
   src/app_router.js               rotas por hash, toast, utilidades de DOM
@@ -112,7 +115,7 @@ prototype/
 
 ## Rotas (hash)
 
-`#/` início · `#/categoria/<slug>` · `#/loja/<slug>` · `#/buscar` · `#/buscar/<texto>` · `#/farmacias` · `#/carrinho` · `#/pedido-gerado` · `#/seu-comercio` · `#/painel` · `#/divulgar` · `#/planos`
+`#/` início · `#/categoria/<slug>` · `#/loja/<slug>` · `#/buscar` · `#/buscar/<texto>` · `#/farmacias` · `#/carrinho` · `#/pedido-gerado` · `#/seu-comercio` · `#/painel` · `#/dono[/<slug>]` (também `#/administrador`, `#/admin`) · `#/divulgar` · `#/planos`
 
 ## Testes
 

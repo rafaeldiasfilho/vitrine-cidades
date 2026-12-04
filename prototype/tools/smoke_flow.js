@@ -45,6 +45,19 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   const messageText = await page.evaluate(() => location.hash + "\n" + (typeof LAST_GENERATED_ORDER === "object" && LAST_GENERATED_ORDER ? LAST_GENERATED_ORDER.messageText : ""));
   check("pedido gerado com nome, item e 'para quando'", /^#\/pedido-gerado\n/.test(messageText) && /Nome: Ana/.test(messageText) && /X-salada/.test(messageText) && /Para quando: agora/.test(messageText));
 
+  await page.goto(indexUrl + "#/dono/lanchonete-do-trevo-demo");
+  await page.waitForSelector(".cash-tape");
+  check("painel do dono mostra o pedido de teste na fita de hoje", await page.locator(".cash-tape .test-tag").count() >= 1);
+  check("painel do dono (Pro) tem gráfico, produtos e horário de movimento",
+    await page.locator(".owner-chart-svg .chart-bar").count() === 7 && await page.locator(".product-rank-row").count() > 0 && await page.locator(".heat-table").count() === 1);
+  await page.click('[data-period-days="30"]');
+  check("trocar para 30 dias redesenha o gráfico", await page.locator(".owner-chart-svg .chart-bar").count() === 30);
+  await page.fill("#history-search-input", "x-salada");
+  check("busca no histórico filtra os pedidos", await page.locator(".history-row").count() > 0 &&
+    (await page.locator(".history-items").allTextContents()).every((itemText) => /X-salada/i.test(itemText)));
+  await page.goto(indexUrl + "#/administrador");
+  check("#/administrador abre o mesmo painel", await page.locator(".owner-dashboard").count() === 1);
+
   await page.goto(indexUrl + "#/buscar");
   await page.fill("#search-query-input", "trevo");
   check("buscar pelo nome mostra a loja uma vez", await page.locator("#search-results-area .storefront").count() === 1);
