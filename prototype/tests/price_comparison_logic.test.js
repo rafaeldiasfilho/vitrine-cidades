@@ -115,3 +115,22 @@ test("bug sold-out dish marked as cheapest: sold-out products are left out of th
   assert.deepEqual(annotated.map((match) => Boolean(match.isCheapest)), [false, false, true]);
   assert.equal(annotated[2].placesCount, 2);
 });
+
+// 2026-12-03, owner decision after the ANVISA research (RDC 44/2009 art. 54, RDC 96/2008; not legal advice):
+// prescription-only medicines are not advertised, listed or price-compared in the app.
+test("prescription-only medicines are left out of search, price comparison and the pharmacy list", () => {
+  const { listPublicPharmacyProducts } = require("../src/price_comparison_logic.js");
+  const pharmacies = [
+    { businessSlug: "a", businessName: "A", pharmacyProducts: [
+      { productName: "Amoxicilina 500 mg", priceCents: 2590, requiresPrescription: true, priceUpdatedOn: "2026-11-08" },
+      { productName: "Dipirona 500 mg", priceCents: 850, priceUpdatedOn: "2026-11-08" }
+    ] },
+    { businessSlug: "b", businessName: "B", pharmacyProducts: [
+      { productName: "Amoxicilina 500 mg", priceCents: 2440, requiresPrescription: true, priceUpdatedOn: "2026-11-09" }
+    ] }
+  ];
+  assert.equal(searchPharmacyProductOffers(pharmacies, "amoxicilina").code, "SUCCESS_NO_OFFERS");
+  assert.equal(searchPharmacyProductOffers(pharmacies, "500 mg").offers.length, 1);
+  assert.deepEqual(listPublicPharmacyProducts(pharmacies[0]).map((product) => product.productName), ["Dipirona 500 mg"]);
+  assert.deepEqual(listPublicPharmacyProducts(null), []);
+});

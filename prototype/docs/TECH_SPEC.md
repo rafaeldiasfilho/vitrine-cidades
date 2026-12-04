@@ -36,6 +36,9 @@ prototype/
   src/screen_order_message.js      mensagem gerada: enviar para o número de teste, copiar
   src/screen_merchant_preview.js   tela "Seu comércio aqui"
   src/screen_merchant_panel.js     painel do comerciante simulado
+  src/qr_code_logic.js             QR code: Reed-Solomon, bits de formato e versão, capacidade, codewords (nível M, versões 1-10)
+  src/qr_code_matrix_logic.js      QR code: matriz, máscara e SVG
+  src/screen_merchant_handout.js   folheto imprimível com QR code
   src/cart_state.js               estado do carrinho (memória + localStorage opcional)
   src/app_router.js               rotas por hash, toast, utilidades de DOM
   src/screen_home.js
@@ -85,7 +88,7 @@ prototype/
 
 ## Rotas (hash)
 
-`#/` início · `#/categoria/<slug>` · `#/loja/<slug>` · `#/buscar` · `#/farmacias` · `#/carrinho` · `#/pedido-gerado` · `#/seu-comercio` · `#/painel`
+`#/` início · `#/categoria/<slug>` · `#/loja/<slug>` · `#/buscar` · `#/farmacias` · `#/carrinho` · `#/pedido-gerado` · `#/seu-comercio` · `#/painel` · `#/divulgar`
 
 ## Testes
 

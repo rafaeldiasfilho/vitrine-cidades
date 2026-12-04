@@ -123,3 +123,23 @@ test("duty share always marks the text as a demo", () => {
 test("merchant panel builds sample orders from all available products", () => {
   assert.match(readProjectFile("src/screen_merchant_panel.js"), /pickSampleOrderProducts\(business, 2\)/);
 });
+
+test("pharmacy screens list products through the prescription filter", () => {
+  assert.match(readProjectFile("src/screen_business_page.js"), /listPublicPharmacyProducts\(business\)\.map/);
+  assert.doesNotMatch(readProjectFile("src/screen_business_page.js"), /business\.pharmacyProducts\.map/);
+  assert.match(readProjectFile("src/price_comparison_logic.js"), /listPublicPharmacyProducts\(pharmacyBusiness\)\.forEach/);
+});
+
+test("handout QR encodes the public app address, never a local file path or a local host", () => {
+  const handoutSource = readProjectFile("src/screen_merchant_handout.js");
+  assert.match(handoutSource, /chooseHandoutAppUrl\(window\.location, PUBLIC_DEMO_APP_URL\)/);
+  assert.match(handoutSource, /buildQrCodeSvg\(encodeQrCodeMatrix\(appUrl\)/);
+  const indexSource = readProjectFile("index.html");
+  const firstScreenAt = indexSource.indexOf('src="src/screen_');
+  ["qr_code_logic", "qr_code_matrix_logic"].forEach((logicFile) => {
+    const logicAt = indexSource.indexOf('src="src/' + logicFile + '.js"');
+    assert.ok(logicAt > 0 && logicAt < firstScreenAt, logicFile);
+  });
+  assert.ok(indexSource.indexOf('src="src/qr_code_logic.js"') < indexSource.indexOf('src="src/qr_code_matrix_logic.js"'));
+  assert.ok(indexSource.indexOf('src="src/screen_merchant_handout.js"') < indexSource.indexOf('src="src/app_router.js"'));
+});
