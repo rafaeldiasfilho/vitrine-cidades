@@ -31,6 +31,22 @@ function calculateCartTotalCents(cartState, deliveryMode, deliveryFeeCents) {
   return subtotalCents + (Number.isInteger(deliveryFeeCents) ? deliveryFeeCents : 0);
 }
 
+/* Delivery fee as the screens show it: a fee the shop has not fixed (null) is "a combinar no WhatsApp", never R$ 0,00
+   (adapted from the 21st checkout-summary reference: unknown charges are not a false zero). */
+function describeDeliveryFee(deliveryFeeCents) {
+  if (!Number.isInteger(deliveryFeeCents)) { return { feeKind: "to-agree", feeText: "a combinar", feeLongText: "a combinar no WhatsApp" }; }
+  if (deliveryFeeCents <= 0) { return { feeKind: "free", feeText: "grátis", feeLongText: "grátis" }; }
+  return { feeKind: "known", feeText: formatPriceCentsAsBRL(deliveryFeeCents), feeLongText: formatPriceCentsAsBRL(deliveryFeeCents) };
+}
+
+/* "R$ 1.234,50" style texts compared by their digits: "up", "down" or "" when equal or unreadable. */
+function compareRollingValues(previousText, nextText) {
+  var previousDigits = String(previousText || "").replace(/[^0-9]/g, "");
+  var nextDigits = String(nextText || "").replace(/[^0-9]/g, "");
+  if (!previousDigits || !nextDigits || previousDigits === nextDigits) { return ""; }
+  return Number(nextDigits) > Number(previousDigits) ? "up" : "down";
+}
+
 function countCartItems(cartState) {
   if (!cartState || !Array.isArray(cartState.items)) { return 0; }
   return cartState.items.reduce(function (sum, cartItem) { return sum + (cartItem.quantity || 0); }, 0);
@@ -104,6 +120,8 @@ if (typeof module !== "undefined" && module.exports) {
     calculateCartSubtotalCents: calculateCartSubtotalCents,
     calculateCartTotalCents: calculateCartTotalCents,
     countCartItems: countCartItems,
+    describeDeliveryFee: describeDeliveryFee,
+    compareRollingValues: compareRollingValues,
     addItemToCartState: addItemToCartState,
     changeItemQuantityInCartState: changeItemQuantityInCartState,
     validateStoredCartState: validateStoredCartState

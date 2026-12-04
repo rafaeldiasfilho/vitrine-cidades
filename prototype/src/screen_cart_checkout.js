@@ -62,6 +62,7 @@ function buildCheckoutFormHtml(cartBusiness) {
   if (cartBusiness.deliveryAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="delivery" aria-pressed="false">Entrega</button>'; }
   if (cartBusiness.pickupAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="pickup" aria-pressed="false">Retirada</button>'; }
   var draftPaymentMethod = pickDraftPaymentMethod(CHECKOUT_DRAFT, cartBusiness.paymentMethods);
+  var earliestOrder = buildEarliestOrderDateText(CURRENT_CART_STATE.items, new Date(), cartBusiness.weeklyHours);
   var paymentOptions = buildPaymentOptionList(cartBusiness.paymentMethods).options.map(function (paymentOption) {
     return '<option value="' + escapeHtmlText(paymentOption.optionValue) + '"' + (paymentOption.optionValue === draftPaymentMethod ? " selected" : "") + ">" +
       escapeHtmlText(paymentOption.optionLabel) + "</option>";
@@ -77,22 +78,30 @@ function buildCheckoutFormHtml(cartBusiness) {
     '<select id="checkout-payment-select" class="field-select" aria-describedby="error-payment-method">' + paymentOptions + "</select>" +
     '<div class="field-error-text" id="error-payment-method" role="alert"></div></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-when-input">Para quando?</label>' +
-    '<input id="checkout-when-input" class="field-input" placeholder="' + (cartHasOrderOnlyItem() ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") + '" autocomplete="off" enterkeyhint="next" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderWhenText) + '"></div>' +
+    '<input id="checkout-when-input" class="field-input" placeholder="' + (cartHasOrderOnlyItem() ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") + '" autocomplete="off" enterkeyhint="next"' +
+    (earliestOrder.earliestDateText ? ' aria-describedby="checkout-when-hint"' : "") + ' value="' + escapeHtmlText(CHECKOUT_DRAFT.orderWhenText) + '">' +
+    (earliestOrder.earliestDateText ? '<span class="field-hint-text" id="checkout-when-hint">Encomenda: fica pronta a partir de ' + escapeHtmlText(earliestOrder.earliestDateText) +
+      " (" + earliestOrder.noticeDays + " dias de antecedência).</span>" : "") + "</div>" +
     '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
     '<input id="checkout-note-input" class="field-input" placeholder="Opcional" autocomplete="off" enterkeyhint="done" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>' +
     '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(cartBusiness.businessName)) + "</p>";
 }
 
+function isDeliveryFeeToAgree(cartBusiness) {
+  return SELECTED_DELIVERY_MODE === "delivery" && describeDeliveryFee(cartBusiness.deliveryFeeCents).feeKind === "to-agree";
+}
+
 function buildCartTotalsHtml(cartBusiness) {
   var subtotalCents = calculateCartSubtotalCents(CURRENT_CART_STATE);
-  var feeCents = SELECTED_DELIVERY_MODE === "delivery" ? cartBusiness.deliveryFeeCents : 0;
+  var feeDescription = describeDeliveryFee(cartBusiness.deliveryFeeCents);
   return '<div class="totals-box"><div class="totals-line"><span>Itens</span><span>' + formatPriceCentsAsBRL(subtotalCents) + "</span></div>" +
-    (SELECTED_DELIVERY_MODE === "delivery" ? '<div class="totals-line"><span>Taxa de entrega</span><span>' + (feeCents > 0 ? formatPriceCentsAsBRL(feeCents) : "grátis") + "</span></div>" : "") +
-    '<div class="totals-line totals-grand"><span>Total</span><span>' + formatPriceCentsAsBRL(subtotalCents + feeCents) + "</span></div></div>";
+    (SELECTED_DELIVERY_MODE === "delivery" ? '<div class="totals-line"><span>Taxa de entrega</span><span>' + escapeHtmlText(feeDescription.feeLongText) + "</span></div>" : "") +
+    '<div class="totals-line totals-grand"><span>Total</span><span>' + formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness)) +
+    (isDeliveryFeeToAgree(cartBusiness) ? " + entrega" : "") + "</span></div></div>";
 }
 
 function calculateCheckoutGrandTotalCents(cartBusiness) {
-  return calculateCartSubtotalCents(CURRENT_CART_STATE) + (SELECTED_DELIVERY_MODE === "delivery" ? cartBusiness.deliveryFeeCents : 0);
+  return calculateCartTotalCents(CURRENT_CART_STATE, SELECTED_DELIVERY_MODE, cartBusiness.deliveryFeeCents);
 }
 
 /* The footer sits just above the bottom navigation while the form scrolls, so the total and the button are always in
@@ -125,6 +134,7 @@ function renderCartScreen(screenRootElement) {
     '<div class="demo-footer-note">Na demonstração, a mensagem pode ir para um número de teste seu. No app real, ela abre direto no WhatsApp do comércio.</div>' +
     '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>Total</span>' +
     '<strong id="checkout-footer-total-value">' + buildRollingNumberHtml(formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness))) + "</strong></div>" +
+    '<p class="checkout-footer-fee-note" id="checkout-footer-fee-note" hidden>+ entrega a combinar no WhatsApp</p>' +
     '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button></div>";
   placeCheckoutFooterAboveNavigation();
 
@@ -138,6 +148,8 @@ function renderCartScreen(screenRootElement) {
     var totalsBoxElement = screenRootElement.querySelector(".totals-box");
     totalsBoxElement.outerHTML = buildCartTotalsHtml(cartBusiness);
     updateRollingNumber(document.getElementById("checkout-footer-total-value"), formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness)));
+    document.getElementById("checkout-footer-fee-note").hidden = !isDeliveryFeeToAgree(cartBusiness);
+    placeCheckoutFooterAboveNavigation();
   }
   refreshDeliveryModeView();
   window.clearInterval(ORDER_AVAILABILITY_TIMER_ID);
