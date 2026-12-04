@@ -73,6 +73,6 @@ function renderPharmacyDutyScreen(screenRootElement) {
   screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Farmácia de plantão</h1></div>' +
     buildDutyTodayCardHtml() + buildUpcomingWeeksHtml() +
     '<h2 class="section-heading">Todas as farmácias</h2>' +
-    '<div class="business-list">' + DEMO_PHARMACIES.map(buildBusinessRowHtml).join("") + "</div>" +
+    buildStorefrontStreetHtml(DEMO_PHARMACIES) +
     '<div class="demo-footer-note">A escala é cadastrada uma vez e o app calcula sozinho. Em caso de dúvida, confirme por telefone antes de sair de casa.</div>';
 }

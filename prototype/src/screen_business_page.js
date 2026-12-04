@@ -5,46 +5,111 @@ function buildTodayHoursText(business) {
   return buildTodayHoursLabel(business.weeklyHours, new Date());
 }
 
+var STORE_FACT_ICONS = {
+  hours: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  delivery: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>',
+  address: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>'
+};
+
+function buildDoorSignHtml(openStatus) {
+  var signContent = buildDoorSignContent(openStatus);
+  return '<div class="door-sign door-sign-' + signContent.signVariant + '">' +
+    '<svg class="door-sign-cord" viewBox="0 0 64 26" aria-hidden="true"><path d="M8 26 32 4 56 26"/><circle cx="32" cy="4" r="3"/></svg>' +
+    '<p class="door-sign-board"><span class="door-sign-title">' + escapeHtmlText(signContent.signTitle) + "</span>" +
+    '<span class="door-sign-detail">' + escapeHtmlText(signContent.signDetail) + "</span></p></div>";
+}
+
 function buildBusinessHeadHtml(business, openStatus) {
-  var coverStyle = "background: linear-gradient(135deg, " + business.coverGradient[0] + ", " + business.coverGradient[1] + ");";
+  var coverStyle = buildStoreColorStyle(business);
   var deliveryText = business.deliveryAvailable
     ? "Entrega " + (business.deliveryFeeCents > 0 ? formatPriceCentsAsBRL(business.deliveryFeeCents) : "grátis") + (business.pickupAvailable ? " ou retirada" : "")
     : "Somente retirada no balcão";
-  var statusLineHtml = openStatus.isOpenNow
-    ? '<span class="status-chip chip-open">' + (openStatus.isOnDuty ? "de plantão" : "aberto") + "</span> " + escapeHtmlText(openStatus.closesLabel || "")
-    : '<span class="status-chip chip-closed">fechado</span> ' + escapeHtmlText(openStatus.nextOpeningLabel || "");
-  return '<div class="business-cover" style="' + coverStyle + '"><a class="back-button" href="#/categoria/' + business.categorySlug + '" aria-label="Voltar">←</a><span aria-hidden="true">' + business.coverEmoji + "</span></div>" +
+  if (business.avgPrepMinutes > 0) { deliveryText += ". Fica pronto em ~" + business.avgPrepMinutes + " min"; }
+  var factRows = [["hours", buildTodayHoursText(business)], ["delivery", deliveryText], ["address", business.addressLine]];
+  return '<div class="business-cover store-color-fill" style="' + coverStyle + '"><span class="facade-awning" aria-hidden="true"></span>' +
+    '<a class="back-button" href="#/categoria/' + business.categorySlug + '" aria-label="Voltar">←</a>' +
+    '<span class="facade-signboard" aria-hidden="true">' + escapeHtmlText(business.businessName) + "</span>" +
+    '<span class="facade-window" aria-hidden="true">' + business.coverEmoji + "</span>" + buildDoorSignHtml(openStatus) + "</div>" +
     '<div class="business-head"><h1 class="screen-title">' + escapeHtmlText(business.businessName) + "</h1>" +
-    '<div class="business-head-meta">' + statusLineHtml + "<br>" + escapeHtmlText(buildTodayHoursText(business)) + "<br>" +
-    escapeHtmlText(deliveryText) + (business.avgPrepMinutes > 0 ? " — pedido fica pronto em ~" + business.avgPrepMinutes + " min" : "") + "<br>" +
-    escapeHtmlText(business.addressLine) + "</div></div>" +
+    '<ul class="store-facts">' + factRows.map(function (factRow) {
+      return '<li class="store-fact">' + STORE_FACT_ICONS[factRow[0]] + "<span>" + escapeHtmlText(factRow[1]) + "</span></li>";
+    }).join("") + "</ul></div>" +
     '<div class="payment-chip-row">' + business.paymentMethods.map(function (paymentMethod) {
       return '<span class="payment-chip">' + escapeHtmlText(paymentMethod) + "</span>";
     }).join("") + "</div>" +
-    (openStatus.isOpenNow ? "" : '<div class="closed-notice">Este comércio está fechado agora. Você pode ver o cardápio, mas o pedido só é enviado no horário de funcionamento.</div>');
+    (openStatus.isOpenNow ? "" : '<div class="closed-notice">Fechado agora. Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.</div>');
 }
 
 function buildMenuSectionsHtml(business) {
-  return business.menuSections.map(function (menuSection) {
+  var sectionsHtml = business.menuSections.map(function (menuSection, sectionIndex) {
     var productRows = menuSection.products.map(function (menuProduct) {
       var productTags = "";
       if (menuProduct.orderOnlyMinDays) { productTags += ' <span class="info-tag">sob encomenda, ' + menuProduct.orderOnlyMinDays + " dias</span>"; }
       if (menuProduct.soldOut) { productTags += ' <span class="info-tag tag-soldout">esgotado hoje</span>'; }
       return '<button class="menu-product-row' + (menuProduct.soldOut ? " product-sold-out" : "") + '" data-product-slug="' + menuProduct.productSlug + '"' + (menuProduct.soldOut ? ' aria-disabled="true"' : "") + ">" +
-        '<span class="menu-product-emoji" aria-hidden="true" style="background:' + business.coverGradient[0] + '">' + (menuProduct.productEmoji || "🍽️") + "</span>" +
+        '<span class="menu-product-emoji store-color-soft" aria-hidden="true" style="' + buildStoreColorStyle(business) + '">' + (menuProduct.productEmoji || "🍽️") + "</span>" +
         '<span><span class="menu-product-name">' + escapeHtmlText(menuProduct.productName) + "</span>" + productTags +
         '<span class="menu-product-description">' + escapeHtmlText(menuProduct.productDescription) + "</span>" +
-        '<span class="menu-product-price">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></span></button>";
+        '<span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></span></span></button>";
     }).join("");
-    return '<h2 class="section-heading">' + escapeHtmlText(menuSection.sectionName) + '</h2><div class="business-list">' + productRows + "</div>";
+    return '<section class="menu-section" id="menu-section-' + sectionIndex + '"><h2 class="section-heading">' + escapeHtmlText(menuSection.sectionName) + '</h2><div class="business-list">' + productRows + "</div></section>";
   }).join("");
+  return buildMenuSectionTabsHtml(business.menuSections) + sectionsHtml;
+}
+
+/* Sticky row of section names over the menu; only when there is more than one section. */
+function buildMenuSectionTabsHtml(menuSections) {
+  if (!Array.isArray(menuSections) || menuSections.length < 2) { return ""; }
+  return '<nav class="menu-section-tabs" aria-label="Seções do cardápio"><span class="menu-section-tabs-pill" aria-hidden="true"></span>' +
+    menuSections.map(function (menuSection, sectionIndex) {
+      return '<button type="button" class="menu-section-tab" data-section-index="' + sectionIndex + '"' + (sectionIndex === 0 ? ' aria-current="true"' : "") + ">" +
+        escapeHtmlText(menuSection.sectionName) + "</button>";
+    }).join("") + "</nav>";
+}
+
+/* Marks the tab of the section in view and slides the pill under it; tapping a tab scrolls to its section. */
+function wireMenuSectionTabs(screenRootElement) {
+  var tabsElement = screenRootElement.querySelector(".menu-section-tabs");
+  if (!tabsElement) { return; }
+  var pillElement = tabsElement.querySelector(".menu-section-tabs-pill");
+  var scrollElement = document.querySelector(".phone-screen");
+  var tabButtons = Array.prototype.slice.call(tabsElement.querySelectorAll(".menu-section-tab"));
+  function markActiveTab(activeIndex) {
+    tabButtons.forEach(function (tabButton, tabIndex) {
+      if (tabIndex === activeIndex) { tabButton.setAttribute("aria-current", "true"); }
+      if (tabIndex !== activeIndex) { tabButton.removeAttribute("aria-current"); }
+    });
+    var activeButton = tabButtons[activeIndex];
+    if (!activeButton || !pillElement) { return; }
+    pillElement.style.width = activeButton.offsetWidth + "px";
+    pillElement.style.transform = "translateX(" + activeButton.offsetLeft + "px)";
+    var targetScrollLeft = activeButton.offsetLeft - (tabsElement.clientWidth - activeButton.offsetWidth) / 2;
+    tabsElement.scrollLeft = Math.max(0, targetScrollLeft);
+  }
+  tabButtons.forEach(function (tabButton, tabIndex) {
+    tabButton.addEventListener("click", function () {
+      var sectionElement = document.getElementById("menu-section-" + tabIndex);
+      if (!sectionElement) { return; }
+      markActiveTab(tabIndex);
+      sectionElement.scrollIntoView({ behavior: readPrefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    });
+  });
+  markActiveTab(0);
+  if (typeof IntersectionObserver !== "function") { return; }
+  var sectionObserver = new IntersectionObserver(function (observedEntries) {
+    observedEntries.forEach(function (observedEntry) {
+      if (!observedEntry.isIntersecting) { return; }
+      markActiveTab(Number(observedEntry.target.id.replace("menu-section-", "")));
+    });
+  }, { root: scrollElement, rootMargin: "-90px 0px -65% 0px" });
+  screenRootElement.querySelectorAll(".menu-section").forEach(function (sectionElement) { sectionObserver.observe(sectionElement); });
 }
 
 function buildPharmacyProductsHtml(business) {
   var productRows = listPublicPharmacyProducts(business).map(function (pharmacyProduct) {
     var priceHtml = pharmacyProduct.quoteOnly
       ? '<button class="ghost-button" data-quote-only="1">Pedir orçamento</button>'
-      : (Number.isInteger(pharmacyProduct.priceCents) ? "<strong>" + formatPriceCentsAsBRL(pharmacyProduct.priceCents) + "</strong>" : '<span class="muted-text">preço indisponível</span>');
+      : (Number.isInteger(pharmacyProduct.priceCents) ? "<span class=\"price-tag\">" + formatPriceCentsAsBRL(pharmacyProduct.priceCents) + "</span>" : '<span class="muted-text">preço indisponível</span>');
     return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(pharmacyProduct.productName) +
       '<span class="price-updated-note">preço atualizado em ' + formatIsoDateAsPt(pharmacyProduct.priceUpdatedOn) + "</span></span><span>" + priceHtml + "</span></div>";
   }).join("");
@@ -65,7 +130,9 @@ function findMenuProductBySlug(business, productSlug) {
 function renderBusinessScreen(screenRootElement, businessSlug) {
   var business = findDemoBusinessBySlug(businessSlug);
   if (!business) {
-    screenRootElement.innerHTML = '<div class="empty-state">Comércio não encontrado. <a href="#/"><u>Voltar ao início</u></a></div>';
+    screenRootElement.innerHTML = '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🏪</div><h1 class="screen-title">Comércio não encontrado</h1>' +
+      "<p>O link pode estar errado ou o comércio saiu da vitrine.</p></div>" +
+      '<a class="primary-button empty-state-action" href="#/">Voltar ao início</a>';
     return;
   }
   var openStatus = getBusinessOpenStatusNow(business);
@@ -75,6 +142,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
     (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) +
       '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>') + "</div>";
 
+  wireMenuSectionTabs(screenRootElement);
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {
       var menuProduct = findMenuProductBySlug(business, productButton.getAttribute("data-product-slug"));
@@ -88,6 +156,15 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
       showToastMessage("No app real, abre o WhatsApp da farmácia para pedir o orçamento.");
     });
   });
+}
+
+/* The add button fills with the awning yellow and its label slides to "Adicionado ✓" before the sheet closes
+   (adapted from the button prompts 01 and 04). With reduced motion it runs at once. */
+function confirmButtonThenRun(buttonElement, afterConfirm) {
+  if (readPrefersReducedMotion()) { afterConfirm(); return; }
+  buttonElement.classList.add("is-confirmed");
+  buttonElement.setAttribute("aria-disabled", "true");
+  window.setTimeout(afterConfirm, 560);
 }
 
 function openProductSheet(business, menuProduct) {
@@ -108,7 +185,9 @@ function openProductSheet(business, menuProduct) {
     '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px">' +
     '<span class="quantity-stepper"><button type="button" data-step="-1" aria-label="Menos um">−</button>' +
     '<strong id="sheet-quantity-value" aria-live="polite">1</strong><button type="button" data-step="1" aria-label="Mais um">+</button></span>' +
-    '<button class="primary-button" id="sheet-add-button" style="flex:1; margin:0"></button></div></div>';
+    '<button class="primary-button confirm-button" id="sheet-add-button" style="flex:1; margin:0">' +
+    '<span class="confirm-button-track"><span class="confirm-button-label">Adicionar — <span id="sheet-add-price"></span></span>' +
+    '<span class="confirm-button-done" aria-hidden="true">Adicionado ✓</span></span></button></div></div>';
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(sheetOverlayElement);
   document.body.classList.add("sheet-open");
@@ -123,6 +202,7 @@ function openProductSheet(business, menuProduct) {
     closeProductSheet();
   }
   function closeProductSheet() {
+    if (!sheetOverlayElement.isConnected) { return; }
     window.removeEventListener("popstate", handleSheetHistoryBack);
     window.removeEventListener("hashchange", handleSheetHistoryBack);
     document.removeEventListener("keydown", handleSheetKeydown);
@@ -154,7 +234,7 @@ function openProductSheet(business, menuProduct) {
   }
   function refreshAddButtonLabel() {
     var previewTotalCents = calculateItemTotalCents({ unitPriceCents: menuProduct.priceCents, quantity: selectedQuantity, selectedAddons: readSelectedAddons() });
-    document.getElementById("sheet-add-button").textContent = "Adicionar — " + formatPriceCentsAsBRL(previewTotalCents);
+    updateRollingNumber(document.getElementById("sheet-add-price"), formatPriceCentsAsBRL(previewTotalCents));
   }
   refreshAddButtonLabel();
 
@@ -172,6 +252,8 @@ function openProductSheet(business, menuProduct) {
     addonCheckbox.addEventListener("change", refreshAddButtonLabel);
   });
   document.getElementById("sheet-add-button").addEventListener("click", function () {
+    var addButtonElement = document.getElementById("sheet-add-button");
+    if (addButtonElement.classList.contains("is-confirmed")) { return; }
     var noteText = document.getElementById("sheet-note-input").value.trim();
     var addResult = addProductToCurrentCart(business.businessSlug, menuProduct, selectedQuantity, readSelectedAddons(), noteText);
     if (addResult.code === "ERROR_CART_HAS_OTHER_BUSINESS") {
@@ -181,8 +263,12 @@ function openProductSheet(business, menuProduct) {
       addResult = addProductToCurrentCart(business.businessSlug, menuProduct, selectedQuantity, readSelectedAddons(), noteText);
     }
     if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage("Não deu para adicionar esse item."); return; }
-    closeProductSheet();
     updateCartBadgeCount();
-    showToastMessage("Adicionado. O carrinho está na aba de baixo.");
+    confirmButtonThenRun(addButtonElement, function () {
+      if (!sheetOverlayElement.isConnected) { return; } /* the person left the store while the button confirmed */
+      closeProductSheet();
+      bumpCartTab();
+      showToastMessage("Adicionado. O carrinho está na aba de baixo.");
+    });
   });
 }

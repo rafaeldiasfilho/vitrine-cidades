@@ -25,6 +25,46 @@ function buildCategoryGridHtml() {
   return '<div class="category-grid">' + categoryTiles + "</div>";
 }
 
+/* "Abertos agora" hangs on a clothesline: cards on cords of different lengths (adapted from the lanyard-rail and
+   pendulum prompts). Scrolling the line sideways makes them swing and settle; nothing moves with reduced motion. */
+var HANG_DROPS_PX = [0, 8, 3, 11];
+
+function attachClotheslineSway(railElement) {
+  if (readPrefersReducedMotion()) { return; }
+  var cardElements = Array.prototype.slice.call(railElement.querySelectorAll(".open-now-card"));
+  if (cardElements.length === 0) { return; }
+  var swingStates = cardElements.map(function (cardElement, cardIndex) {
+    return { angle: 0, velocity: 0, stiffness: 120 - (cardIndex % 4) * 14 };
+  });
+  var lastScrollLeft = railElement.scrollLeft;
+  var lastFrameTime = 0;
+  var frameId = 0;
+  function stepClothesline(frameTime) {
+    if (!railElement.isConnected) { frameId = 0; return; }
+    var elapsedSeconds = Math.min(0.05, (frameTime - lastFrameTime) / 1000) / 2;
+    lastFrameTime = frameTime;
+    var stillMoving = false;
+    swingStates.forEach(function (swingState, cardIndex) {
+      for (var stepIndex = 0; stepIndex < 2; stepIndex++) {
+        swingState.velocity += (-swingState.stiffness * swingState.angle - 0.36 * Math.sqrt(swingState.stiffness) * swingState.velocity) * elapsedSeconds;
+        swingState.angle = Math.max(-9, Math.min(9, swingState.angle + swingState.velocity * elapsedSeconds));
+      }
+      if (Math.abs(swingState.angle) > 0.05 || Math.abs(swingState.velocity) > 0.5) { stillMoving = true; }
+      cardElements[cardIndex].style.transform = "rotate(" + swingState.angle.toFixed(2) + "deg)";
+    });
+    if (stillMoving) { frameId = window.requestAnimationFrame(stepClothesline); return; }
+    frameId = 0;
+    cardElements.forEach(function (cardElement) { cardElement.style.transform = ""; });
+  }
+  railElement.addEventListener("scroll", function () {
+    var deltaX = railElement.scrollLeft - lastScrollLeft;
+    lastScrollLeft = railElement.scrollLeft;
+    var kickSpeed = Math.max(-40, Math.min(40, -deltaX * 1.6));
+    swingStates.forEach(function (swingState) { swingState.velocity += kickSpeed; });
+    if (!frameId) { lastFrameTime = performance.now(); frameId = window.requestAnimationFrame(stepClothesline); }
+  }, { passive: true });
+}
+
 function buildOpenNowRailHtml() {
   var openBusinesses = getAllDemoBusinesses().filter(function (business) {
     return getBusinessOpenStatusNow(business).isOpenNow;
@@ -32,20 +72,20 @@ function buildOpenNowRailHtml() {
   if (openBusinesses.length === 0) {
     return '<div class="empty-state">Nenhum comércio aberto neste horário. Os horários são reais: volte mais tarde ou veja os cardápios mesmo assim.</div>';
   }
-  var openCards = openBusinesses.map(function (business) {
-    return '<a class="open-now-card" href="#/loja/' + business.businessSlug + '">' +
+  var openCards = openBusinesses.map(function (business, cardIndex) {
+    return '<a class="open-now-card" href="#/loja/' + business.businessSlug + '" style="' + buildStoreColorStyle(business) + ";--hang-drop:" + HANG_DROPS_PX[cardIndex % HANG_DROPS_PX.length] + 'px">' +
       '<div class="open-now-emoji" aria-hidden="true">' + business.coverEmoji + "</div>" +
       '<div class="open-now-name">' + escapeHtmlText(business.businessName) + "</div>" +
       '<div class="open-now-meta">' + (business.avgPrepMinutes > 0 ? "~" + business.avgPrepMinutes + " min" : "ver horários") + "</div></a>";
   }).join("");
-  return '<div class="open-now-rail">' + openCards + "</div>";
+  return '<div class="open-now-line"><div class="open-now-rail">' + openCards + "</div></div>";
 }
 
 function buildHighlightedBusinessesHtml() {
   var highlightedBusinesses = getAllDemoBusinesses().filter(function (business) { return business.isHighlighted; });
   if (highlightedBusinesses.length === 0) { return ""; }
   return '<h2 class="section-heading">Destaques da cidade</h2>' +
-    '<div class="business-list">' + highlightedBusinesses.map(buildBusinessRowHtml).join("") + "</div>";
+    buildStorefrontStreetHtml(highlightedBusinesses);
 }
 
 function renderHomeScreen(screenRootElement) {
@@ -64,4 +104,6 @@ function renderHomeScreen(screenRootElement) {
     '<a class="ghost-button" href="#/painel">Painel do comerciante</a>' +
     '<a class="ghost-button" href="#/divulgar">Folheto com QR code</a></div>' +
     '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';
+  var railElement = screenRootElement.querySelector(".open-now-rail");
+  if (railElement) { attachClotheslineSway(railElement); }
 }

@@ -40,14 +40,29 @@ function buildOpenStatusChipHtml(business) {
   return '<span class="status-chip chip-closed">' + escapeHtmlText(closedText) + "</span>";
 }
 
+/* Store colours go in as CSS variables so the dark theme can tone them down (see .store-color-fill). */
+function buildStoreColorStyle(business) {
+  var colorPattern = /^#[0-9A-Fa-f]{6}$/;
+  var gradient = Array.isArray(business.coverGradient) ? business.coverGradient : [];
+  var firstColor = colorPattern.test(gradient[0]) ? gradient[0] : "#FFE2A8";
+  var secondColor = colorPattern.test(gradient[1]) ? gradient[1] : firstColor;
+  return "--cover-a:" + firstColor + ";--cover-b:" + secondColor + ";--paint:" + pickFacadePaintColor(business);
+}
+
+/* A shop as a little storefront: its own striped awning, a window with its emoji, name and status. */
 function buildBusinessRowHtml(business) {
   var deliveryText = business.deliveryAvailable ? "entrega " + (business.deliveryFeeCents > 0 ? formatPriceCentsAsBRL(business.deliveryFeeCents) : "grátis") : "só retirada";
-  var coverStyle = "background: linear-gradient(135deg, " + business.coverGradient[0] + ", " + business.coverGradient[1] + ");";
-  return '<a class="business-row" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">' +
-    '<span class="business-row-emoji" aria-hidden="true" style="' + coverStyle + '">' + business.coverEmoji + "</span>" +
+  return '<a class="storefront" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
+    '<span class="storefront-awning" aria-hidden="true"></span><span class="storefront-body">' +
+    '<span class="business-row-emoji store-color-fill" aria-hidden="true">' + business.coverEmoji + "</span>" +
     "<span><span class=\"business-row-name\">" + escapeHtmlText(business.businessName) + "</span>" +
     '<span class="business-row-meta">' + escapeHtmlText(business.shortDescription) + "</span>" +
-    '<span class="business-row-meta">' + buildOpenStatusChipHtml(business) + " " + escapeHtmlText(deliveryText) + "</span></span></a>";
+    '<span class="business-row-meta">' + buildOpenStatusChipHtml(business) + " " + escapeHtmlText(deliveryText) + "</span></span></span></a>";
+}
+
+/* A row of storefronts: the main street of the town. */
+function buildStorefrontStreetHtml(businesses) {
+  return '<div class="storefront-street">' + businesses.map(buildBusinessRowHtml).join("") + "</div>";
 }
 
 function showToastMessage(messageText) {
@@ -56,6 +71,64 @@ function showToastMessage(messageText) {
   toastElement.classList.add("toast-visible");
   window.clearTimeout(showToastMessage.hideTimerId);
   showToastMessage.hideTimerId = window.setTimeout(function () { toastElement.classList.remove("toast-visible"); }, 2600);
+}
+
+/* Rolling digits for money values (adapted from the NumberFlow prompt, no library): screen readers get the plain text. */
+function buildRollingNumberHtml(valueText) {
+  var charactersHtml = valueText.split("").map(function (character) {
+    if (character < "0" || character > "9") { return '<span class="rolling-char">' + escapeHtmlText(character) + "</span>"; }
+    var stackHtml = "0123456789".split("").map(function (digit) { return "<span>" + digit + "</span>"; }).join("");
+    return '<span class="rolling-digit"><span class="rolling-digit-stack" style="transform:translateY(-' + (Number(character) * 1.2) + 'em)">' + stackHtml + "</span></span>";
+  }).join("");
+  return '<span class="visually-hidden rolling-number-text">' + escapeHtmlText(valueText) + "</span>" +
+    '<span class="rolling-number" aria-hidden="true" data-rolling-shape="' + escapeHtmlText(valueText.replace(/[0-9]/g, "0")) + '">' + charactersHtml + "</span>";
+}
+
+function updateRollingNumber(hostElement, valueText) {
+  if (!hostElement) { return; }
+  var rollingElement = hostElement.querySelector(".rolling-number");
+  if (!rollingElement || rollingElement.getAttribute("data-rolling-shape") !== valueText.replace(/[0-9]/g, "0")) {
+    hostElement.innerHTML = buildRollingNumberHtml(valueText); /* different number of digits: swap without rolling */
+    return;
+  }
+  hostElement.querySelector(".rolling-number-text").textContent = valueText;
+  var digitStacks = rollingElement.querySelectorAll(".rolling-digit-stack");
+  var digitIndex = 0;
+  valueText.split("").forEach(function (character) {
+    if (character < "0" || character > "9") { return; }
+    digitStacks[digitIndex].style.transform = "translateY(-" + (Number(character) * 1.2) + "em)";
+    digitIndex += 1;
+  });
+}
+
+/* The bag on the cart tab hops once when an item goes in (adapted from the animated-icons prompt). */
+function bumpCartTab() {
+  var cartTabElement = document.querySelector('.nav-tab[data-route-name="cart"]');
+  if (!cartTabElement || readPrefersReducedMotion()) { return; }
+  cartTabElement.classList.remove("cart-bump");
+  void cartTabElement.offsetWidth;
+  cartTabElement.classList.add("cart-bump");
+  window.setTimeout(function () { cartTabElement.classList.remove("cart-bump"); }, 700);
+}
+
+/* One pill slides between bottom tabs (adapted from the discrete-tabs prompt); hidden when no tab is current. */
+function placeNavigationPill() {
+  var navElement = document.querySelector(".bottom-navigation");
+  var pillElement = navElement && navElement.querySelector(".nav-pill");
+  if (!pillElement) { return; }
+  var activeTab = navElement.querySelector('.nav-tab[aria-current="page"]');
+  navElement.classList.toggle("nav-has-active", Boolean(activeTab));
+  if (activeTab) { pillElement.style.transform = "translateX(" + (activeTab.offsetLeft + (activeTab.offsetWidth - 56) / 2) + "px)"; }
+  if (!navElement.classList.contains("nav-pill-ready")) {
+    window.requestAnimationFrame(function () { navElement.classList.add("nav-pill-ready"); });
+  }
+}
+window.addEventListener("resize", placeNavigationPill);
+
+function hideToastMessage() {
+  var toastElement = document.getElementById("toast-message");
+  window.clearTimeout(showToastMessage.hideTimerId);
+  if (toastElement) { toastElement.classList.remove("toast-visible"); }
 }
 
 function updateCartBadgeCount() {
@@ -73,6 +146,7 @@ function markActiveNavigationTab(routeName) {
     if (isActiveTab) { tabElement.setAttribute("aria-current", "page"); }
     if (!isActiveTab) { tabElement.removeAttribute("aria-current"); }
   });
+  placeNavigationPill();
 }
 
 /* After a route change, move focus to the new screen's heading so screen readers announce it. */
@@ -89,6 +163,7 @@ function renderCurrentRoute(routeChangeEvent) {
   var parsedRoute = parseRouteFromHash(window.location.hash);
   var routeName = parsedRoute.routeName;
   var routeParam = parsedRoute.routeParam;
+  hideToastMessage();
 
   if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
   else if (routeName === "categoria") { renderCategoryScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
@@ -96,9 +171,9 @@ function renderCurrentRoute(routeChangeEvent) {
   else if (routeName === "buscar") { renderSearchScreen(screenRootElement); markActiveNavigationTab("search"); }
   else if (routeName === "farmacias") { renderPharmacyDutyScreen(screenRootElement); markActiveNavigationTab("pharmacy"); }
   else if (routeName === "carrinho") { renderCartScreen(screenRootElement); markActiveNavigationTab("cart"); }
-  else if (routeName === "seu-comercio") { renderMerchantPreviewScreen(screenRootElement); markActiveNavigationTab("home"); }
-  else if (routeName === "divulgar") { renderMerchantHandoutScreen(screenRootElement); markActiveNavigationTab("home"); }
-  else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement); markActiveNavigationTab("home"); }
+  else if (routeName === "seu-comercio") { renderMerchantPreviewScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "divulgar") { renderMerchantHandoutScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement); markActiveNavigationTab("cart"); }
   else { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
 
