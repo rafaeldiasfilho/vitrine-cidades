@@ -76,4 +76,14 @@
   .product-spotlight.is-closing .spotlight-backdrop { transition-duration: 300ms; }
   .product-spotlight.is-closing .spotlight-beam, .product-spotlight.is-closing .spotlight-floor, .product-spotlight.is-closing .spotlight-hint,
   .product-spotlight.is-closing .spotlight-close, .product-spotlight.is-closing .spotlight-card, .product-spotlight.is-closing .spotlight-emoji { transition: opacity 200ms ease-in, transform 240ms ease-in; transition-delay: 0ms; opacity: 0; animation: none; }
+
+  /* Reference pack (2026-12-04): open light pulses, rolling total leans with its direction, comanda prints, add button sinks. */
+  @keyframes door-sign-light-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+  .door-sign-light { animation: door-sign-light-pulse 1800ms ease-in-out infinite; }
+  .rolling-number { transition: transform 300ms cubic-bezier(0.165, 0.84, 0.44, 1); }
+  .rolling-number[data-roll="up"] { transform: translateY(-2px); }
+  .rolling-number[data-roll="down"] { transform: translateY(2px); }
+  @keyframes comanda-print { from { clip-path: inset(0 0 100% 0); transform: translateY(-14px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+  .whatsapp-preview-backdrop .whatsapp-bubble { animation: comanda-print 900ms cubic-bezier(0.25, 0.8, 0.3, 1) 150ms backwards; }
+  .confirm-button { transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
 }

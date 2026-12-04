@@ -64,6 +64,7 @@ function buildOrderWhatsappMessage(orderDetails) {
 
   var itemsTotalCents = orderItems.reduce(function (sum, orderItem) { return sum + computeOrderItemTotalCents(orderItem); }, 0);
   var deliveryFeeCents = isDelivery && Number.isInteger(orderDetails.deliveryFeeCents) ? orderDetails.deliveryFeeCents : 0;
+  var isFeeToAgree = isDelivery && !Number.isInteger(orderDetails.deliveryFeeCents);
 
   var cityNameText = sanitizeOrderFreeText(orderDetails.cityName);
   var messageLines = ["*Pedido pela Vitrine" + (cityNameText ? " de " + cityNameText : "") + "*", "", "*" + orderDetails.businessName + "*", ""];
@@ -72,11 +73,12 @@ function buildOrderWhatsappMessage(orderDetails) {
   if (isDelivery) {
     messageLines.push("Entrega em: " + deliveryAddressText);
     if (deliveryFeeCents > 0) { messageLines.push("Taxa de entrega: " + formatOrderCentsAsBrlText(deliveryFeeCents)); }
+    if (isFeeToAgree) { messageLines.push("Taxa de entrega: a combinar"); }
   }
   if (!isDelivery) { messageLines.push("Retirada no balcão"); }
   if (orderWhenText) { messageLines.push("Para quando: " + orderWhenText); }
   messageLines.push("Pagamento: " + orderDetails.paymentMethodName);
-  messageLines.push("*Total: " + formatOrderCentsAsBrlText(itemsTotalCents + deliveryFeeCents) + "*");
+  messageLines.push("*Total: " + formatOrderCentsAsBrlText(itemsTotalCents + deliveryFeeCents) + (isFeeToAgree ? " + entrega a combinar" : "") + "*");
   messageLines.push("");
   messageLines.push("Nome: " + customerNameText);
   if (orderNoteText) { messageLines.push("Observações: " + orderNoteText); }

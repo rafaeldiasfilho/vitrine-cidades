@@ -90,7 +90,7 @@ var DEMO_FOOD_BUSINESSES = [
     paymentMethods: ["Pix", "Dinheiro", "Cartão na loja"],
     deliveryAvailable: true,
     pickupAvailable: true,
-    deliveryFeeCents: 400,
+    deliveryFeeCents: null, /* taxa combinada por bairro no WhatsApp: the screens say "a combinar", never R$ 0,00 */
     avgPrepMinutes: 25,
     isHighlighted: false,
     weeklyHours: {
