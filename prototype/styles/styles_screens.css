@@ -233,6 +233,8 @@ body:has(.checkout-footer) .toast-message { bottom: 200px; } /* keep messages of
 .storefront .business-row-emoji { width: 58px; height: 58px; border-radius: 10px; font-size: 30px; border: 2px solid var(--paint); }
 .storefront .business-row-name { font-size: 19px; font-stretch: var(--sign-stretch); font-weight: 800; letter-spacing: 0.1px; }
 .storefront .business-row-meta + .business-row-meta { margin-top: 6px; }
+/* A long "fechado, abre amanhã às 08:00" chip wraps inside the row instead of running off a 320 px screen. */
+.business-row-meta .status-chip { white-space: normal; max-width: 100%; }
 .storefront:active { transform: translateY(1px); }
 
 /* "Abertos agora" clothesline: cards hang on cords from a wire, with a yellow peg. */

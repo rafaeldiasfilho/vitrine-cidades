@@ -112,6 +112,16 @@ function stepShowcaseIndex(currentIndex, stepDelta, itemCount) {
   return { code: "SUCCESS_STEPPED", nextIndex: nextIndex, exitSide: stepDelta >= 0 ? "left" : "right" };
 }
 
+/* Orbit swap on fast taps: the dish on show (not leaving) swings out; dishes still leaving from earlier taps
+   are removed at once, so at most one dish leaves while the new one arrives (bug 2026-12-04: dishes piled up). */
+function planOrbitDishSwap(dishStates) {
+  var safeStates = Array.isArray(dishStates) ? dishStates : [];
+  var shownDishes = safeStates.filter(function (dishState) { return !dishState.isLeaving; });
+  var retireKey = shownDishes.length > 0 ? shownDishes[shownDishes.length - 1].dishKey : null;
+  var removeNowKeys = safeStates.filter(function (dishState) { return dishState.dishKey !== retireKey; }).map(function (dishState) { return dishState.dishKey; });
+  return { retireKey: retireKey, removeNowKeys: removeNowKeys };
+}
+
 /* Video chapters as timeline segments in percent; chapters must start at 0 and go up. */
 function buildVideoChapterSegments(videoChapters, durationSeconds) {
   if (!Array.isArray(videoChapters) || videoChapters.length === 0 || !(durationSeconds > 0)) { return []; }
@@ -141,7 +151,7 @@ if (typeof module !== "undefined" && module.exports) {
     PLAN_DEMO_STORES: PLAN_DEMO_STORES, MERCHANT_FEATURE_LABELS: MERCHANT_FEATURE_LABELS,
     buildPlanComparison: buildPlanComparison, buildPlanDemoNote: buildPlanDemoNote, listShowcaseProducts: listShowcaseProducts,
     buildStoreLinkUrl: buildStoreLinkUrl, wrapTextIntoLines: wrapTextIntoLines, buildStoryImageLayout: buildStoryImageLayout,
-    stepShowcaseIndex: stepShowcaseIndex, buildVideoChapterSegments: buildVideoChapterSegments,
+    stepShowcaseIndex: stepShowcaseIndex, planOrbitDishSwap: planOrbitDishSwap, buildVideoChapterSegments: buildVideoChapterSegments,
     findVideoChapterIndex: findVideoChapterIndex, formatVideoClock: formatVideoClock
   };
 }
