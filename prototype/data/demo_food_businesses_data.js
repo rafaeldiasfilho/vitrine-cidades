@@ -4,6 +4,7 @@
 var DEMO_FOOD_BUSINESSES = [
   {
     businessSlug: "lanchonete-do-trevo-demo",
+    merchantPlan: "pro",
     businessName: "Lanchonete do Trevo",
     categorySlug: "lanchonetes",
     shortDescription: "Lanches na chapa desde 2009",
@@ -41,6 +42,7 @@ var DEMO_FOOD_BUSINESSES = [
   },
   {
     businessSlug: "doces-da-dona-cida-demo",
+    merchantPlan: "plus",
     businessName: "Doces da Dona Cida",
     categorySlug: "comida-caseira",
     shortDescription: "Bolos, doces de festa e marmitas por encomenda",
@@ -73,6 +75,7 @@ var DEMO_FOOD_BUSINESSES = [
   },
   {
     businessSlug: "sorveteria-geladinho-demo",
+    merchantPlan: "free",
     businessName: "Sorveteria Geladinho",
     categorySlug: "sorveterias",
     shortDescription: "Sorvete artesanal e açaí na praça",

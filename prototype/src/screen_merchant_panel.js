@@ -47,6 +47,37 @@ function replaceDemoFoodBusiness(updatedBusiness) {
   if (businessIndex !== -1) { DEMO_FOOD_BUSINESSES[businessIndex] = updatedBusiness; }
 }
 
+var MERCHANT_FEATURE_LABELS = {
+  menu_basic_motion: "Cardápio com animações leves", store_qr_code: "QR e folheto da própria loja",
+  custom_accent_theme: "Cor e logo da loja", product_photos: "Foto em cada produto", featured_highlights: "Destaques do dia",
+  weekly_stats: "Visitas e cliques da semana", featured_product_showcase: "Vitrine animada do produto destaque",
+  rich_motion: "Animações caprichadas", product_video: "Vídeo curto do produto", story_image_generator: "Imagem pronta para story"
+};
+
+function buildPlanFeaturesHtml(business) {
+  return listMerchantPlanFeatures("pro").map(function (featureName) {
+    var isEnabled = isMerchantFeatureEnabled(business, featureName);
+    var minimumPlan = MERCHANT_PLAN_ORDER.filter(function (planName) { return listMerchantPlanFeatures(planName).indexOf(featureName) !== -1; })[0];
+    return '<li class="plan-feature-row' + (isEnabled ? "" : " plan-feature-locked") + '">' + (isEnabled ? "✓ " : "🔒 ") +
+      escapeHtmlText(MERCHANT_FEATURE_LABELS[featureName] || featureName) +
+      (isEnabled ? "" : ' <span class="muted-text">(no ' + MERCHANT_PLAN_LABELS[minimumPlan] + ")</span>") + "</li>";
+  }).join("");
+}
+
+function buildPlanSwitchHtml(business) {
+  var currentPlan = resolveMerchantPlan(business).planName;
+  var limitResult = checkMerchantProductLimit(business);
+  var planOptions = MERCHANT_PLAN_ORDER.map(function (planName) {
+    return '<option value="' + planName + '"' + (planName === currentPlan ? " selected" : "") + ">" + MERCHANT_PLAN_LABELS[planName] + "</option>";
+  }).join("");
+  return '<h2 class="section-heading">Plano da loja (simulação)</h2>' +
+    '<div class="field-group"><label class="field-label" for="panel-plan-select">Ver como plano</label>' +
+    '<select id="panel-plan-select" class="field-select">' + planOptions + "</select></div>" +
+    '<p class="muted-text" style="margin:0 16px">' + limitResult.productCount + " produtos" +
+    (limitResult.productLimit === null ? ", sem limite neste plano." : " de até " + limitResult.productLimit + " neste plano.") + "</p>" +
+    '<ul class="plan-feature-list">' + buildPlanFeaturesHtml(business) + "</ul>";
+}
+
 function renderMerchantPanelScreen(screenRootElement) {
   var business = findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG) || DEMO_FOOD_BUSINESSES[0];
   MERCHANT_PANEL_BUSINESS_SLUG = business.businessSlug;
@@ -58,6 +89,7 @@ function renderMerchantPanelScreen(screenRootElement) {
     '<h1 class="screen-title">Painel do comerciante</h1></div>' +
     '<div class="field-group"><label class="field-label" for="panel-business-select">Comércio (exemplo)</label>' +
     '<select id="panel-business-select" class="field-select">' + businessOptions + "</select></div>" +
+    buildPlanSwitchHtml(business) +
     '<h2 class="section-heading">Acabou algum produto? Marque e pronto</h2>' +
     '<div class="business-list" style="padding:0 14px">' + buildSoldOutSwitchesHtml(business) + "</div>" +
     '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver como o cliente vê</a> <a class="ghost-button" href="#/divulgar">Folheto com QR code</a></div>' +
@@ -69,6 +101,13 @@ function renderMerchantPanelScreen(screenRootElement) {
   document.getElementById("panel-business-select").addEventListener("change", function (changeEvent) {
     MERCHANT_PANEL_BUSINESS_SLUG = changeEvent.target.value;
     renderMerchantPanelScreen(screenRootElement);
+  });
+  document.getElementById("panel-plan-select").addEventListener("change", function (changeEvent) {
+    var switchResult = setMerchantPlanInBusiness(findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG), changeEvent.target.value);
+    if (switchResult.code !== "SUCCESS_PLAN_UPDATED") { showToastMessage("Não deu para trocar o plano."); return; }
+    replaceDemoFoodBusiness(switchResult.business);
+    renderMerchantPanelScreen(screenRootElement);
+    showToastMessage("Pronto: a loja agora aparece como plano " + MERCHANT_PLAN_LABELS[changeEvent.target.value] + ".");
   });
   screenRootElement.querySelectorAll("[data-sold-out-slug]").forEach(function (soldOutCheckbox) {
     soldOutCheckbox.addEventListener("change", function () {

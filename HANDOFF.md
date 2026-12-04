@@ -40,6 +40,8 @@ Modo: **leve** (um gate no fim de cada rodada de ajustes).
 - [x] Pacote 4 (2026-12-03, ordem do dono): remédios de receita fora da busca, da comparação e da lista da farmácia; folheto com QR code (`#/divulgar`). 108 testes; gate APROVADO. Leitura do QR por um celular de verdade: pendente.
 - [x] Folheto para gráfica (2026-12-04): `folheto/` com QR em SVG e PNG 300 dpi (lido de volta com zxing), folheto A5 em PDF e HTML para convidar comerciantes de Ibirá, com campos de contato para preencher à mão. Ver `folheto/LEIAME.md`. É diferente do folheto de balcão `#/divulgar`, que é para clientes.
 - [x] Farmácia mais segura (2026-12-04): filtro virou lista branca (`isOtc: true`); Amoxicilina e fórmula manipulada saíram do arquivo de dados público; a tela não pede mais foto da receita; aviso mínimo de LGPD no carrinho. 113 testes. Farmácia segue só vitrine até parecer jurídico.
+- [x] Prévia do link no WhatsApp e correções do celular (PRs 6 e 7, 2026-12-04). 135 testes.
+- [x] Pacote 5, base dos planos (2026-12-04, dono escolheu começar antes das entrevistas; Grátis até 30 produtos): campo `merchantPlan`, `merchant_plan_logic.js` (plano + categoria; farmácia sem recursos promocionais), `styles/styles_motion.css` (animações leves para todos, caprichadas no Pro, desligadas com movimento reduzido), seletor "Ver como plano" no `#/painel`. Demonstração apenas: a trava é visual. 146 testes.
 - [x] Telas, tema escuro e publicação no GitHub Pages (2026-11-10)
 - [ ] O dono percorre o protótipo clicando e lista os ajustes
 - [ ] Rodada de ajustes (tarefas T-02 em diante, fatiadas a partir da lista do dono)
