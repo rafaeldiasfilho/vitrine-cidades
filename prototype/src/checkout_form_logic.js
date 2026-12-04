@@ -25,6 +25,16 @@ function resolveDeliveryModeForBusiness(selectedDeliveryMode, business) {
   return { code: "SUCCESS_MODE_RESOLVED", deliveryMode: offersDelivery ? "delivery" : "pickup" };
 }
 
+/* Minimal LGPD notice for the order form (not legal advice). The app has no backend: name and address
+   only go inside the WhatsApp message the customer chooses to send. */
+function buildOrderPrivacyNoticeText(businessName) {
+  var trimmedName = typeof businessName === "string" ? businessName.trim() : "";
+  var receiverName = trimmedName || "o comércio";
+  return "Seu nome e endereço servem só para este pedido: vão na mensagem de WhatsApp para " + receiverName +
+    ", que os usa para preparar e entregar. O app não guarda esses dados nem repassa a mais ninguém (LGPD).";
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { buildPaymentOptionList: buildPaymentOptionList, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness };
+  module.exports = { buildPaymentOptionList: buildPaymentOptionList, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness,
+    buildOrderPrivacyNoticeText: buildOrderPrivacyNoticeText };
 }

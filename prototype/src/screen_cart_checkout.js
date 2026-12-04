@@ -72,7 +72,8 @@ function buildCheckoutFormHtml(cartBusiness) {
     '<select id="checkout-payment-select" class="field-select" aria-describedby="error-payment-method">' + paymentOptions + "</select>" +
     '<div class="field-error-text" id="error-payment-method" role="alert"></div></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
-    '<input id="checkout-note-input" class="field-input" placeholder="Opcional" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>';
+    '<input id="checkout-note-input" class="field-input" placeholder="Opcional" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>' +
+    '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(cartBusiness.businessName)) + "</p>";
 }
 
 function buildCartTotalsHtml(cartBusiness) {

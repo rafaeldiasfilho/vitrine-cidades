@@ -1,5 +1,8 @@
 "use strict";
-/* Fictional pharmacies for the demo. Phone numbers are fake. */
+/* Fictional pharmacies for the demo. Phone numbers are fake.
+   Public file: only products sold without prescription (venda livre), each marked isOtc: true.
+   Owner decision: pharmacy is a showcase only until a legal opinion; prescription-only medicines
+   and compounded formulas never go in this file. */
 
 var DEMO_PHARMACIES = [
   {
@@ -23,12 +26,10 @@ var DEMO_PHARMACIES = [
       thu: [["08:00", "22:00"]], fri: [["08:00", "22:00"]], sat: [["08:00", "20:00"]]
     },
     pharmacyProducts: [
-      { productName: "Dipirona 500 mg (10 comprimidos)", priceCents: 850, priceUpdatedOn: "2026-11-08" },
-      { productName: "Paracetamol 750 mg (20 comprimidos)", priceCents: 1190, priceUpdatedOn: "2026-11-08" },
-      { productName: "Soro fisiológico 500 ml", priceCents: 780, priceUpdatedOn: "2026-11-05" },
-      { productName: "Protetor solar FPS 50", priceCents: 4890, priceUpdatedOn: "2026-11-02" },
-      { productName: "Amoxicilina 500 mg (21 cápsulas)", priceCents: 2590, requiresPrescription: true, priceUpdatedOn: "2026-11-08" },
-      { productName: "Fórmula manipulada", priceCents: null, quoteOnly: true, priceUpdatedOn: "2026-11-08" }
+      { productName: "Dipirona 500 mg (10 comprimidos)", priceCents: 850, isOtc: true, priceUpdatedOn: "2026-11-08" },
+      { productName: "Paracetamol 750 mg (20 comprimidos)", priceCents: 1190, isOtc: true, priceUpdatedOn: "2026-11-08" },
+      { productName: "Soro fisiológico 500 ml", priceCents: 780, isOtc: true, priceUpdatedOn: "2026-11-05" },
+      { productName: "Protetor solar FPS 50", priceCents: 4890, isOtc: true, priceUpdatedOn: "2026-11-02" }
     ]
   },
   {
@@ -52,11 +53,10 @@ var DEMO_PHARMACIES = [
       thu: [["07:30", "19:00"]], fri: [["07:30", "19:00"]], sat: [["07:30", "13:00"]]
     },
     pharmacyProducts: [
-      { productName: "Dipirona 500 mg (10 comprimidos)", priceCents: 790, priceUpdatedOn: "2026-11-09" },
-      { productName: "Paracetamol 750 mg (20 comprimidos)", priceCents: 1250, priceUpdatedOn: "2026-11-09" },
-      { productName: "Soro fisiológico 500 ml", priceCents: 820, priceUpdatedOn: "2026-10-28" },
-      { productName: "Vitamina C efervescente (10 unidades)", priceCents: 1590, priceUpdatedOn: "2026-11-09" },
-      { productName: "Amoxicilina 500 mg (21 cápsulas)", priceCents: 2440, requiresPrescription: true, priceUpdatedOn: "2026-11-09" }
+      { productName: "Dipirona 500 mg (10 comprimidos)", priceCents: 790, isOtc: true, priceUpdatedOn: "2026-11-09" },
+      { productName: "Paracetamol 750 mg (20 comprimidos)", priceCents: 1250, isOtc: true, priceUpdatedOn: "2026-11-09" },
+      { productName: "Soro fisiológico 500 ml", priceCents: 820, isOtc: true, priceUpdatedOn: "2026-10-28" },
+      { productName: "Vitamina C efervescente (10 unidades)", priceCents: 1590, isOtc: true, priceUpdatedOn: "2026-11-09" },
     ]
   },
   {
@@ -80,10 +80,9 @@ var DEMO_PHARMACIES = [
       thu: [["08:00", "18:00"]], fri: [["08:00", "18:00"]], sat: [["08:00", "14:00"]]
     },
     pharmacyProducts: [
-      { productName: "Dipirona 500 mg (10 comprimidos)", priceCents: 920, priceUpdatedOn: "2026-10-30" },
-      { productName: "Protetor solar FPS 50", priceCents: 4590, priceUpdatedOn: "2026-11-01" },
-      { productName: "Fralda geriátrica M (8 unidades)", priceCents: 3290, priceUpdatedOn: "2026-11-01" },
-      { productName: "Fórmula manipulada", priceCents: null, quoteOnly: true, priceUpdatedOn: "2026-11-01" }
+      { productName: "Dipirona 500 mg (10 comprimidos)", priceCents: 920, isOtc: true, priceUpdatedOn: "2026-10-30" },
+      { productName: "Protetor solar FPS 50", priceCents: 4590, isOtc: true, priceUpdatedOn: "2026-11-01" },
+      { productName: "Fralda geriátrica M (8 unidades)", priceCents: 3290, isOtc: true, priceUpdatedOn: "2026-11-01" }
     ]
   }
 ];

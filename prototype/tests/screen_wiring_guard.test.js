@@ -143,3 +143,16 @@ test("handout QR encodes the public app address, never a local file path or a lo
   assert.ok(indexSource.indexOf('src="src/qr_code_logic.js"') < indexSource.indexOf('src="src/qr_code_matrix_logic.js"'));
   assert.ok(indexSource.indexOf('src="src/screen_merchant_handout.js"') < indexSource.indexOf('src="src/app_router.js"'));
 });
+
+// 2026-12-04, bug (review): the pharmacy quote button asked for a photo of the prescription by WhatsApp (health data).
+test("bug prescription photo request: no screen asks the customer to send a prescription", () => {
+  const sourceDirectory = path.join(__dirname, "../src");
+  for (const sourceFile of fs.readdirSync(sourceDirectory)) {
+    assert.doesNotMatch(fs.readFileSync(path.join(sourceDirectory, sourceFile), "utf8"), /foto da receita|enviar a receita|envie a receita/i, sourceFile);
+  }
+});
+
+// 2026-12-04, gap (review, LGPD): the order form collected name and address with no notice of where they go.
+test("bug order form without privacy notice: checkout shows the notice from the checkout helper", () => {
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildOrderPrivacyNoticeText\(cartBusiness\.businessName\)/);
+});
