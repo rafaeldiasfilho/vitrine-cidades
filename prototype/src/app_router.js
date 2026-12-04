@@ -146,6 +146,20 @@ function updateCartBadgeCount() {
   badgeElement.classList.toggle("badge-visible", itemsCount > 0);
   var badgeSpokenElement = document.getElementById("nav-cart-count-text");
   if (badgeSpokenElement) { badgeSpokenElement.textContent = itemsCount > 0 ? ", " + itemsCount + (itemsCount === 1 ? " item" : " itens") : ""; }
+  if (typeof refreshDesktopCartPanel === "function") { refreshDesktopCartPanel(); }
+}
+
+/* Computer layout: the brand and the search field live in the top bar (hidden on phones, see styles_desktop.css). */
+function wireDesktopTopBar() {
+  var brandElement = document.getElementById("nav-brand-link");
+  if (brandElement) { brandElement.textContent = "Vitrine de " + DEMO_CITY.cityName; }
+  var searchFormElement = document.getElementById("nav-search-form");
+  if (!searchFormElement) { return; }
+  searchFormElement.addEventListener("submit", function (submitEvent) {
+    submitEvent.preventDefault();
+    var trimmedQuery = document.getElementById("nav-search-input").value.trim();
+    window.location.hash = trimmedQuery ? "#/buscar/" + encodeURIComponent(trimmedQuery) : "#/buscar";
+  });
 }
 
 function markActiveNavigationTab(routeName) {
@@ -154,6 +168,11 @@ function markActiveNavigationTab(routeName) {
     if (isActiveTab) { tabElement.setAttribute("aria-current", "page"); }
     if (!isActiveTab) { tabElement.removeAttribute("aria-current"); }
   });
+  /* Computer top bar: "Para comerciantes" is the current page on the merchant screens. */
+  var merchantLinkElement = document.querySelector(".nav-merchant-link");
+  var currentRouteName = parseRouteFromHash(window.location.hash).routeName;
+  if (merchantLinkElement && isMerchantRouteName(currentRouteName)) { merchantLinkElement.setAttribute("aria-current", "page"); }
+  if (merchantLinkElement && !isMerchantRouteName(currentRouteName)) { merchantLinkElement.removeAttribute("aria-current"); }
   placeNavigationPill();
 }
 
@@ -213,6 +232,7 @@ function renderCurrentRoute(routeChangeEvent) {
   var routeParam = parsedRoute.routeParam;
   hideToastMessage();
   runRouteCleanups();
+  screenRootElement.setAttribute("data-route-name", routeName || "inicio"); /* the computer layout sizes each screen by it */
   try {
     renderRouteScreen(screenRootElement, routeName, routeParam);
   } catch (renderError) {
@@ -249,6 +269,7 @@ document.addEventListener("click", function (clickEvent) {
 });
 window.addEventListener("DOMContentLoaded", function () {
   loadCartStateFromStorage();
+  wireDesktopTopBar();
   renderCurrentRoute();
 });
 /* Offline copy (sw.js) only on the published https site; a local file:// copy never registers it. */
