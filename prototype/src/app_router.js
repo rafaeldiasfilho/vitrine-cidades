@@ -171,17 +171,59 @@ function scrollAppToTop() {
   window.scrollTo(0, 0);
 }
 
+/* True when the current history entry is the one a sheet or modal pushed (so history.back() only removes that). */
+function isHistoryEntryMarked(markerName) {
+  return Boolean(window.history.state && window.history.state[markerName]);
+}
+
+/* Screens register timers, observers and document listeners here; they are stopped before the next screen draws. */
+var ROUTE_CLEANUP_CALLBACKS = [];
+
+function registerRouteCleanup(cleanupCallback) {
+  if (typeof cleanupCallback === "function") { ROUTE_CLEANUP_CALLBACKS.push(cleanupCallback); }
+}
+
+function runRouteCleanups() {
+  var pendingCallbacks = ROUTE_CLEANUP_CALLBACKS;
+  ROUTE_CLEANUP_CALLBACKS = [];
+  pendingCallbacks.forEach(function (cleanupCallback) {
+    try { cleanupCallback(); } catch (cleanupError) { console.error(cleanupError); }
+  });
+}
+
+/* If a screen throws, show a way back instead of a blank screen. */
+function renderScreenErrorFallback(screenRootElement) {
+  screenRootElement.innerHTML = '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">😕</div>' +
+    '<h1 class="screen-title">Algo deu errado nesta tela</h1><p>Tente de novo ou volte ao início.</p></div>' +
+    '<a class="primary-button empty-state-action" href="#/">Voltar ao início</a>';
+}
+
 function renderCurrentRoute(routeChangeEvent) {
   var screenRootElement = document.getElementById("screen-root");
   var parsedRoute = parseRouteFromHash(window.location.hash);
   var routeName = parsedRoute.routeName;
   var routeParam = parsedRoute.routeParam;
   hideToastMessage();
+  runRouteCleanups();
+  try {
+    renderRouteScreen(screenRootElement, routeName, routeParam);
+  } catch (renderError) {
+    console.error(renderError);
+    renderScreenErrorFallback(screenRootElement);
+    markActiveNavigationTab("");
+  }
 
+  scrollAppToTop();
+  placeCheckoutFooterAboveNavigation();
+  updateCartBadgeCount();
+  if (routeChangeEvent && routeChangeEvent.type === "hashchange") { focusScreenHeading(screenRootElement); }
+}
+
+function renderRouteScreen(screenRootElement, routeName, routeParam) {
   if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
   else if (routeName === "categoria") { renderCategoryScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
   else if (routeName === "loja") { renderBusinessScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
-  else if (routeName === "buscar") { renderSearchScreen(screenRootElement); markActiveNavigationTab("search"); }
+  else if (routeName === "buscar") { renderSearchScreen(screenRootElement, routeParam); markActiveNavigationTab("search"); }
   else if (routeName === "farmacias") { renderPharmacyDutyScreen(screenRootElement); markActiveNavigationTab("pharmacy"); }
   else if (routeName === "carrinho") { renderCartScreen(screenRootElement); markActiveNavigationTab("cart"); }
   else if (routeName === "seu-comercio") { renderMerchantPreviewScreen(screenRootElement); markActiveNavigationTab(""); }
@@ -190,10 +232,6 @@ function renderCurrentRoute(routeChangeEvent) {
   else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement); markActiveNavigationTab("cart"); }
   else { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
-
-  scrollAppToTop();
-  updateCartBadgeCount();
-  if (routeChangeEvent && routeChangeEvent.type === "hashchange") { focusScreenHeading(screenRootElement); }
 }
 
 window.addEventListener("hashchange", renderCurrentRoute);
@@ -204,4 +242,9 @@ document.addEventListener("click", function (clickEvent) {
 window.addEventListener("DOMContentLoaded", function () {
   loadCartStateFromStorage();
   renderCurrentRoute();
+});
+/* Offline copy (sw.js) only on the published https site; a local file:// copy never registers it. */
+window.addEventListener("load", function () {
+  if (!("serviceWorker" in navigator) || window.location.protocol !== "https:") { return; }
+  navigator.serviceWorker.register("sw.js").catch(function (registerError) { console.warn(registerError); });
 });

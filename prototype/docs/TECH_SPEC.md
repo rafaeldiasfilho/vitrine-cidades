@@ -20,6 +20,15 @@ prototype/
   docs/TECH_SPEC.md
   styles/styles_base.css      tokens, casca do celular, tipografia, navegação
   styles/styles_screens.css   estilos por tela
+  styles/styles_showcases.css vitrines dos planos (esteira, órbita, prateleira, vídeo, QR)
+  styles/styles_motion.css    animações por plano (paradas com movimento reduzido)
+  manifest.webmanifest        app na tela inicial (nome = siteName do link_preview_config.json)
+  sw.js                       cópia offline, rede primeiro (só em https)
+  link_preview_config.json    nome e textos da prévia do link
+  tools/link_preview_sync.js  gera as tags de prévia e os ícones
+  tools/asset_version_stamp.js carimba ?v=<hash> nos CSS/JS do index.html
+  tools/smoke_flow.js         fluxo principal num iPhone simulado (Playwright)
+  tools/demo_video_render.js  gera o vídeo curto da loja Pro
   data/demo_city_data.js          cidade, categorias, rodízio de plantão
   data/demo_food_businesses_data.js
   data/demo_pharmacy_data.js
@@ -40,6 +49,14 @@ prototype/
   src/qr_code_matrix_logic.js      QR code: matriz, máscara e SVG
   src/screen_merchant_handout.js   folheto imprimível com QR code
   src/cart_state.js               estado do carrinho (memória + localStorage opcional)
+  src/checkout_draft_logic.js     rascunho do checkout (sobrevive a redesenhos)
+  src/storefront_logic.js         cor de tinta por loja (fachadas)
+  src/merchant_plan_logic.js      plano do comerciante (Grátis/Plus/Pro) e recursos por categoria
+  src/plan_showcase_logic.js      vitrines por plano, link e QR da loja, imagem para story
+  src/kaiten_belt_logic.js        geometria da esteira de sushi
+  src/screen_plans.js             tela #/planos
+  src/screen_plan_showcases.js    vitrines dos planos na página da loja
+  src/screen_kaiten_showcase.js   esteira de sushi (Pro)
   src/app_router.js               rotas por hash, toast, utilidades de DOM
   src/screen_home.js
   src/screen_category_and_search.js
@@ -95,7 +112,7 @@ prototype/
 
 ## Rotas (hash)
 
-`#/` início · `#/categoria/<slug>` · `#/loja/<slug>` · `#/buscar` · `#/farmacias` · `#/carrinho` · `#/pedido-gerado` · `#/seu-comercio` · `#/painel` · `#/divulgar`
+`#/` início · `#/categoria/<slug>` · `#/loja/<slug>` · `#/buscar` · `#/buscar/<texto>` · `#/farmacias` · `#/carrinho` · `#/pedido-gerado` · `#/seu-comercio` · `#/painel` · `#/divulgar` · `#/planos`
 
 ## Testes
 

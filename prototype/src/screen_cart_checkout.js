@@ -6,7 +6,7 @@ var SELECTED_DELIVERY_MODE = "delivery";
 var CHECKOUT_DRAFT = createEmptyCheckoutDraft();
 var CHECKOUT_DRAFT_KEYS_BY_FIELD_ID = {
   "checkout-name-input": "customerName", "checkout-address-input": "deliveryAddressLine",
-  "checkout-payment-select": "paymentMethodName", "checkout-note-input": "orderNoteText"
+  "checkout-payment-select": "paymentMethodName", "checkout-when-input": "orderWhenText", "checkout-note-input": "orderNoteText"
 };
 var ORDER_AVAILABILITY_TIMER_ID = null;
 
@@ -52,6 +52,11 @@ function buildCartItemsHtml(cartBusiness) {
     '<div class="business-list" style="margin-bottom:14px">' + itemRows + "</div>";
 }
 
+/* Made-to-order items (bolos etc.) need a date: the placeholder asks for one. */
+function cartHasOrderOnlyItem() {
+  return CURRENT_CART_STATE.items.some(function (cartItem) { return Boolean(cartItem.orderOnlyMinDays); });
+}
+
 function buildCheckoutFormHtml(cartBusiness) {
   var deliveryModeButtons = "";
   if (cartBusiness.deliveryAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="delivery" aria-pressed="false">Entrega</button>'; }
@@ -63,16 +68,18 @@ function buildCheckoutFormHtml(cartBusiness) {
   }).join("");
   return '<div class="segmented-control">' + deliveryModeButtons + "</div>" +
     '<div class="field-group"><label class="field-label" for="checkout-name-input">Seu nome</label>' +
-    '<input id="checkout-name-input" class="field-input" autocomplete="name" aria-describedby="error-customer-name" value="' + escapeHtmlText(CHECKOUT_DRAFT.customerName) + '">' +
+    '<input id="checkout-name-input" class="field-input" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="error-customer-name" value="' + escapeHtmlText(CHECKOUT_DRAFT.customerName) + '">' +
     '<div class="field-error-text" id="error-customer-name" role="alert"></div></div>' +
     '<div class="field-group" id="address-field-group"><label class="field-label" for="checkout-address-input">Endereço de entrega</label>' +
-    '<input id="checkout-address-input" class="field-input" placeholder="Rua, número e referência" autocomplete="street-address" aria-describedby="error-delivery-address" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryAddressLine) + '">' +
+    '<input id="checkout-address-input" class="field-input" placeholder="Rua, número e referência" autocomplete="street-address" enterkeyhint="next" aria-describedby="error-delivery-address" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryAddressLine) + '">' +
     '<div class="field-error-text" id="error-delivery-address" role="alert"></div></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-payment-select">Pagamento</label>' +
     '<select id="checkout-payment-select" class="field-select" aria-describedby="error-payment-method">' + paymentOptions + "</select>" +
     '<div class="field-error-text" id="error-payment-method" role="alert"></div></div>' +
+    '<div class="field-group"><label class="field-label" for="checkout-when-input">Para quando?</label>' +
+    '<input id="checkout-when-input" class="field-input" placeholder="' + (cartHasOrderOnlyItem() ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") + '" autocomplete="off" enterkeyhint="next" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderWhenText) + '"></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
-    '<input id="checkout-note-input" class="field-input" placeholder="Opcional" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>' +
+    '<input id="checkout-note-input" class="field-input" placeholder="Opcional" autocomplete="off" enterkeyhint="done" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>' +
     '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(cartBusiness.businessName)) + "</p>";
 }
 
@@ -88,11 +95,14 @@ function calculateCheckoutGrandTotalCents(cartBusiness) {
   return calculateCartSubtotalCents(CURRENT_CART_STATE) + (SELECTED_DELIVERY_MODE === "delivery" ? cartBusiness.deliveryFeeCents : 0);
 }
 
-/* Sits just above the bottom navigation while the form scrolls, so the total and the button are always in reach. */
+/* The footer sits just above the bottom navigation while the form scrolls, so the total and the button are always in
+   reach. The real heights go to CSS variables: the footer and the toast use them (iPhones with a home bar have a taller nav). */
 function placeCheckoutFooterAboveNavigation() {
   var footerElement = document.getElementById("checkout-footer");
   var navigationElement = document.querySelector(".bottom-navigation");
-  if (footerElement && navigationElement) { footerElement.style.bottom = navigationElement.offsetHeight + "px"; }
+  var rootStyle = document.documentElement.style;
+  if (navigationElement) { rootStyle.setProperty("--nav-height", navigationElement.offsetHeight + "px"); }
+  rootStyle.setProperty("--checkout-footer-height", footerElement ? footerElement.offsetHeight + "px" : "0px");
 }
 
 window.addEventListener("resize", placeCheckoutFooterAboveNavigation);
@@ -132,6 +142,7 @@ function renderCartScreen(screenRootElement) {
   refreshDeliveryModeView();
   window.clearInterval(ORDER_AVAILABILITY_TIMER_ID);
   ORDER_AVAILABILITY_TIMER_ID = window.setInterval(function () { applyOrderAvailability(cartBusiness); }, 30000);
+  registerRouteCleanup(function () { window.clearInterval(ORDER_AVAILABILITY_TIMER_ID); ORDER_AVAILABILITY_TIMER_ID = null; });
 
   Object.keys(CHECKOUT_DRAFT_KEYS_BY_FIELD_ID).forEach(function (fieldId) {
     var fieldElement = document.getElementById(fieldId);
@@ -174,6 +185,7 @@ function handleGenerateOrderClick(cartBusiness) {
     paymentMethodName: document.getElementById("checkout-payment-select").value,
     customerName: document.getElementById("checkout-name-input").value,
     deliveryFeeCents: cartBusiness.deliveryFeeCents,
+    orderWhenText: document.getElementById("checkout-when-input").value.trim(),
     orderNoteText: document.getElementById("checkout-note-input").value.trim(),
     items: CURRENT_CART_STATE.items
   });

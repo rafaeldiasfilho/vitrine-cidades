@@ -12,7 +12,7 @@ const { isMerchantFeatureEnabled, resolveMerchantPlan } = require("../src/mercha
 const { FACADE_PAINT_COLORS, pickFacadePaintColor } = require("../src/storefront_logic.js");
 
 const projectRoot = path.join(__dirname, "..");
-const readProjectFile = (relativePath) => fs.readFileSync(path.join(projectRoot, relativePath), "utf8");
+const readProjectFile = (relativePath) => fs.readFileSync(path.join(projectRoot, relativePath), "utf8").replace(/\?v=[0-9a-f]+"/g, '"');
 const allBusinesses = DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES);
 
 test("each demo store on the Planos screen exists and is on the plan it demonstrates", () => {

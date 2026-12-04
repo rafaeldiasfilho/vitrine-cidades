@@ -88,7 +88,7 @@ function renderMerchantPreviewScreen(screenRootElement) {
     fieldElement.addEventListener("change", function () { refreshMerchantPreview(screenRootElement, true); });
   });
   document.getElementById("preview-jump-button").addEventListener("click", function () {
-    document.getElementById("preview-heading").scrollIntoView({ block: "start", behavior: "smooth" });
+    document.getElementById("preview-heading").scrollIntoView({ block: "start", behavior: readPrefersReducedMotion() ? "auto" : "smooth" });
   });
   refreshMerchantPreview(screenRootElement, false);
 }

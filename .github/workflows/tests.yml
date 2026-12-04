@@ -1,0 +1,39 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    name: Testes (node --test)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Rodar os testes
+        working-directory: prototype
+        run: node --test tests/*.test.js
+
+  smoke:
+    name: Fluxo no navegador (iPhone simulado)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar o Playwright e o Chromium
+        working-directory: prototype
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Rodar o fluxo
+        working-directory: prototype
+        run: node tools/smoke_flow.js

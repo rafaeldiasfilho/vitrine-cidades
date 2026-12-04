@@ -36,8 +36,31 @@ function buildBusinessHeadHtml(business, openStatus) {
     }).join("") + "</ul></div>" +
     '<div class="payment-chip-row">' + business.paymentMethods.map(function (paymentMethod) {
       return '<span class="payment-chip">' + escapeHtmlText(paymentMethod) + "</span>";
-    }).join("") + "</div>" +
+    }).join("") + "</div>" + buildStoreShareButtonHtml(business) +
     (openStatus.isOpenNow ? "" : '<div class="closed-notice">Fechado agora. Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.</div>');
+}
+
+/* "Compartilhar loja": the phone's share menu where there is one, otherwise WhatsApp with the store link. */
+function buildStoreShareButtonHtml(business) {
+  var linkResult = buildStoreLinkUrl(PUBLIC_STORE_BASE_URL, business.businessSlug);
+  var shareText = linkResult.code === "SUCCESS_LINK_BUILT" ? buildStoreShareMessage(business.businessName, linkResult.linkUrl) : "";
+  var whatsappLink = buildWhatsappShareLinkWithoutNumber(shareText);
+  if (whatsappLink.code !== "SUCCESS_LINK_BUILT") { return ""; }
+  return '<div class="store-share-row"><a class="ghost-button store-share-button" id="store-share-button" href="' + escapeHtmlText(whatsappLink.linkUrl) +
+    '" target="_blank" rel="noopener" data-share-url="' + escapeHtmlText(linkResult.linkUrl) + '">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>' +
+    "Compartilhar loja</a></div>";
+}
+
+function wireStoreShareButton(screenRootElement, business) {
+  var shareButton = screenRootElement.querySelector("#store-share-button");
+  if (!shareButton || typeof navigator.share !== "function") { return; }
+  shareButton.addEventListener("click", function (clickEvent) {
+    clickEvent.preventDefault();
+    var shareUrl = shareButton.getAttribute("data-share-url");
+    navigator.share({ title: business.businessName, text: business.businessName + ": cardápio e pedido pelo WhatsApp", url: shareUrl })
+      .catch(function () { /* closed the share menu: nothing to do */ });
+  });
 }
 
 function buildMenuSectionsHtml(business) {
@@ -142,6 +165,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
       '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>') + "</div>";
 
   wireMenuSectionTabs(screenRootElement);
+  wireStoreShareButton(screenRootElement, business);
   wirePlanShowcases(screenRootElement, business);
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {
@@ -208,7 +232,9 @@ function openProductSheet(business, menuProduct) {
     document.removeEventListener("keydown", handleSheetKeydown);
     document.body.classList.remove("sheet-open");
     sheetOverlayElement.remove();
-    if (hasSheetHistoryEntry) { hasSheetHistoryEntry = false; window.history.back(); }
+    /* Only step back over our own entry: a double tap or a route change in the same moment must not leave the store. */
+    if (hasSheetHistoryEntry && isHistoryEntryMarked("productSheetOpen")) { window.history.back(); }
+    hasSheetHistoryEntry = false;
     if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === "function" && document.body.contains(previouslyFocusedElement)) { previouslyFocusedElement.focus(); }
   }
   function handleSheetKeydown(keyEvent) {

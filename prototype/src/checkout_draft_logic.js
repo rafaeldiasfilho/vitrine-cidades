@@ -1,10 +1,10 @@
 "use strict";
 /* What the customer typed in checkout, kept while the cart redraws. Pure: the screen owns the single draft. */
 
-var CHECKOUT_DRAFT_FIELD_KEYS = ["customerName", "deliveryAddressLine", "paymentMethodName", "orderNoteText"];
+var CHECKOUT_DRAFT_FIELD_KEYS = ["customerName", "deliveryAddressLine", "paymentMethodName", "orderWhenText", "orderNoteText"];
 
 function createEmptyCheckoutDraft() {
-  return { customerName: "", deliveryAddressLine: "", paymentMethodName: "", orderNoteText: "" };
+  return { customerName: "", deliveryAddressLine: "", paymentMethodName: "", orderWhenText: "", orderNoteText: "" };
 }
 
 function updateCheckoutDraft(checkoutDraft, fieldKey, fieldValue) {

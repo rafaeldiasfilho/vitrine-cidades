@@ -29,7 +29,10 @@ function computeOrderItemTotalCents(orderItem) {
 function buildOrderItemLines(orderItems) {
   var itemLines = [];
   orderItems.forEach(function (orderItem) {
-    itemLines.push(orderItem.quantity + "x " + sanitizeOrderFreeText(orderItem.productName) + " - " + formatOrderCentsAsBrlText(computeOrderItemTotalCents(orderItem)));
+    var itemTotalCents = computeOrderItemTotalCents(orderItem);
+    /* With 2 or more, the price of one helps the merchant check the sum at a glance. */
+    var eachText = orderItem.quantity > 1 ? " (" + formatOrderCentsAsBrlText(itemTotalCents / orderItem.quantity) + " cada)" : "";
+    itemLines.push(orderItem.quantity + "x " + sanitizeOrderFreeText(orderItem.productName) + eachText + " - " + formatOrderCentsAsBrlText(itemTotalCents));
     (orderItem.selectedAddons || []).forEach(function (addon) {
       itemLines.push("   com " + sanitizeOrderFreeText(addon.addonName) + " (" + formatOrderCentsAsBrlText(addon.priceCents) + ")");
     });
@@ -47,6 +50,7 @@ function buildOrderWhatsappMessage(orderDetails) {
   var customerNameText = sanitizeOrderFreeText(orderDetails.customerName);
   var deliveryAddressText = sanitizeOrderFreeText(orderDetails.deliveryAddressLine);
   var orderNoteText = sanitizeOrderFreeText(orderDetails.orderNoteText);
+  var orderWhenText = sanitizeOrderFreeText(orderDetails.orderWhenText);
   if (customerNameText === "") {
     return { code: "ERROR_MISSING_CUSTOMER_NAME" };
   }
@@ -61,7 +65,8 @@ function buildOrderWhatsappMessage(orderDetails) {
   var itemsTotalCents = orderItems.reduce(function (sum, orderItem) { return sum + computeOrderItemTotalCents(orderItem); }, 0);
   var deliveryFeeCents = isDelivery && Number.isInteger(orderDetails.deliveryFeeCents) ? orderDetails.deliveryFeeCents : 0;
 
-  var messageLines = ["*Pedido pela Vitrine de " + (orderDetails.cityName || "") + "*", "", "*" + orderDetails.businessName + "*", ""];
+  var cityNameText = sanitizeOrderFreeText(orderDetails.cityName);
+  var messageLines = ["*Pedido pela Vitrine" + (cityNameText ? " de " + cityNameText : "") + "*", "", "*" + orderDetails.businessName + "*", ""];
   messageLines = messageLines.concat(buildOrderItemLines(orderItems));
   messageLines.push("");
   if (isDelivery) {
@@ -69,6 +74,7 @@ function buildOrderWhatsappMessage(orderDetails) {
     if (deliveryFeeCents > 0) { messageLines.push("Taxa de entrega: " + formatOrderCentsAsBrlText(deliveryFeeCents)); }
   }
   if (!isDelivery) { messageLines.push("Retirada no balcão"); }
+  if (orderWhenText) { messageLines.push("Para quando: " + orderWhenText); }
   messageLines.push("Pagamento: " + orderDetails.paymentMethodName);
   messageLines.push("*Total: " + formatOrderCentsAsBrlText(itemsTotalCents + deliveryFeeCents) + "*");
   messageLines.push("");

@@ -222,7 +222,7 @@ function attachModalHistoryEntry(onBack) {
   historyEntry.release = function (afterRelease) {
     var wasActive = historyEntry.isActive;
     historyEntry.drop();
-    if (!wasActive) { if (afterRelease) { afterRelease(); } return; }
+    if (!wasActive || !isHistoryEntryMarked("showcaseModalOpen")) { if (afterRelease) { afterRelease(); } return; }
     if (!afterRelease) { window.history.back(); return; }
     var hasFinished = false;
     function finishRelease() {

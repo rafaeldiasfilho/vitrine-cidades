@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { searchPharmacyProductOffers, searchFoodProductMatches, normalizeSearchText } = require("../src/price_comparison_logic.js");
+const { searchPharmacyProductOffers, searchFoodProductMatches, searchBusinessesByName, normalizeSearchText } = require("../src/price_comparison_logic.js");
 
 const SAMPLE_PHARMACIES = [
   { businessSlug: "pharmacy-a", businessName: "Farmácia A", pharmacyProducts: [
@@ -48,9 +48,33 @@ test("missing lists return error codes with empty results", () => {
   assert.equal(searchFoodProductMatches(null, "coxinha").code, "ERROR_MISSING_BUSINESS_LIST");
 });
 
-test("food search matches by product and by business name", () => {
+test("food search matches dish names; store names are found by searchBusinessesByName", () => {
   assert.equal(searchFoodProductMatches(SAMPLE_FOOD, "salada").code, "SUCCESS_MATCHES_FOUND");
-  assert.equal(searchFoodProductMatches(SAMPLE_FOOD, "trevo").matches.length, 1);
+  assert.equal(searchBusinessesByName(SAMPLE_FOOD, "trevo").businesses.length, 1);
+  assert.equal(searchBusinessesByName(SAMPLE_FOOD, "x").code, "ERROR_QUERY_TOO_SHORT");
+  assert.equal(searchBusinessesByName(null, "trevo").code, "ERROR_MISSING_BUSINESS_LIST");
+});
+
+// 2026-12-04, bug: searching a store name listed every product of that store as its own row.
+test("bug store name flooded the results: a store name match returns one store and no dishes", () => {
+  const bigStore = [{ businessSlug: "trevo", businessName: "Lanchonete do Trevo", menuSections: [
+    { sectionName: "Lanches", products: [
+      { productSlug: "a", productName: "X-salada", priceCents: 1800 },
+      { productSlug: "b", productName: "X-tudo", priceCents: 2400 },
+      { productSlug: "c", productName: "Coxinha", priceCents: 700 }
+    ] }
+  ] }];
+  assert.equal(searchFoodProductMatches(bigStore, "trevo").matches.length, 0);
+  assert.deepEqual(searchBusinessesByName(bigStore, "trevo").businesses.map((business) => business.businessSlug), ["trevo"]);
+});
+
+// 2026-12-04: sold-out dishes appeared mixed with the rest, with no mark.
+test("sold-out dishes come after the available ones in food search", () => {
+  const stores = [{ businessSlug: "s", businessName: "S", menuSections: [{ sectionName: "L", products: [
+    { productSlug: "a", productName: "Bolo de pote", priceCents: 900, soldOut: true },
+    { productSlug: "b", productName: "Bolo de cenoura", priceCents: 1200 }
+  ] }] }];
+  assert.deepEqual(searchFoodProductMatches(stores, "bolo").matches.map((match) => match.product.productSlug), ["b", "a"]);
 });
 
 // 2026-12-02, bug: an offer with priceCents null (not quote-only) sorted as the cheapest. Root cause: `priceCents || 0`.

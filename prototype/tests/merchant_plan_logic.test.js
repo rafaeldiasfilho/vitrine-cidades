@@ -88,7 +88,7 @@ test("demo data: every business has a known plan and stays within its product li
 });
 
 test("wiring: screens ask the plan helpers and index.html loads the logic before the screens", () => {
-  const readProjectFile = (relativePath) => fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8");
+  const readProjectFile = (relativePath) => fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8").replace(/\?v=[0-9a-f]+"/g, '"');
   assert.match(readProjectFile("src/screen_business_page.js"), /buildMerchantPlanClassNames\(/);
   assert.match(readProjectFile("src/screen_merchant_panel.js"), /setMerchantPlanInBusiness\(/);
   const indexSource = readProjectFile("index.html");

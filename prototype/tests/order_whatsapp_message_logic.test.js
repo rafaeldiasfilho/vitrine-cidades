@@ -83,3 +83,24 @@ test("share link encodes line breaks and accents; a broken character does not th
   assert.equal(linkResult.linkUrl, "https://wa.me/5517999990000?text=Ol%C3%A1%0AP%C3%A3o");
   assert.equal(buildWhatsappShareLink("5517999990000", "a\uD800b").code, "ERROR_INVALID_MESSAGE_TEXT");
 });
+
+// 2026-12-04: the message lacked what a merchant needs to check and plan the order.
+test("items with quantity 2 or more show the price of one", () => {
+  const messageResult = buildOrderWhatsappMessage({ cityName: "Ibirá", businessName: "Loja", deliveryMode: "pickup", paymentMethodName: "Pix", customerName: "Ana",
+    items: [{ productName: "Coxinha", unitPriceCents: 700, quantity: 3 }, { productName: "Suco", unitPriceCents: 600, quantity: 1 }] });
+  assert.match(messageResult.messageText, /3x Coxinha \(R\$ 7,00 cada\) - R\$ 21,00/);
+  assert.match(messageResult.messageText, /1x Suco - R\$ 6,00/);
+});
+
+test("the optional 'para quando' line goes in the message only when filled", () => {
+  const baseOrder = { cityName: "Ibirá", businessName: "Loja", deliveryMode: "pickup", paymentMethodName: "Pix", customerName: "Ana",
+    items: [{ productName: "Bolo", unitPriceCents: 5000, quantity: 1, orderOnlyMinDays: 2 }] };
+  assert.match(buildOrderWhatsappMessage(Object.assign({ orderWhenText: "sábado às 15h" }, baseOrder)).messageText, /Para quando: sábado às 15h/);
+  assert.doesNotMatch(buildOrderWhatsappMessage(baseOrder).messageText, /Para quando/);
+});
+
+test("bug empty city printed 'Vitrine de ' with nothing after it", () => {
+  const messageResult = buildOrderWhatsappMessage({ businessName: "Loja", deliveryMode: "pickup", paymentMethodName: "Pix", customerName: "Ana",
+    items: [{ productName: "Suco", unitPriceCents: 600, quantity: 1 }] });
+  assert.match(messageResult.messageText, /^\*Pedido pela Vitrine\*\n/);
+});

@@ -38,7 +38,8 @@ function buildFoodMatchesHtml(foodMatches) {
     return '<a class="business-row" href="#/loja/' + foodMatch.businessSlug + '">' +
       '<span class="business-row-emoji" aria-hidden="true">' + (foodMatch.product.productEmoji || "🍽️") + "</span>" +
       "<span><span class=\"business-row-name\">" + escapeHtmlText(foodMatch.product.productName) + "</span>" +
-      '<span class="business-row-meta">' + escapeHtmlText(foodMatch.businessName) + "</span>" + '<span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(foodMatch.product.priceCents) + "</span></span>" + cheapestHtml + "</span></a>";
+      '<span class="business-row-meta">' + escapeHtmlText(foodMatch.businessName) + "</span>" + '<span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(foodMatch.product.priceCents) + "</span></span>" + cheapestHtml +
+      (foodMatch.product.soldOut ? ' <span class="info-tag tag-soldout">esgotado</span>' : "") + "</span></a>";
   }).join("");
   return '<h2 class="section-heading">Nos cardápios</h2><div class="business-list">' + matchRows + "</div>";
 }
@@ -50,6 +51,10 @@ function buildSearchResultsHtml(queryText) {
     return '<div class="empty-state">Digite pelo menos 2 letras.<br>Experimente “coxinha”, “açaí” ou “dipirona”.</div>';
   }
   var resultsHtml = "";
+  var businessSearch = searchBusinessesByName(getAllDemoBusinesses(), queryText);
+  if (businessSearch.businesses.length > 0) {
+    resultsHtml += '<h2 class="section-heading">Comércios</h2>' + buildStorefrontStreetHtml(businessSearch.businesses);
+  }
   if (foodSearch.matches.length > 0) { resultsHtml += buildFoodMatchesHtml(foodSearch.matches); }
   if (pharmacySearch.offers.length > 0) { resultsHtml += buildPharmacyOffersHtml(pharmacySearch.offers); }
   if (resultsHtml === "") {
@@ -68,7 +73,8 @@ function buildSearchNoticeBoardHtml() {
     }).join("") + '</div><p class="notice-board-hint">Compare preços: a mesma dipirona pode custar diferente em cada farmácia.</p></div>';
 }
 
-function renderSearchScreen(screenRootElement) {
+/* The query lives in the address (#/buscar/<texto>), so coming back from a store shows the same results. */
+function renderSearchScreen(screenRootElement, initialQueryText) {
   screenRootElement.innerHTML =
     '<div class="screen-header"><h1 class="screen-title">Buscar na cidade</h1></div>' +
     '<div class="search-input-wrap"><input id="search-query-input" class="field-input" type="search" ' +
@@ -80,12 +86,23 @@ function renderSearchScreen(screenRootElement) {
   function showResultsFor(queryText) {
     searchResultsElement.innerHTML = queryText.trim() === "" ? buildSearchNoticeBoardHtml() : buildSearchResultsHtml(queryText);
   }
-  searchInputElement.addEventListener("input", function () { showResultsFor(searchInputElement.value); });
+  function rememberQueryInAddress(queryText) {
+    var trimmedQuery = queryText.trim();
+    var searchHash = trimmedQuery ? "#/buscar/" + encodeURIComponent(trimmedQuery) : "#/buscar";
+    try { window.history.replaceState(window.history.state, "", searchHash); } catch (historyError) { /* file:// on some browsers */ }
+  }
+  searchInputElement.addEventListener("input", function () { showResultsFor(searchInputElement.value); rememberQueryInAddress(searchInputElement.value); });
   searchResultsElement.addEventListener("click", function (clickEvent) {
     var suggestionButton = clickEvent.target.closest("[data-search-suggestion]");
     if (!suggestionButton) { return; }
     searchInputElement.value = suggestionButton.getAttribute("data-search-suggestion");
     showResultsFor(searchInputElement.value);
+    rememberQueryInAddress(searchInputElement.value);
   });
+  if (typeof initialQueryText === "string" && initialQueryText.trim() !== "") {
+    searchInputElement.value = initialQueryText;
+    showResultsFor(initialQueryText);
+    return; /* coming back to results: no keyboard popping up */
+  }
   searchInputElement.focus();
 }
