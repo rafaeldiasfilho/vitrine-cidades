@@ -113,8 +113,17 @@ function checkBusinessAcceptsOrderNow(weeklyHours, referenceDate) {
   return { code: "SUCCESS_BUSINESS_ACCEPTS_ORDER", nextOpeningLabel: null };
 }
 
+/* The hanging door sign on the store page: what it says for an open status (display only, orders follow the hours). */
+function buildDoorSignContent(openStatus) {
+  var safeStatus = openStatus || {};
+  if (safeStatus.isOnDuty) { return { signVariant: "duty", signTitle: "Plantão", signDetail: "atende a semana toda" }; }
+  if (safeStatus.isOpenNow) { return { signVariant: "open", signTitle: "Aberto", signDetail: safeStatus.closesLabel || "" }; }
+  return { signVariant: "closed", signTitle: "Fechado", signDetail: safeStatus.nextOpeningLabel || "sem horário informado" };
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
+    buildDoorSignContent: buildDoorSignContent,
     parseClockTimeToMinutes: parseClockTimeToMinutes,
     getBusinessOpenStatus: getBusinessOpenStatus,
     buildNextOpeningLabel: buildNextOpeningLabel,

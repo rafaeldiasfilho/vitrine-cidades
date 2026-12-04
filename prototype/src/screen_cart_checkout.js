@@ -102,7 +102,7 @@ function renderCartScreen(screenRootElement) {
   if (!cartBusiness || CURRENT_CART_STATE.items.length === 0) {
     screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' +
       '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🛒</div>Seu carrinho está vazio.<br>Escolha um comércio no início e monte seu pedido.</div>' +
-      '<div style="text-align:center"><a class="ghost-button" href="#/">Ver comércios</a></div>';
+      '<a class="primary-button empty-state-action" href="#/">Ver comércios</a>';
     return;
   }
   SELECTED_DELIVERY_MODE = resolveDeliveryModeForBusiness(SELECTED_DELIVERY_MODE, cartBusiness).deliveryMode || "pickup";
@@ -114,7 +114,7 @@ function renderCartScreen(screenRootElement) {
     buildCartItemsHtml(cartBusiness) + buildCheckoutFormHtml(cartBusiness) + buildCartTotalsHtml(cartBusiness) +
     '<div class="demo-footer-note">Na demonstração, a mensagem pode ir para um número de teste seu. No app real, ela abre direto no WhatsApp do comércio.</div>' +
     '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>Total</span>' +
-    '<strong id="checkout-footer-total-value">' + formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness)) + "</strong></div>" +
+    '<strong id="checkout-footer-total-value">' + buildRollingNumberHtml(formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness))) + "</strong></div>" +
     '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button></div>";
   placeCheckoutFooterAboveNavigation();
 
@@ -127,7 +127,7 @@ function renderCartScreen(screenRootElement) {
     document.getElementById("address-field-group").style.display = SELECTED_DELIVERY_MODE === "delivery" ? "" : "none";
     var totalsBoxElement = screenRootElement.querySelector(".totals-box");
     totalsBoxElement.outerHTML = buildCartTotalsHtml(cartBusiness);
-    document.getElementById("checkout-footer-total-value").textContent = formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness));
+    updateRollingNumber(document.getElementById("checkout-footer-total-value"), formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness)));
   }
   refreshDeliveryModeView();
   window.clearInterval(ORDER_AVAILABILITY_TIMER_ID);

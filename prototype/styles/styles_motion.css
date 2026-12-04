@@ -1,23 +1,46 @@
 /* Motion by merchant plan (package 5). Classes come from buildMerchantPlanClassNames:
    motion-basic (Grátis and Plus), motion-rich (Pro), motion-off (person asked for reduced motion).
+   (2026-12-04: "backwards" instead of "both", so the rows' :active press feedback is not hidden by the last keyframe.)
    Only transform and opacity, so cheap phones keep up. Every rule stays inside the media query below
    (guarded by tests/merchant_plan_logic.test.js). */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes plan-rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes plan-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
   @keyframes plan-cover-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes door-sign-swing { 0% { transform: rotate(-11deg); } 35% { transform: rotate(6deg); } 65% { transform: rotate(-5deg); } 85% { transform: rotate(0deg); } 100% { transform: rotate(-2deg); } }
   @keyframes plan-pop { 0% { transform: scale(0.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
 
   /* All plans: menu rows rise in one after another, the product sheet slides up. */
   .motion-basic .menu-product-row,
-  .motion-rich .menu-product-row { animation: plan-rise-in 240ms ease-out both; }
+  .motion-rich .menu-product-row { animation: plan-rise-in 240ms ease-out backwards; }
   .motion-basic .menu-product-row:nth-child(2), .motion-rich .menu-product-row:nth-child(2) { animation-delay: 40ms; }
   .motion-basic .menu-product-row:nth-child(3), .motion-rich .menu-product-row:nth-child(3) { animation-delay: 80ms; }
   .motion-basic .menu-product-row:nth-child(n+4), .motion-rich .menu-product-row:nth-child(n+4) { animation-delay: 120ms; }
+  /* All plans: the door sign swings once when the store opens, like a sign on a door that just moved. */
+  .door-sign { animation: door-sign-swing 1100ms ease-out 120ms backwards; }
   .sheet-overlay .product-sheet { animation: plan-sheet-up 220ms ease-out; }
   .menu-product-row:active { transform: scale(0.98); transition: transform 120ms ease-out; }
 
   /* Pro: the cover emoji floats gently and rows pop as they arrive. */
-  .motion-rich .business-cover > span { display: inline-block; animation: plan-cover-float 3.2s ease-in-out infinite; }
-  .motion-rich .menu-product-row { animation: plan-rise-in 260ms ease-out both, plan-pop 320ms ease-out both; }
+  .motion-rich .business-cover > .facade-window { animation: plan-cover-float 3.2s ease-in-out infinite; }
+  .motion-rich .menu-product-row { animation: plan-rise-in 260ms ease-out backwards, plan-pop 320ms ease-out backwards; }
+
+  /* Design pass 2 (adapted from the owner's UI prompt library). */
+  @keyframes clothesline-settle { 0% { transform: rotate(5deg); } 40% { transform: rotate(-3deg); } 70% { transform: rotate(1.5deg); } 100% { transform: rotate(0deg); } }
+  .open-now-card { animation: clothesline-settle 800ms ease-out backwards; }
+  .open-now-card:nth-child(2) { animation-delay: 60ms; }
+  .open-now-card:nth-child(3) { animation-delay: 120ms; }
+  .open-now-card:nth-child(n+4) { animation-delay: 180ms; }
+  .menu-section-tab { transition: color 200ms ease-out; }
+  .menu-section-tabs-pill { transition: transform 280ms cubic-bezier(0.165, 0.84, 0.44, 1), width 280ms cubic-bezier(0.165, 0.84, 0.44, 1); }
+  .nav-pill-ready .nav-pill { transition: transform 300ms cubic-bezier(0.165, 0.84, 0.44, 1), opacity 200ms ease-out; }
+  .rolling-digit-stack { transition: transform 420ms cubic-bezier(0.165, 0.84, 0.44, 1); }
+  .confirm-button::after { transition: transform 420ms cubic-bezier(0.165, 0.84, 0.44, 1); }
+  .confirm-button-label, .confirm-button-done { transition: transform 300ms cubic-bezier(0.165, 0.84, 0.44, 1) 80ms; }
+  .confirm-button.is-confirmed { transition: color 200ms ease-out 120ms; }
+  @keyframes cart-hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-5px) rotate(-6deg); } 65% { transform: translateY(0) rotate(3deg); } }
+  @keyframes badge-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  .nav-tab.cart-bump svg { animation: cart-hop 520ms ease-out; }
+  .nav-tab.cart-bump .nav-cart-badge { animation: badge-pop 420ms ease-out 120ms backwards; }
+
 }

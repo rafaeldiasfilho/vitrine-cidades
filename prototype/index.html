@@ -31,7 +31,7 @@
 <!-- link-preview:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles/styles_base.css">
 <link rel="stylesheet" href="styles/styles_screens.css">
 <link rel="stylesheet" href="styles/styles_motion.css">
@@ -42,6 +42,7 @@
     <div class="phone-screen">
       <main id="screen-root"></main>
       <nav class="bottom-navigation" aria-label="Navegação principal">
+        <span class="nav-pill" aria-hidden="true"></span>
         <a class="nav-tab" data-route-name="home" href="#/">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>
           Início
@@ -81,6 +82,7 @@
 <script src="src/demo_share_logic.js"></script>
 <script src="src/merchant_demo_logic.js"></script>
 <script src="src/merchant_plan_logic.js"></script>
+<script src="src/storefront_logic.js"></script>
 <script src="src/qr_code_logic.js"></script>
 <script src="src/qr_code_matrix_logic.js"></script>
 <script src="src/cart_state.js"></script>
