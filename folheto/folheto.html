@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folheto Vitrine</title>
+<!-- Folheto A5 (148 x 210 mm) para comerciantes de Ibirá. Imprimir em A5, ou duas por folha A4, sem margens extras. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  @page { size: 148mm 210mm; margin: 0; }
+  :root {
+    --ink: #26221B;
+    --ink-soft: #5E574C;
+    --paper: #FBFAF7;
+    --awning: #17603A;
+    --awning-deep: #0E4428;
+    --sun: #FFC527;
+    --font: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #D9D2C2;
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    width: 148mm;
+    height: 210mm;
+    margin: 0 auto;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  @media screen { .sheet { margin: 24px auto; box-shadow: 0 2px 18px rgba(38,34,27,.18); } }
+
+  /* The awning: the storefront canopy that gives the product its name. */
+  .awning {
+    flex-shrink: 0;
+    height: 20mm;
+    background: repeating-linear-gradient(90deg, var(--awning) 0 14.8mm, var(--paper) 14.8mm 29.6mm);
+    position: relative;
+  }
+  .awning::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -7.4mm;
+    height: 7.4mm;
+    background:
+      radial-gradient(circle at 7.4mm 0, var(--awning) 7.4mm, transparent 7.45mm) 0 0 / 29.6mm 7.4mm repeat-x,
+      radial-gradient(circle at 22.2mm 0, var(--paper) 7.4mm, transparent 7.45mm) 0 0 / 29.6mm 7.4mm repeat-x;
+    filter: drop-shadow(0 .6mm 0 rgba(14,68,40,.25));
+  }
+
+  .body { flex: 1; min-height: 0; padding: 13mm 12mm 0; display: flex; flex-direction: column; }
+  .brand { font-weight: 800; font-size: 11pt; color: var(--awning-deep); margin: 0 0 3mm; letter-spacing: .01em; }
+  h1 {
+    font-weight: 800;
+    font-size: 24pt;
+    line-height: 1.02;
+    letter-spacing: -.02em;
+    margin: 0 0 5mm;
+    font-variation-settings: "opsz" 96;
+  }
+  .lead { font-size: 10.5pt; line-height: 1.4; margin: 0 0 5mm; max-width: 112mm; }
+  .scan {
+    display: grid;
+    grid-template-columns: 44mm 1fr;
+    gap: 6mm;
+    align-items: center;
+    background: var(--sun);
+    border-radius: 4mm;
+    padding: 4mm;
+    margin: 0 -2mm;
+  }
+  .qr { width: 44mm; height: 44mm; background: #fff; border-radius: 2mm; padding: 0; display: block; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .scan p { margin: 0; font-size: 11pt; line-height: 1.35; }
+  .scan .scan-title { font-weight: 800; font-size: 14pt; line-height: 1.15; margin-bottom: 2mm; }
+  .scan .url { margin-top: 3mm; font-size: 8.5pt; color: var(--ink); word-break: break-all; }
+  .note { font-size: 8.5pt; color: var(--ink-soft); margin: 4mm 0 0; line-height: 1.35; }
+
+  .talk { margin-top: auto; padding: 5mm 0 7mm; }
+  .talk h2 { font-weight: 800; font-size: 13pt; margin: 0 0 1.5mm; }
+  .talk p { margin: 0 0 3mm; font-size: 10pt; line-height: 1.4; }
+  .write-line { display: grid; grid-template-columns: 19mm 1fr; align-items: end; font-size: 10pt; font-weight: 600; margin-bottom: 3.5mm; }
+  .write-line span { border-bottom: .35mm solid var(--ink); height: 5mm; }
+  .footer { flex-shrink: 0; background: var(--awning-deep); color: var(--paper); font-size: 8.5pt; padding: 3.2mm 12mm; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="awning" aria-hidden="true"></div>
+  <div class="body">
+    <p class="brand">Vitrine Ibirá</p>
+    <h1>Os comércios de Ibirá num lugar só, no celular de quem compra.</h1>
+    <p class="lead">Estamos testando uma vitrine para lanchonetes, comida caseira, sorveterias e farmácias da cidade. O cliente vê o cardápio e o horário, monta o pedido e manda direto no seu WhatsApp. A farmácia de plantão do dia aparece logo na entrada.</p>
+
+    <div class="scan">
+      <div class="qr"><img src="qr-vitrine.svg" alt="Código QR que abre a demonstração da Vitrine"></div>
+      <div>
+        <p class="scan-title">Veja funcionando agora</p>
+        <p>Abra a câmera do celular e aponte para o código. Não precisa instalar nada.</p>
+        <p class="url">rafaeldiasfilho.github.io/vitrine-cidades</p>
+      </div>
+    </div>
+    <p class="note">É uma demonstração. Os comércios, preços e telefones que aparecem lá são inventados.</p>
+
+    <div class="talk">
+      <h2>Queremos ouvir quem vende</h2>
+      <p>Antes de lançar, queremos saber o que ajudaria o seu comércio de verdade. A conversa leva dez minutos e não tem custo.</p>
+      <div class="write-line">Fale com <span></span></div>
+      <div class="write-line">WhatsApp <span></span></div>
+    </div>
+  </div>
+  <div class="footer">Vitrine Ibirá é um nome provisório. Projeto em teste em Ibirá (SP).</div>
+</main>
+</body>
+</html>

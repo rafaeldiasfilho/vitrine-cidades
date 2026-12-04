@@ -1,6 +1,6 @@
 # HANDOFF — Vitrine (protótipo clicável)
 
-Atualizado em 2026-12-02 (pacotes 1, 2 e 3 de melhorias). Só o que um agente de código precisa saber. O estado do projeto e as decisões ficam no card do vault (`01-Projects/vitrine-cidades.md`). O plano de negócio (`DOCUMENTO-DO-PROJETO.md`) é local e não deve ser lido para tarefas de código.
+Atualizado em 2026-12-04 (pacotes 1, 2 e 3 de melhorias; QR e folheto). Só o que um agente de código precisa saber. O estado do projeto e as decisões ficam no card do vault (`01-Projects/vitrine-cidades.md`). O plano de negócio (`DOCUMENTO-DO-PROJETO.md`) é local e não deve ser lido para tarefas de código.
 
 ## 1. Stack e pastas
 - HTML, CSS e JS puro (ES2020), sem build e sem dependências. Abre por `file://`, por isso usa scripts clássicos e nunca ES modules. Detalhes em `prototype/docs/TECH_SPEC.md`.
@@ -32,7 +32,8 @@ Modo: **leve** (um gate no fim de cada rodada de ajustes).
 - [x] Lógica com 28 testes passando (re-rodados em 2026-12-02)
 - [x] Pacote 1 da revisão (2026-12-02): bloqueio de comércio fechado, botão Ligar (demo não disca), cópia honesta, pagamento sem pré-seleção, alvos de toque de 44 px, ficha do produto acessível. 45 testes (inclui a checagem de ligação das telas). Gate refeito: APROVADO.
 - [x] Pacote 2 (2026-12-02): carrinho salvo validado, hash malformado, ordenação de preços, modo de entrega, texto livre no WhatsApp, horários malformados (lógica e página do comércio), reconferência de aberto/fechado a cada 30 s, contraste e tamanhos mínimos nos dois temas, leitor de tela (foco no título, erros anunciados, aria-pressed, contagem do carrinho), guardas de CSS. 71 testes. Gate: APROVADO na segunda rodada.
-- [x] Pacote 3 (2026-12-02): enviar pedido para o número de teste do apresentador (sessionStorage, nunca o número fictício), compartilhar plantão, "mais barato entre N lugares" (só comida), "Seu comércio aqui" (`#/seu-comercio`), painel simulado (`#/painel`). 94 testes. QR para folheto: NÃO feito.
+- [x] Pacote 3 (2026-12-02): enviar pedido para o número de teste do apresentador (sessionStorage, nunca o número fictício), compartilhar plantão, "mais barato entre N lugares" (só comida), "Seu comércio aqui" (`#/seu-comercio`), painel simulado (`#/painel`). 94 testes.
+- [x] QR e folheto (2026-12-04): `folheto/` com QR em SVG e PNG 300 dpi (lido de volta com zxing), folheto A5 em PDF e HTML para comerciantes de Ibirá, com campos de contato para preencher à mão. Ver `folheto/LEIAME.md`.
 - [x] Telas, tema escuro e publicação no GitHub Pages (2026-11-10)
 - [ ] O dono percorre o protótipo clicando e lista os ajustes
 - [ ] Rodada de ajustes (tarefas T-02 em diante, fatiadas a partir da lista do dono)
@@ -46,7 +47,7 @@ Modo: **leve** (um gate no fim de cada rodada de ajustes).
   - Antes de qualquer push: testes passando antes e leitura da página publicada depois (V-030).
   - Commit, push e deploy só com o OK do dono, a cada vez.
   - Nada de dados reais de comércios: tudo fictício.
-- **Próxima tarefa:** T-01 (clique do dono). Pendentes que dependem do dono: tirar remédios de receita da busca/comparação (pesquisa ANVISA), QR do folheto, nome e preços. Item novo vindo da pesquisa: tirar remédios de receita da busca e da comparação de preços (RDC 44/2009 art. 54 e RDC 96/2008, ainda não confirmado por advogado).
+- **Próxima tarefa:** T-01 (clique do dono). Pendentes que dependem do dono: tirar remédios de receita da busca/comparação (pesquisa ANVISA), nome e preços. O folheto usa "Vitrine Ibirá" como nome provisório; trocar em `folheto/folheto.html` quando o nome sair. Item novo vindo da pesquisa: tirar remédios de receita da busca e da comparação de preços (RDC 44/2009 art. 54 e RDC 96/2008, ainda não confirmado por advogado).
 
 ## 5. Tarefas
 | ID | Objetivo | Arquivos (1-3) | Skill | Critério de pronto |
