@@ -153,3 +153,4 @@
   .handout-card { border-width: 3px; margin: 20mm auto; max-width: 120mm; }
   .handout-qr svg { width: 70mm; }
 }
+.privacy-notice-text { margin: 4px 16px 14px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }

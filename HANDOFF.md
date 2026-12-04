@@ -21,7 +21,8 @@ Os contratos de dados (Comércio, Product, Farmácia, Rodízio, Carrinho) e as r
 - `merchant_demo_logic.js`: `parseBrlPriceToCents(text)`, `buildPreviewBusinessFromForm(fields, allowedCategorySlugs)`, `pickSampleOrderProducts(business, count)`, `setProductSoldOutInBusiness(business, productSlug, isSoldOut)`
 - `price_comparison_logic.js` também: `annotateCheapestFoodMatches(matches)` (só alimentação; ignora esgotados)
 - `qr_code_logic.js` + `qr_code_matrix_logic.js`: `encodeQrCodeMatrix(text)` (byte, nível M, versões 1-10) e `buildQrCodeSvg(qrResult, label)`
-- `price_comparison_logic.js` também: `listPublicPharmacyProducts(pharmacy)` (tira remédios de receita de toda lista)
+- `price_comparison_logic.js` também: `listPublicPharmacyProducts(pharmacy)` (lista branca: só produto com `isOtc: true` e sem `requiresPrescription` aparece em qualquer lista)
+- `checkout_form_logic.js` também: `buildOrderPrivacyNoticeText(businessName)` (aviso mínimo de LGPD no formulário de pedido)
 - `route_parsing_logic.js`: `parseRouteFromHash(hashText)` (`ERROR_MALFORMED_ROUTE` volta ao início)
 - `cart_logic.js` também: `validateStoredCartState(storedCart, knownBusinessSlugs)` (carrinho salvo inválido é descartado)
 - `order_whatsapp_message_logic.js` limpa o texto livre do cliente (quebras de linha, `*` `_` `~`) e devolve `ERROR_INVALID_ORDER_ITEM` para item com preço ou quantidade inválidos
@@ -37,6 +38,7 @@ Modo: **leve** (um gate no fim de cada rodada de ajustes).
 - [x] Pacote 3 (2026-12-02): enviar pedido para o número de teste do apresentador (sessionStorage, nunca o número fictício), compartilhar plantão, "mais barato entre N lugares" (só comida), "Seu comércio aqui" (`#/seu-comercio`), painel simulado (`#/painel`). 94 testes.
 - [x] Pacote 4 (2026-12-03, ordem do dono): remédios de receita fora da busca, da comparação e da lista da farmácia; folheto com QR code (`#/divulgar`). 108 testes; gate APROVADO. Leitura do QR por um celular de verdade: pendente.
 - [x] Folheto para gráfica (2026-12-04): `folheto/` com QR em SVG e PNG 300 dpi (lido de volta com zxing), folheto A5 em PDF e HTML para convidar comerciantes de Ibirá, com campos de contato para preencher à mão. Ver `folheto/LEIAME.md`. É diferente do folheto de balcão `#/divulgar`, que é para clientes.
+- [x] Farmácia mais segura (2026-12-04): filtro virou lista branca (`isOtc: true`); Amoxicilina e fórmula manipulada saíram do arquivo de dados público; a tela não pede mais foto da receita; aviso mínimo de LGPD no carrinho. 113 testes. Farmácia segue só vitrine até parecer jurídico.
 - [x] Telas, tema escuro e publicação no GitHub Pages (2026-11-10)
 - [ ] O dono percorre o protótipo clicando e lista os ajustes
 - [ ] Rodada de ajustes (tarefas T-02 em diante, fatiadas a partir da lista do dono)

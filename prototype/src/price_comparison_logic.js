@@ -9,11 +9,13 @@ function normalizeSearchText(anyText) {
 }
 
 /* Owner decision 2026-12-03 (ANVISA research, not legal advice): prescription-only medicines are never
-   advertised, listed or price-compared. Every pharmacy list in the app goes through this filter. */
+   advertised, listed or price-compared. Every pharmacy list in the app goes through this filter.
+   Whitelist since 2026-12-04: a product is public only when explicitly marked isOtc === true (venda livre);
+   a missing or wrong flag hides it, and a prescription flag always wins. */
 function listPublicPharmacyProducts(pharmacyBusiness) {
   if (!pharmacyBusiness || !Array.isArray(pharmacyBusiness.pharmacyProducts)) { return []; }
   return pharmacyBusiness.pharmacyProducts.filter(function (pharmacyProduct) {
-    return pharmacyProduct && !pharmacyProduct.requiresPrescription;
+    return Boolean(pharmacyProduct) && pharmacyProduct.isOtc === true && !pharmacyProduct.requiresPrescription;
   });
 }
 

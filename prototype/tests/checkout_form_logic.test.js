@@ -31,3 +31,16 @@ test("bug delivery mode carried over: resolveDeliveryModeForBusiness picks a mod
   assert.equal(resolveDeliveryModeForBusiness(undefined, { deliveryAvailable: true, pickupAvailable: true }).deliveryMode, "delivery");
   assert.equal(resolveDeliveryModeForBusiness("pickup", { deliveryAvailable: false, pickupAvailable: false }).code, "ERROR_NO_DELIVERY_MODE");
 });
+
+// 2026-12-04, gap (review, LGPD): the order form asked for name and address without saying where they go.
+test("bug order form without privacy notice: notice names the business, the purpose and that the app keeps nothing", () => {
+  const { buildOrderPrivacyNoticeText } = require("../src/checkout_form_logic.js");
+  const noticeText = buildOrderPrivacyNoticeText("Lanchonete do Trevo");
+  assert.match(noticeText, /Lanchonete do Trevo/);
+  assert.match(noticeText, /WhatsApp/);
+  assert.match(noticeText, /só para este pedido/);
+  assert.match(noticeText, /não guarda/);
+  assert.match(noticeText, /LGPD/);
+  assert.doesNotMatch(buildOrderPrivacyNoticeText(""), /undefined|null/);
+  assert.match(buildOrderPrivacyNoticeText(undefined), /o comércio/);
+});

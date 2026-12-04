@@ -76,7 +76,8 @@ prototype/
   soldOut?, orderOnlyMinDays?, addons?: [{ addonName, priceCents }] }
 
 // Farmácia: base acima + pharmacyProducts:
-{ productName, priceCents|null, quoteOnly?, requiresPrescription?, priceUpdatedOn: "YYYY-MM-DD" }
+{ productName, priceCents|null, quoteOnly?, isOtc: true, requiresPrescription?, priceUpdatedOn: "YYYY-MM-DD" }
+// Só aparece em lista, busca ou comparação com isOtc === true e sem requiresPrescription (lista branca).
 
 // Rodízio de plantão
 { anchorMondayDate: "2026-11-09", periodDays: 7, pharmacySlugsInOrder: [slug, ...] }
