@@ -69,11 +69,15 @@ function buildMenuSectionsHtml(business) {
       var productTags = "";
       if (menuProduct.orderOnlyMinDays) { productTags += ' <span class="info-tag">sob encomenda, ' + menuProduct.orderOnlyMinDays + " dias</span>"; }
       if (menuProduct.soldOut) { productTags += ' <span class="info-tag tag-soldout">esgotado hoje</span>'; }
-      return '<button class="menu-product-row' + (menuProduct.soldOut ? " product-sold-out" : "") + '" data-product-slug="' + menuProduct.productSlug + '"' + (menuProduct.soldOut ? ' aria-disabled="true"' : "") + ">" +
-        '<span class="menu-product-emoji store-color-soft" aria-hidden="true" style="' + buildStoreColorStyle(business) + '">' + (menuProduct.productEmoji || "🍽️") + "</span>" +
+      /* The picture is its own button: it opens the product big (spotlight); the rest of the row opens the order sheet. */
+      return '<div class="menu-product-item' + (menuProduct.soldOut ? " product-sold-out" : "") + '">' +
+        '<button type="button" class="menu-product-emoji menu-product-zoom store-color-soft" data-zoom-product-slug="' + menuProduct.productSlug + '" aria-label="Ver ' + escapeHtmlText(menuProduct.productName) + ' em tamanho grande" style="' + buildStoreColorStyle(business) + '">' +
+        '<span aria-hidden="true">' + (menuProduct.productEmoji || "🍽️") + "</span>" +
+        '<span class="menu-product-zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></span></button>' +
+        '<button class="menu-product-row' + (menuProduct.soldOut ? " product-sold-out" : "") + '" data-product-slug="' + menuProduct.productSlug + '"' + (menuProduct.soldOut ? ' aria-disabled="true"' : "") + ">" +
         '<span><span class="menu-product-name">' + escapeHtmlText(menuProduct.productName) + "</span>" + productTags +
         '<span class="menu-product-description">' + escapeHtmlText(menuProduct.productDescription) + "</span>" +
-        '<span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></span></span></button>";
+        '<span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></span></span></button></div>";
     }).join("");
     return '<section class="menu-section" id="menu-section-' + sectionIndex + '"><h2 class="section-heading">' + escapeHtmlText(menuSection.sectionName) + '</h2><div class="business-list">' + productRows + "</div></section>";
   }).join("");
@@ -173,6 +177,11 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
       if (!menuProduct) { return; }
       if (menuProduct.soldOut) { showToastMessage("Esse produto está esgotado hoje."); return; }
       openProductSheet(business, menuProduct);
+    });
+  });
+  screenRootElement.querySelectorAll("[data-zoom-product-slug]").forEach(function (zoomButton) {
+    zoomButton.addEventListener("click", function () {
+      openProductSpotlight(business, findMenuProductBySlug(business, zoomButton.getAttribute("data-zoom-product-slug")), zoomButton);
     });
   });
   screenRootElement.querySelectorAll("[data-quote-only]").forEach(function (quoteButton) {
