@@ -129,13 +129,16 @@ function renderCartScreen(screenRootElement) {
   var isOrderBlocked = orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
   var closedNoticeHtml = '<div class="closed-notice" id="checkout-closed-notice" role="status"' + (isOrderBlocked ? "" : " hidden") + ">" +
     (isOrderBlocked ? escapeHtmlText(buildClosedNoticeText(cartBusiness, orderAcceptance)) : "") + "</div>";
+  /* checkout-main / checkout-side are two columns on a computer; on a phone they are display: contents, so the
+     footer still sticks above the bottom bar. */
   screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' + closedNoticeHtml +
-    buildCartItemsHtml(cartBusiness) + buildCheckoutFormHtml(cartBusiness) + buildCartTotalsHtml(cartBusiness) +
+    '<div class="checkout-layout"><div class="checkout-main">' + buildCartItemsHtml(cartBusiness) + buildCheckoutFormHtml(cartBusiness) + "</div>" +
+    '<div class="checkout-side">' + buildCartTotalsHtml(cartBusiness) +
     '<div class="demo-footer-note">Na demonstração, a mensagem pode ir para um número de teste seu. No app real, ela abre direto no WhatsApp do comércio.</div>' +
     '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>Total</span>' +
     '<strong id="checkout-footer-total-value">' + buildRollingNumberHtml(formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness))) + "</strong></div>" +
     '<p class="checkout-footer-fee-note" id="checkout-footer-fee-note" hidden>+ entrega a combinar no WhatsApp</p>' +
-    '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button></div>";
+    '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button></div></div></div>";
   placeCheckoutFooterAboveNavigation();
 
   function refreshDeliveryModeView() {
