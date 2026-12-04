@@ -8,6 +8,7 @@ Atualizado em 2026-12-04 (pacotes 1 a 4 de melhorias; folheto para gráfica). S�
 - Lógica pura em `prototype/src/*_logic.js`; as telas ficam em `prototype/src/screen_*.js`; os dados fictícios em `prototype/data/`; os estilos em `prototype/styles/`.
 - Código em inglês, textos de interface em pt-BR. Arquivos de até cerca de 150 linhas (dividir acima de 200).
 - A raiz `index.html` só redireciona para `prototype/` (GitHub Pages serve o `main` a partir da raiz).
+- Prévia do link (Open Graph/Twitter, ícones): o bloco entre `<!-- link-preview:start -->` e `<!-- link-preview:end -->` dos dois `index.html` é gerado por `prototype/tools/link_preview_sync.js` a partir de `prototype/link_preview_config.json`; nunca editar à mão. `tests/link_preview_logic.test.js` falha se o bloco e o config divergirem.
 
 ## 2. Contratos e assinaturas disponíveis
 Os contratos de dados (Comércio, Product, Farmácia, Rodízio, Carrinho) e as rotas por hash estão em `TECH_SPEC.md`. As funções de lógica devolvem `{ code: "SUCCESS_…" | "ERROR_…", … }` e recebem a data por parâmetro, nunca usam um `Date` interno.
