@@ -11,7 +11,7 @@ function buildBusinessHeadHtml(business, openStatus) {
     ? "Entrega " + (business.deliveryFeeCents > 0 ? formatPriceCentsAsBRL(business.deliveryFeeCents) : "grátis") + (business.pickupAvailable ? " ou retirada" : "")
     : "Somente retirada no balcão";
   var statusLineHtml = openStatus.isOpenNow
-    ? '<span class="status-chip chip-open">aberto</span> ' + escapeHtmlText(openStatus.closesLabel || "")
+    ? '<span class="status-chip chip-open">' + (openStatus.isOnDuty ? "de plantão" : "aberto") + "</span> " + escapeHtmlText(openStatus.closesLabel || "")
     : '<span class="status-chip chip-closed">fechado</span> ' + escapeHtmlText(openStatus.nextOpeningLabel || "");
   return '<div class="business-cover" style="' + coverStyle + '"><a class="back-button" href="#/categoria/' + business.categorySlug + '" aria-label="Voltar">←</a><span aria-hidden="true">' + business.coverEmoji + "</span></div>" +
     '<div class="business-head"><h1 class="screen-title">' + escapeHtmlText(business.businessName) + "</h1>" +
@@ -68,7 +68,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
     screenRootElement.innerHTML = '<div class="empty-state">Comércio não encontrado. <a href="#/"><u>Voltar ao início</u></a></div>';
     return;
   }
-  var openStatus = getBusinessOpenStatus(business.weeklyHours, new Date());
+  var openStatus = getBusinessOpenStatusNow(business);
   var isPharmacyBusiness = Array.isArray(business.pharmacyProducts);
   screenRootElement.innerHTML = buildBusinessHeadHtml(business, openStatus) +
     (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) +
@@ -111,12 +111,24 @@ function openProductSheet(business, menuProduct) {
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(sheetOverlayElement);
   document.body.classList.add("sheet-open");
+  /* The phone's back button closes the sheet and stays on the store: the sheet gets its own history entry. */
+  var hasSheetHistoryEntry = false;
+  try { window.history.pushState({ productSheetOpen: true }, ""); hasSheetHistoryEntry = true; } catch (historyError) { /* file:// on some browsers */ }
+  window.addEventListener("popstate", handleSheetHistoryBack);
+  window.addEventListener("hashchange", handleSheetHistoryBack);
 
+  function handleSheetHistoryBack() {
+    hasSheetHistoryEntry = false;
+    closeProductSheet();
+  }
   function closeProductSheet() {
+    window.removeEventListener("popstate", handleSheetHistoryBack);
+    window.removeEventListener("hashchange", handleSheetHistoryBack);
     document.removeEventListener("keydown", handleSheetKeydown);
     document.body.classList.remove("sheet-open");
     sheetOverlayElement.remove();
-    if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === "function") { previouslyFocusedElement.focus(); }
+    if (hasSheetHistoryEntry) { hasSheetHistoryEntry = false; window.history.back(); }
+    if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === "function" && document.body.contains(previouslyFocusedElement)) { previouslyFocusedElement.focus(); }
   }
   function handleSheetKeydown(keyEvent) {
     if (keyEvent.key === "Escape") { closeProductSheet(); return; }

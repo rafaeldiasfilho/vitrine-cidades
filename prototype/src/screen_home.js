@@ -27,7 +27,7 @@ function buildCategoryGridHtml() {
 
 function buildOpenNowRailHtml() {
   var openBusinesses = getAllDemoBusinesses().filter(function (business) {
-    return getBusinessOpenStatus(business.weeklyHours, new Date()).isOpenNow;
+    return getBusinessOpenStatusNow(business).isOpenNow;
   });
   if (openBusinesses.length === 0) {
     return '<div class="empty-state">Nenhum comércio aberto neste horário. Os horários são reais: volte mais tarde ou veja os cardápios mesmo assim.</div>';

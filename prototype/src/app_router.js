@@ -19,8 +19,17 @@ function findDemoCategoryBySlug(categorySlug) {
   return DEMO_CATEGORIES.find(function (category) { return category.categorySlug === categorySlug; }) || null;
 }
 
+/* Open/closed for display: hours, plus the on-duty pharmacy of the week. Orders still follow the hours only. */
+function getBusinessOpenStatusNow(business) {
+  var referenceDate = new Date();
+  var openStatus = getBusinessOpenStatus(business.weeklyHours, referenceDate);
+  if (!Array.isArray(business.pharmacyProducts)) { return openStatus; }
+  return applyDutyToOpenStatus(openStatus, business.businessSlug, DEMO_PHARMACY_DUTY_ROTATION, referenceDate);
+}
+
 function buildOpenStatusChipHtml(business) {
-  var openStatus = getBusinessOpenStatus(business.weeklyHours, new Date());
+  var openStatus = getBusinessOpenStatusNow(business);
+  if (openStatus.isOnDuty) { return '<span class="status-chip chip-open">de plantão</span>'; }
   if (openStatus.isOpenNow) { return '<span class="status-chip chip-open">aberto</span>'; }
   var closedText = openStatus.nextOpeningLabel ? "fechado, " + openStatus.nextOpeningLabel : "fechado";
   return '<span class="status-chip chip-closed">' + escapeHtmlText(closedText) + "</span>";

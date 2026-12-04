@@ -153,3 +153,16 @@
   .handout-card { border-width: 3px; margin: 20mm auto; max-width: 120mm; }
   .handout-qr svg { width: 70mm; }
 }
+
+/* Mobile fixes (2026-12-04): prices never split from "R$", fixed checkout footer */
+.pharmacy-price-row > span:last-child { flex: none; white-space: nowrap; }
+.business-row-meta strong, .totals-line span:last-child { white-space: nowrap; }
+.checkout-footer {
+  position: sticky; z-index: 5; margin-top: auto; padding: 10px 16px 12px;
+  background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -6px 16px rgba(38, 34, 27, 0.08);
+}
+.checkout-footer-total { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
+.checkout-footer-total strong { white-space: nowrap; }
+.checkout-footer .primary-button { width: 100%; margin: 8px 0 0; }
+.screen-header + .closed-notice { margin-top: 0; }
+body:has(.checkout-footer) .toast-message { bottom: 200px; } /* keep messages off the total and the button */

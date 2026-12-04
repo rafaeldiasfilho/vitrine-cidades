@@ -2,6 +2,12 @@
 /* Cart with checkout form. The generated message screen is in screen_order_message.js. */
 
 var SELECTED_DELIVERY_MODE = "delivery";
+/* In memory only (gone on reload): what was typed survives quantity changes and leaving the cart. */
+var CHECKOUT_DRAFT = createEmptyCheckoutDraft();
+var CHECKOUT_DRAFT_KEYS_BY_FIELD_ID = {
+  "checkout-name-input": "customerName", "checkout-address-input": "deliveryAddressLine",
+  "checkout-payment-select": "paymentMethodName", "checkout-note-input": "orderNoteText"
+};
 var ORDER_AVAILABILITY_TIMER_ID = null;
 
 function buildClosedNoticeText(cartBusiness, orderAcceptance) {
@@ -50,22 +56,23 @@ function buildCheckoutFormHtml(cartBusiness) {
   var deliveryModeButtons = "";
   if (cartBusiness.deliveryAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="delivery" aria-pressed="false">Entrega</button>'; }
   if (cartBusiness.pickupAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="pickup" aria-pressed="false">Retirada</button>'; }
+  var draftPaymentMethod = pickDraftPaymentMethod(CHECKOUT_DRAFT, cartBusiness.paymentMethods);
   var paymentOptions = buildPaymentOptionList(cartBusiness.paymentMethods).options.map(function (paymentOption) {
-    return '<option value="' + escapeHtmlText(paymentOption.optionValue) + '"' + (paymentOption.isPlaceholder ? " selected" : "") + ">" +
+    return '<option value="' + escapeHtmlText(paymentOption.optionValue) + '"' + (paymentOption.optionValue === draftPaymentMethod ? " selected" : "") + ">" +
       escapeHtmlText(paymentOption.optionLabel) + "</option>";
   }).join("");
   return '<div class="segmented-control">' + deliveryModeButtons + "</div>" +
     '<div class="field-group"><label class="field-label" for="checkout-name-input">Seu nome</label>' +
-    '<input id="checkout-name-input" class="field-input" autocomplete="name" aria-describedby="error-customer-name">' +
+    '<input id="checkout-name-input" class="field-input" autocomplete="name" aria-describedby="error-customer-name" value="' + escapeHtmlText(CHECKOUT_DRAFT.customerName) + '">' +
     '<div class="field-error-text" id="error-customer-name" role="alert"></div></div>' +
     '<div class="field-group" id="address-field-group"><label class="field-label" for="checkout-address-input">Endereço de entrega</label>' +
-    '<input id="checkout-address-input" class="field-input" placeholder="Rua, número e referência" autocomplete="street-address" aria-describedby="error-delivery-address">' +
+    '<input id="checkout-address-input" class="field-input" placeholder="Rua, número e referência" autocomplete="street-address" aria-describedby="error-delivery-address" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryAddressLine) + '">' +
     '<div class="field-error-text" id="error-delivery-address" role="alert"></div></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-payment-select">Pagamento</label>' +
     '<select id="checkout-payment-select" class="field-select" aria-describedby="error-payment-method">' + paymentOptions + "</select>" +
     '<div class="field-error-text" id="error-payment-method" role="alert"></div></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
-    '<input id="checkout-note-input" class="field-input" placeholder="Opcional"></div>';
+    '<input id="checkout-note-input" class="field-input" placeholder="Opcional" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>';
 }
 
 function buildCartTotalsHtml(cartBusiness) {
@@ -75,6 +82,19 @@ function buildCartTotalsHtml(cartBusiness) {
     (SELECTED_DELIVERY_MODE === "delivery" ? '<div class="totals-line"><span>Taxa de entrega</span><span>' + (feeCents > 0 ? formatPriceCentsAsBRL(feeCents) : "grátis") + "</span></div>" : "") +
     '<div class="totals-line totals-grand"><span>Total</span><span>' + formatPriceCentsAsBRL(subtotalCents + feeCents) + "</span></div></div>";
 }
+
+function calculateCheckoutGrandTotalCents(cartBusiness) {
+  return calculateCartSubtotalCents(CURRENT_CART_STATE) + (SELECTED_DELIVERY_MODE === "delivery" ? cartBusiness.deliveryFeeCents : 0);
+}
+
+/* Sits just above the bottom navigation while the form scrolls, so the total and the button are always in reach. */
+function placeCheckoutFooterAboveNavigation() {
+  var footerElement = document.getElementById("checkout-footer");
+  var navigationElement = document.querySelector(".bottom-navigation");
+  if (footerElement && navigationElement) { footerElement.style.bottom = navigationElement.offsetHeight + "px"; }
+}
+
+window.addEventListener("resize", placeCheckoutFooterAboveNavigation);
 
 function renderCartScreen(screenRootElement) {
   var cartBusiness = CURRENT_CART_STATE.businessSlug ? findDemoBusinessBySlug(CURRENT_CART_STATE.businessSlug) : null;
@@ -89,10 +109,13 @@ function renderCartScreen(screenRootElement) {
   var isOrderBlocked = orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
   var closedNoticeHtml = '<div class="closed-notice" id="checkout-closed-notice" role="status"' + (isOrderBlocked ? "" : " hidden") + ">" +
     (isOrderBlocked ? escapeHtmlText(buildClosedNoticeText(cartBusiness, orderAcceptance)) : "") + "</div>";
-  screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' +
-    buildCartItemsHtml(cartBusiness) + buildCheckoutFormHtml(cartBusiness) + buildCartTotalsHtml(cartBusiness) + closedNoticeHtml +
-    '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button>" +
-    '<div class="demo-footer-note">Na demonstração, a mensagem pode ir para um número de teste seu. No app real, ela abre direto no WhatsApp do comércio.</div>';
+  screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' + closedNoticeHtml +
+    buildCartItemsHtml(cartBusiness) + buildCheckoutFormHtml(cartBusiness) + buildCartTotalsHtml(cartBusiness) +
+    '<div class="demo-footer-note">Na demonstração, a mensagem pode ir para um número de teste seu. No app real, ela abre direto no WhatsApp do comércio.</div>' +
+    '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>Total</span>' +
+    '<strong id="checkout-footer-total-value">' + formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness)) + "</strong></div>" +
+    '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button></div>";
+  placeCheckoutFooterAboveNavigation();
 
   function refreshDeliveryModeView() {
     screenRootElement.querySelectorAll("[data-delivery-mode]").forEach(function (modeButton) {
@@ -103,11 +126,18 @@ function renderCartScreen(screenRootElement) {
     document.getElementById("address-field-group").style.display = SELECTED_DELIVERY_MODE === "delivery" ? "" : "none";
     var totalsBoxElement = screenRootElement.querySelector(".totals-box");
     totalsBoxElement.outerHTML = buildCartTotalsHtml(cartBusiness);
+    document.getElementById("checkout-footer-total-value").textContent = formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness));
   }
   refreshDeliveryModeView();
   window.clearInterval(ORDER_AVAILABILITY_TIMER_ID);
   ORDER_AVAILABILITY_TIMER_ID = window.setInterval(function () { applyOrderAvailability(cartBusiness); }, 30000);
 
+  Object.keys(CHECKOUT_DRAFT_KEYS_BY_FIELD_ID).forEach(function (fieldId) {
+    var fieldElement = document.getElementById(fieldId);
+    fieldElement.addEventListener(fieldElement.tagName === "SELECT" ? "change" : "input", function () {
+      CHECKOUT_DRAFT = updateCheckoutDraft(CHECKOUT_DRAFT, CHECKOUT_DRAFT_KEYS_BY_FIELD_ID[fieldId], fieldElement.value).checkoutDraft;
+    });
+  });
   screenRootElement.querySelectorAll("[data-delivery-mode]").forEach(function (modeButton) {
     modeButton.addEventListener("click", function () {
       SELECTED_DELIVERY_MODE = modeButton.getAttribute("data-delivery-mode");
