@@ -23,7 +23,7 @@ Precisa do Node.js 18 ou mais novo.
 
 ```bash
 cd prototype
-node --test tests
+node --test tests/*.test.js
 ```
 
 ## Documentação
