@@ -83,5 +83,5 @@ function renderOrderMessageScreen(screenRootElement) {
       showToastMessage(copyResult.code === "SUCCESS_TEXT_COPIED" ? "Mensagem copiada." : "Não deu para copiar. Selecione o texto e copie manualmente.");
     });
   });
-  document.getElementById("new-order-link").addEventListener("click", function () { clearCurrentCartState(); storeDemoWhatsappNumber(""); });
+  document.getElementById("new-order-link").addEventListener("click", function () { clearCurrentCartState(); storeDemoWhatsappNumber(""); CHECKOUT_DRAFT = createEmptyCheckoutDraft(); });
 }

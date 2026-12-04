@@ -69,6 +69,14 @@ function buildDutyEndDayLabel(periodEndDate) {
   return "De plantão até " + DUTY_WEEKDAY_NAMES_PT_BY_JS_DAY[periodEndDate.getDay()];
 }
 
+/* The duty pharmacy serves outside its normal hours, so it must never read as "fechado" during its duty week. */
+function applyDutyToOpenStatus(openStatus, businessSlug, dutyRotation, referenceDate) {
+  if (!openStatus || openStatus.isOpenNow) { return openStatus; }
+  var dutyResult = findPharmacyOnDutyForDate(dutyRotation, referenceDate);
+  if (dutyResult.code !== "SUCCESS_DUTY_FOUND" || dutyResult.pharmacySlug !== businessSlug) { return openStatus; }
+  return { code: "SUCCESS_OPEN_ON_DUTY", isOpenNow: true, isOnDuty: true, nextOpeningLabel: null, closesLabel: "fora do horário normal" };
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     parseIsoDateAtNoon: parseIsoDateAtNoon,
@@ -76,6 +84,7 @@ if (typeof module !== "undefined" && module.exports) {
     addDaysToDate: addDaysToDate,
     findPharmacyOnDutyForDate: findPharmacyOnDutyForDate,
     listUpcomingDutyPeriods: listUpcomingDutyPeriods,
-    buildDutyEndDayLabel: buildDutyEndDayLabel
+    buildDutyEndDayLabel: buildDutyEndDayLabel,
+    applyDutyToOpenStatus: applyDutyToOpenStatus
   };
 }
