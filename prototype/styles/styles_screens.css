@@ -45,6 +45,9 @@
 .category-tile.tile-lanchonetes { background: var(--tile-snack-bg); border-color: var(--tile-snack-line); }
 .category-tile.tile-comida-caseira { background: var(--tile-homemade-bg); border-color: var(--tile-homemade-line); }
 .category-tile.tile-sorveterias { background: var(--tile-icecream-bg); border-color: var(--tile-icecream-line); }
+.category-tile.tile-japonesa { background: var(--tile-japanese-bg); border-color: var(--tile-japanese-line); }
+/* An odd last tile takes the whole row instead of leaving a hole. */
+.category-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .category-tile.tile-farmacias { background: var(--tile-pharmacy-bg); border-color: var(--tile-pharmacy-line); }
 
 /* Horizontal rail */

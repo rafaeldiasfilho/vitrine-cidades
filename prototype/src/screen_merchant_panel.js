@@ -47,12 +47,7 @@ function replaceDemoFoodBusiness(updatedBusiness) {
   if (businessIndex !== -1) { DEMO_FOOD_BUSINESSES[businessIndex] = updatedBusiness; }
 }
 
-var MERCHANT_FEATURE_LABELS = {
-  menu_basic_motion: "Cardápio com animações leves", store_qr_code: "QR e folheto da própria loja",
-  custom_accent_theme: "Cor e logo da loja", product_photos: "Foto em cada produto", featured_highlights: "Destaques do dia",
-  weekly_stats: "Visitas e cliques da semana", featured_product_showcase: "Vitrine animada do produto destaque",
-  rich_motion: "Animações caprichadas", product_video: "Vídeo curto do produto", story_image_generator: "Imagem pronta para story"
-};
+/* MERCHANT_FEATURE_LABELS lives in plan_showcase_logic.js (shared with the "Planos" screen). */
 
 function buildPlanFeaturesHtml(business) {
   return listMerchantPlanFeatures("pro").map(function (featureName) {
@@ -92,7 +87,7 @@ function renderMerchantPanelScreen(screenRootElement) {
     buildPlanSwitchHtml(business) +
     '<h2 class="section-heading">Acabou algum produto? Marque e pronto</h2>' +
     '<div class="business-list" style="padding:0 14px">' + buildSoldOutSwitchesHtml(business) + "</div>" +
-    '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver como o cliente vê</a> <a class="ghost-button" href="#/divulgar">Folheto com QR code</a></div>' +
+    '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver como o cliente vê</a> <a class="ghost-button" href="#/divulgar">Folheto com QR code</a> <a class="ghost-button" href="#/planos">Comparar planos</a></div>' +
     '<h2 class="section-heading">Pedidos de hoje (exemplos)</h2>' +
     '<p class="muted-text" style="margin:0 16px">Os pedidos chegam no WhatsApp do comércio, já organizados assim:</p>' +
     '<div class="whatsapp-preview-backdrop" id="panel-sample-orders">' + buildSampleOrdersHtml(business) + "</div>" +
