@@ -45,17 +45,17 @@ function findActiveTurnForMinute(weeklyHours, jsDayIndex, minuteOfDay) {
     var closeMinutes = parseClockTimeToMinutes(todayTurns[turnIndex][1]);
     if (openMinutes === null || closeMinutes === null) { continue; }
     if (closeMinutes > openMinutes && minuteOfDay >= openMinutes && minuteOfDay < closeMinutes) {
-      return { closesLabel: todayTurns[turnIndex][1] };
+      return { closesLabel: todayTurns[turnIndex][1], closesInMinutes: closeMinutes - minuteOfDay };
     }
     if (closeMinutes <= openMinutes && minuteOfDay >= openMinutes) {
-      return { closesLabel: todayTurns[turnIndex][1] };
+      return { closesLabel: todayTurns[turnIndex][1], closesInMinutes: closeMinutes + 1440 - minuteOfDay };
     }
   }
   for (turnIndex = 0; turnIndex < yesterdayTurns.length; turnIndex += 1) {
     if (!isTurnCrossingMidnight(yesterdayTurns[turnIndex])) { continue; }
     var overnightCloseMinutes = parseClockTimeToMinutes(yesterdayTurns[turnIndex][1]);
     if (overnightCloseMinutes !== null && minuteOfDay < overnightCloseMinutes) {
-      return { closesLabel: yesterdayTurns[turnIndex][1] };
+      return { closesLabel: yesterdayTurns[turnIndex][1], closesInMinutes: overnightCloseMinutes - minuteOfDay };
     }
   }
   return null;
@@ -94,7 +94,8 @@ function getBusinessOpenStatus(weeklyHours, referenceDate) {
   var minuteOfDay = referenceDate.getHours() * 60 + referenceDate.getMinutes();
   var activeTurn = findActiveTurnForMinute(weeklyHours, referenceDate.getDay(), minuteOfDay);
   if (activeTurn) {
-    return { code: "SUCCESS_OPEN", isOpenNow: true, nextOpeningLabel: null, closesLabel: "fecha às " + activeTurn.closesLabel };
+    return { code: "SUCCESS_OPEN", isOpenNow: true, nextOpeningLabel: null, closesLabel: "fecha às " + activeTurn.closesLabel,
+      closesInMinutes: activeTurn.closesInMinutes };
   }
   return { code: "SUCCESS_CLOSED", isOpenNow: false, nextOpeningLabel: buildNextOpeningLabel(weeklyHours, referenceDate), closesLabel: null };
 }
@@ -113,10 +114,16 @@ function checkBusinessAcceptsOrderNow(weeklyHours, referenceDate) {
   return { code: "SUCCESS_BUSINESS_ACCEPTS_ORDER", nextOpeningLabel: null };
 }
 
-/* The hanging door sign on the store page: what it says for an open status (display only, orders follow the hours). */
+/* The hanging door sign on the store page: what it says for an open status (display only, orders follow the hours).
+   In the last half hour the detail turns into "fecha em N min" so nobody orders at the door as it closes. */
+var CLOSING_SOON_MINUTES = 30;
+
 function buildDoorSignContent(openStatus) {
   var safeStatus = openStatus || {};
   if (safeStatus.isOnDuty) { return { signVariant: "duty", signTitle: "Plantão", signDetail: "atende a semana toda" }; }
+  if (safeStatus.isOpenNow && Number.isInteger(safeStatus.closesInMinutes) && safeStatus.closesInMinutes > 0 && safeStatus.closesInMinutes <= CLOSING_SOON_MINUTES) {
+    return { signVariant: "open", signTitle: "Aberto", signDetail: "fecha em " + safeStatus.closesInMinutes + " min", isClosingSoon: true };
+  }
   if (safeStatus.isOpenNow) { return { signVariant: "open", signTitle: "Aberto", signDetail: safeStatus.closesLabel || "" }; }
   return { signVariant: "closed", signTitle: "Fechado", signDetail: safeStatus.nextOpeningLabel || "sem horário informado" };
 }

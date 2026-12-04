@@ -51,7 +51,7 @@ function buildStoreColorStyle(business) {
 
 /* A shop as a little storefront: its own striped awning, a window with its emoji, name and status. */
 function buildBusinessRowHtml(business) {
-  var deliveryText = business.deliveryAvailable ? "entrega " + (business.deliveryFeeCents > 0 ? formatPriceCentsAsBRL(business.deliveryFeeCents) : "grátis") : "só retirada";
+  var deliveryText = business.deliveryAvailable ? "entrega " + describeDeliveryFee(business.deliveryFeeCents).feeText : "só retirada";
   return '<a class="storefront" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
     '<span class="storefront-awning" aria-hidden="true"></span><span class="storefront-body">' +
     '<span class="business-row-emoji store-color-fill" aria-hidden="true">' + business.coverEmoji + "</span>" +
@@ -90,6 +90,14 @@ function updateRollingNumber(hostElement, valueText) {
   if (!rollingElement || rollingElement.getAttribute("data-rolling-shape") !== valueText.replace(/[0-9]/g, "0")) {
     hostElement.innerHTML = buildRollingNumberHtml(valueText); /* different number of digits: swap without rolling */
     return;
+  }
+  /* Direction cue (21st ikas animated-number reference): the total leans up when it grows and down when it shrinks. */
+  var previousText = hostElement.querySelector(".rolling-number-text").textContent;
+  var rollDirection = compareRollingValues(previousText, valueText);
+  if (rollDirection) {
+    rollingElement.setAttribute("data-roll", rollDirection);
+    window.clearTimeout(rollingElement.rollTimer);
+    rollingElement.rollTimer = window.setTimeout(function () { rollingElement.removeAttribute("data-roll"); }, 650);
   }
   hostElement.querySelector(".rolling-number-text").textContent = valueText;
   var digitStacks = rollingElement.querySelectorAll(".rolling-digit-stack");

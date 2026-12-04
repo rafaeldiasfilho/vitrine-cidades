@@ -36,7 +36,8 @@ function renderOrderMessageScreen(screenRootElement) {
   screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/carrinho" aria-label="Voltar">←</a>' +
     '<h1 class="screen-title">Mensagem pronta</h1></div>' +
     '<p class="muted-text" style="margin:0 16px">É assim que o pedido chega no WhatsApp de ' + escapeHtmlText(LAST_GENERATED_ORDER.businessName) + ":</p>" +
-    '<div class="whatsapp-preview-backdrop"><div class="whatsapp-bubble">' + messageAsHtml + "</div></div>" +
+    /* The message comes out of a printer slot like a comanda (21st receipt-checkout reference); still text, not an image. */
+    '<div class="whatsapp-preview-backdrop"><div class="print-slot" aria-hidden="true"></div><div class="whatsapp-bubble">' + messageAsHtml + "</div></div>" +
     buildDemoSendBlockHtml(readStoredDemoWhatsappNumber(), LAST_GENERATED_ORDER.messageText) +
     '<div style="display:flex; gap:8px; justify-content:center; margin-bottom:10px">' +
     '<button class="ghost-button" id="copy-message-button">Copiar mensagem</button>' +
