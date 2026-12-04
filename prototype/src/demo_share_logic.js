@@ -35,8 +35,21 @@ function buildWhatsappShareLinkWithoutNumber(messageText) {
   } catch (encodingError) { return { code: "ERROR_INVALID_MESSAGE_TEXT" }; }
 }
 
+/* The handout QR must open on a customer's phone: only a public http(s) address qualifies. Local files,
+   localhost and private network addresses fall back to the public demo URL. */
+function chooseHandoutAppUrl(pageLocation, publicAppUrl) {
+  if (!pageLocation || !/^https?:$/.test(pageLocation.protocol)) { return publicAppUrl; }
+  var hostName = String(pageLocation.hostname || "").toLowerCase();
+  var isPrivateHost = hostName === "" || hostName === "localhost" || /\.local$/.test(hostName) ||
+    /^127\./.test(hostName) || /^10\./.test(hostName) || /^192\.168\./.test(hostName) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(hostName) || hostName === "[::1]";
+  if (isPrivateHost) { return publicAppUrl; }
+  return pageLocation.origin + pageLocation.pathname;
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
+    chooseHandoutAppUrl: chooseHandoutAppUrl,
     normalizeDemoWhatsappNumber: normalizeDemoWhatsappNumber,
     maskDemoWhatsappNumber: maskDemoWhatsappNumber,
     buildDutyShareMessage: buildDutyShareMessage,

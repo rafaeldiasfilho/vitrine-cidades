@@ -138,3 +138,18 @@
 .preview-product-pair { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 8px; }
 .merchant-preview-frame { margin: 0 16px; border: 2px dashed var(--field-line); border-radius: var(--radius-card); overflow: hidden; background: var(--paper); }
 .merchant-preview-frame .back-button { display: none; }
+
+/* Counter handout with QR code (screen and print) */
+.handout-card { margin: 0 16px; padding: 20px 16px; background: #FFFFFF; color: #26221B; border: 2px solid #26221B; border-radius: var(--radius-card); text-align: center; }
+.handout-kicker { margin: 0; font-size: 15px; font-weight: 600; }
+.handout-title { margin: 4px 0 12px; font-family: var(--font-display); font-size: 26px; font-weight: 800; }
+.handout-qr svg { display: block; width: min(240px, 70vw); height: auto; margin: 0 auto; }
+.handout-instructions { margin: 12px 0 2px; font-size: 16px; font-weight: 600; }
+.handout-url { margin: 0; font-size: 14px; word-break: break-all; }
+.handout-demo-note { margin: 10px 0 0; font-size: 13px; color: #6E675C; }
+@media print {
+  .no-print, .bottom-navigation, .backdrop-caption, .toast-message { display: none !important; }
+  body, .page-backdrop, .phone-shell, .phone-screen { background: #FFFFFF !important; box-shadow: none !important; border: 0 !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
+  .handout-card { border-width: 3px; margin: 20mm auto; max-width: 120mm; }
+  .handout-qr svg { width: 70mm; }
+}

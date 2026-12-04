@@ -8,6 +8,15 @@ function normalizeSearchText(anyText) {
   return anyText.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 }
 
+/* Owner decision 2026-12-03 (ANVISA research, not legal advice): prescription-only medicines are never
+   advertised, listed or price-compared. Every pharmacy list in the app goes through this filter. */
+function listPublicPharmacyProducts(pharmacyBusiness) {
+  if (!pharmacyBusiness || !Array.isArray(pharmacyBusiness.pharmacyProducts)) { return []; }
+  return pharmacyBusiness.pharmacyProducts.filter(function (pharmacyProduct) {
+    return pharmacyProduct && !pharmacyProduct.requiresPrescription;
+  });
+}
+
 function searchPharmacyProductOffers(pharmacyBusinessList, queryText) {
   if (!Array.isArray(pharmacyBusinessList)) { return { code: "ERROR_MISSING_PHARMACY_LIST", offers: [] }; }
   var normalizedQuery = normalizeSearchText(queryText);
@@ -15,7 +24,7 @@ function searchPharmacyProductOffers(pharmacyBusinessList, queryText) {
 
   var matchedOffers = [];
   pharmacyBusinessList.forEach(function (pharmacyBusiness) {
-    (pharmacyBusiness.pharmacyProducts || []).forEach(function (pharmacyProduct) {
+    listPublicPharmacyProducts(pharmacyBusiness).forEach(function (pharmacyProduct) {
       if (normalizeSearchText(pharmacyProduct.productName).indexOf(normalizedQuery) === -1) { return; }
       matchedOffers.push({
         pharmacySlug: pharmacyBusiness.businessSlug,
@@ -23,7 +32,6 @@ function searchPharmacyProductOffers(pharmacyBusinessList, queryText) {
         productName: pharmacyProduct.productName,
         priceCents: pharmacyProduct.priceCents,
         quoteOnly: Boolean(pharmacyProduct.quoteOnly),
-        requiresPrescription: Boolean(pharmacyProduct.requiresPrescription),
         priceUpdatedOn: pharmacyProduct.priceUpdatedOn
       });
     });
@@ -100,6 +108,7 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeSearchText: normalizeSearchText,
     searchPharmacyProductOffers: searchPharmacyProductOffers,
     searchFoodProductMatches: searchFoodProductMatches,
-    annotateCheapestFoodMatches: annotateCheapestFoodMatches
+    annotateCheapestFoodMatches: annotateCheapestFoodMatches,
+    listPublicPharmacyProducts: listPublicPharmacyProducts
   };
 }

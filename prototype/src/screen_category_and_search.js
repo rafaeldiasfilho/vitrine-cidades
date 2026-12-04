@@ -22,8 +22,7 @@ function buildPharmacyOffersHtml(pharmacyOffers) {
     var priceHtml = offer.quoteOnly
       ? '<span class="info-tag">sob orçamento</span>'
       : (Number.isInteger(offer.priceCents) ? "<strong>" + formatPriceCentsAsBRL(offer.priceCents) + "</strong>" : '<span class="muted-text">preço indisponível</span>');
-    var prescriptionTag = offer.requiresPrescription ? ' <span class="info-tag tag-prescription">exige receita</span>' : "";
-    return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(offer.productName) + prescriptionTag +
+    return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(offer.productName) +
       '<span class="price-updated-note">' + escapeHtmlText(offer.pharmacyName) + " — atualizado em " + formatIsoDateAsPt(offer.priceUpdatedOn) + "</span></span>" +
       "<span>" + priceHtml + "</span></div>";
   }).join("");
