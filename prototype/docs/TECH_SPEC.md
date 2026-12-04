@@ -20,7 +20,7 @@ prototype/
   docs/TECH_SPEC.md
   styles/styles_base.css      tokens, casca do celular, tipografia, navegação
   styles/styles_screens.css   estilos por tela
-  styles/styles_showcases.css vitrines dos planos (esteira, órbita, prateleira, vídeo, QR)
+  styles/styles_showcases.css vitrines dos planos (esteira, órbita, prateleira, vídeo, QR, holofote do produto)
   styles/styles_motion.css    animações por plano (paradas com movimento reduzido)
   manifest.webmanifest        app na tela inicial (nome = siteName do link_preview_config.json)
   sw.js                       cópia offline, rede primeiro (só em https)
@@ -57,6 +57,8 @@ prototype/
   src/screen_plans.js             tela #/planos
   src/screen_plan_showcases.js    vitrines dos planos na página da loja
   src/screen_kaiten_showcase.js   esteira de sushi (Pro)
+  src/product_spotlight_logic.js  holofote do produto: origem do efeito, giro ao arrastar, botão esgotado
+  src/screen_product_spotlight.js holofote: tocar na foto do produto, no lanche do dia ou na prateleira abre o produto grande
   src/app_router.js               rotas por hash, toast, utilidades de DOM
   src/screen_home.js
   src/screen_category_and_search.js

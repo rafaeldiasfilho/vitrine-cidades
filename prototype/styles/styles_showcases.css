@@ -64,7 +64,7 @@
 .letter-roll-char { display: inline-block; }
 
 /* Orbit (Pro, Lanchonete do Trevo) */
-.orbit-stage { position: relative; height: 210px; overflow: hidden; border-radius: 14px; outline: none; touch-action: pan-y; }
+.orbit-stage { position: relative; isolation: isolate; height: 210px; overflow: hidden; border-radius: 14px; outline: none; touch-action: pan-y; }
 .orbit-stage:focus-visible { box-shadow: 0 0 0 3px var(--focus-ring); }
 .orbit-arc { position: absolute; left: -10%; right: -10%; bottom: 0; width: 120%; height: 86%; }
 .orbit-arc path { fill: #FFE2A8; transition: fill 420ms ease-out; }
@@ -188,3 +188,28 @@
 .dish-dialog.is-shown .dish-dialog-backdrop { opacity: 1; }
 .dish-dialog .dish-dialog-text, .dish-dialog .dish-dialog-close { opacity: 0; }
 .dish-dialog.is-shown .dish-dialog-text, .dish-dialog.is-shown .dish-dialog-close { opacity: 1; }
+
+/* Product spotlight ("holofote"): a dark stage, a beam from above, the product big on a floor lit in the store's paint. */
+.product-spotlight { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow-y: auto;
+  padding: calc(64px + env(safe-area-inset-top)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); --tilt-x: 0deg; --tilt-y: 0deg; --spot-x: 50%; --spot-y: 50%; --light-shift: 0px; }
+.spotlight-backdrop { position: fixed; inset: 0; background: radial-gradient(ellipse 70% 55% at 50% 42%, #2A2620 0%, #120F0C 70%, #070605 100%); }
+.spotlight-beam { position: fixed; left: 50%; top: 0; width: min(92vw, 420px); height: 62vh; transform: translateX(-50%); pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 244, 214, .5), rgba(255, 244, 214, .08) 80%, transparent); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: .85; margin-left: var(--light-shift); transition: margin-left 420ms ease-out; }
+.spotlight-close { position: fixed; right: 12px; top: calc(12px + env(safe-area-inset-top)); z-index: 2; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .35); color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer; }
+.spotlight-close:focus-visible, .spotlight-order:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.spotlight-stage { position: relative; flex: 1 0 auto; width: 100%; max-width: 420px; min-height: 260px; display: flex; align-items: flex-end; justify-content: center; touch-action: none; cursor: grab; perspective: 700px; }
+.product-spotlight.is-turning .spotlight-stage { cursor: grabbing; }
+.spotlight-floor { position: absolute; left: 50%; bottom: 6px; width: min(70vw, 300px); height: 54px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 244, 214, .75) 0%, var(--paint, #17603A) 48%, transparent 72%); opacity: .9; }
+.spotlight-item { position: relative; display: block; margin-bottom: 26px; line-height: 1; transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); transform-style: preserve-3d; transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1); }
+.product-spotlight.is-turning .spotlight-item { transition: transform 60ms linear; scale: 1.06; }
+.product-spotlight.is-turning .spotlight-beam { transition: none; }
+.spotlight-emoji { display: block; font-size: min(52vw, 220px); filter: drop-shadow(var(--light-shift) 18px 14px rgba(0, 0, 0, .55)); }
+.spotlight-hint { position: relative; margin: 0 0 var(--space-2); color: rgba(255, 255, 255, .72); font-size: var(--text-small); }
+.spotlight-card { position: relative; width: 100%; max-width: 420px; padding: var(--space-4); border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 -8px 30px rgba(0, 0, 0, .35); }
+.spotlight-title { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.1; }
+.spotlight-description { margin: 6px 0 0; color: var(--ink-soft); }
+.spotlight-buy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); }
+.spotlight-buy .primary-button { margin: 0; width: auto; flex: 1; max-width: 220px; }
+.spotlight-order[disabled] { opacity: .55; cursor: not-allowed; }

@@ -34,7 +34,7 @@ test("regression: the second tap of a double tap does not close the modal it jus
 test("regression: sushi plate opens one big dish card, and the phone's back button closes it on the same page", () => {
   const kaitenSource = readProjectFile("src/screen_kaiten_showcase.js");
   assert.match(kaitenSource, /function openKaitenDishDialog\(/);
-  assert.match(kaitenSource, /if \(document\.querySelector\("\.dish-dialog, \.sheet-overlay"\)\) \{ return; \}/, "double tap opens one card");
+  assert.match(kaitenSource, /if \(document\.querySelector\("\.dish-dialog, \.sheet-overlay(, \.product-spotlight)?"\)\) \{ return; \}/, "double tap opens one card");
   assert.match(kaitenSource, /attachModalHistoryEntry\(/, "dish card has its own history entry");
   assert.match(readProjectFile("src/screen_plan_showcases.js"), /openKaitenDishDialog\(business, beltDish/, "plates open the dish card, not the plain sheet");
   assert.match(readProjectFile("src/screen_plan_showcases.js"), /var historyEntry = attachModalHistoryEntry\(/, "video and story sheets too");
