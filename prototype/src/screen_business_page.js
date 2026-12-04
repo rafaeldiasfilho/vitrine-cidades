@@ -239,8 +239,9 @@ function openProductSheet(business, menuProduct) {
   }
   refreshAddButtonLabel();
 
+  var sheetOpenedAtMs = Date.now();
   sheetOverlayElement.addEventListener("click", function (clickEvent) {
-    if (clickEvent.target === sheetOverlayElement) { closeProductSheet(); }
+    if (clickEvent.target === sheetOverlayElement && !isBackdropTapTooSoon(sheetOpenedAtMs, Date.now())) { closeProductSheet(); }
   });
   sheetOverlayElement.querySelectorAll("[data-step]").forEach(function (stepButton) {
     stepButton.addEventListener("click", function () {

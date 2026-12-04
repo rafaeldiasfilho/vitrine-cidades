@@ -4,7 +4,9 @@
 function renderCategoryScreen(screenRootElement, categorySlug) {
   var category = findDemoCategoryBySlug(categorySlug);
   if (!category) {
-    screenRootElement.innerHTML = '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🤔</div>Categoria não encontrada. <a href="#/"><u>Voltar ao início</u></a></div>';
+    screenRootElement.innerHTML = '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🤔</div><h1 class="screen-title">Categoria não encontrada</h1>' +
+      "<p>O link pode estar errado ou a categoria saiu da vitrine.</p></div>" +
+      '<a class="primary-button empty-state-action" href="#/">Voltar ao início</a>';
     return;
   }
   var categoryBusinesses = getAllDemoBusinesses().filter(function (business) { return business.categorySlug === categorySlug; });

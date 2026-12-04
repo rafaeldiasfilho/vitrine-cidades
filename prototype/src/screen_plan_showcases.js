@@ -121,14 +121,22 @@ function wireOrbitShowcase(screenRootElement, business) {
     var stepResult = stepShowcaseIndex(currentIndex, stepDelta, orbitProducts.length);
     if (stepResult.code !== "SUCCESS_STEPPED") { return; }
     currentIndex = stepResult.nextIndex;
-    var oldDish = slotElement.querySelector(".orbit-dish");
+    var dishElements = Array.prototype.slice.call(slotElement.querySelectorAll(".orbit-dish"));
+    var swapPlan = planOrbitDishSwap(dishElements.map(function (dishElement, dishIndex) {
+      return { dishKey: dishIndex, isLeaving: dishElement.classList.contains("is-leaving") };
+    }));
+    swapPlan.removeNowKeys.forEach(function (dishKey) { dishElements[dishKey].remove(); });
+    var oldDish = swapPlan.retireKey === null ? null : dishElements[swapPlan.retireKey];
     var newDish = buildDishElement(orbitProducts[currentIndex]);
     slotElement.appendChild(newDish);
     showInfo(orbitProducts[currentIndex]);
     if (prefersReducedMotion || typeof newDish.animate !== "function") { if (oldDish) { oldDish.remove(); } return; }
     var exitAngle = stepResult.exitSide === "left" ? -78 : 78;
     if (oldDish) {
+      oldDish.classList.add("is-leaving");
       oldDish.disabled = true;
+      oldDish.setAttribute("aria-hidden", "true");
+      oldDish.getAnimations().forEach(function (runningAnimation) { runningAnimation.cancel(); });
       oldDish.animate([{ transform: "rotate(0deg)", opacity: 1 }, { transform: "rotate(" + exitAngle + "deg)", opacity: 0 }],
         { duration: 560, easing: "cubic-bezier(0.55, 0, 0.45, 1)", fill: "forwards" }).onfinish = function () { oldDish.remove(); };
     }
@@ -197,6 +205,39 @@ function rollLetters(hostElement, newText) {
   }).join("");
 }
 
+/* Gives a modal its own history entry, like the product sheet: the phone's back button closes it and stays
+   on the page. release() goes back one step when the modal closes by itself; with a callback it waits for
+   that step before running it (so a sheet opened next does not get closed by the late popstate). */
+function attachModalHistoryEntry(onBack) {
+  var historyEntry = { isActive: false };
+  try { window.history.pushState({ showcaseModalOpen: true }, ""); historyEntry.isActive = true; } catch (historyError) { /* file:// on some browsers */ }
+  function handlePopState() {
+    if (!historyEntry.isActive) { return; }
+    historyEntry.isActive = false;
+    window.removeEventListener("popstate", handlePopState);
+    onBack();
+  }
+  window.addEventListener("popstate", handlePopState);
+  historyEntry.drop = function () { historyEntry.isActive = false; window.removeEventListener("popstate", handlePopState); };
+  historyEntry.release = function (afterRelease) {
+    var wasActive = historyEntry.isActive;
+    historyEntry.drop();
+    if (!wasActive) { if (afterRelease) { afterRelease(); } return; }
+    if (!afterRelease) { window.history.back(); return; }
+    var hasFinished = false;
+    function finishRelease() {
+      if (hasFinished) { return; }
+      hasFinished = true;
+      window.removeEventListener("popstate", finishRelease);
+      afterRelease();
+    }
+    window.addEventListener("popstate", finishRelease);
+    window.setTimeout(finishRelease, 400);
+    window.history.back();
+  };
+  return historyEntry;
+}
+
 /* Small modal on the bottom-sheet look: Esc, backdrop and ✕ close it, Tab stays inside, focus returns. */
 function openShowcaseSheet(titleText, bodyHtml) {
   var overlayElement = document.createElement("div");
@@ -207,15 +248,23 @@ function openShowcaseSheet(titleText, bodyHtml) {
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(overlayElement);
   document.body.classList.add("sheet-open");
-  function closeSheet() {
+  var openedAtMs = Date.now();
+  var historyEntry = attachModalHistoryEntry(function () { removeSheet(); });
+  function removeSheet() {
     if (!overlayElement.isConnected) { return; }
     document.removeEventListener("keydown", handleKeydown);
-    window.removeEventListener("hashchange", closeSheet);
+    window.removeEventListener("hashchange", closeOnNavigation);
     overlayElement.querySelectorAll("video").forEach(function (videoElement) { videoElement.pause(); });
     overlayElement.remove();
-    document.body.classList.remove("sheet-open");
+    if (!document.querySelector(".sheet-overlay, .dish-dialog")) { document.body.classList.remove("sheet-open"); }
     if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === "function" && document.body.contains(previouslyFocusedElement)) { previouslyFocusedElement.focus(); }
   }
+  function closeSheet() {
+    if (!overlayElement.isConnected) { return; }
+    removeSheet();
+    historyEntry.release();
+  }
+  function closeOnNavigation() { historyEntry.drop(); removeSheet(); }
   function handleKeydown(keyEvent) {
     if (keyEvent.key === "Escape") { closeSheet(); return; }
     if (keyEvent.key !== "Tab") { return; }
@@ -226,8 +275,10 @@ function openShowcaseSheet(titleText, bodyHtml) {
     focusableElements[targetIndex].focus();
   }
   document.addEventListener("keydown", handleKeydown);
-  window.addEventListener("hashchange", closeSheet);
-  overlayElement.addEventListener("click", function (clickEvent) { if (clickEvent.target === overlayElement) { closeSheet(); } });
+  window.addEventListener("hashchange", closeOnNavigation);
+  overlayElement.addEventListener("click", function (clickEvent) {
+    if (clickEvent.target === overlayElement && !isBackdropTapTooSoon(openedAtMs, Date.now())) { closeSheet(); }
+  });
   overlayElement.querySelector(".sheet-close-button").addEventListener("click", closeSheet);
   overlayElement.querySelector("#showcase-sheet-title").focus();
   return { overlayElement: overlayElement, closeSheet: closeSheet };
@@ -393,7 +444,9 @@ function openStoryImageSheet(business) {
 }
 
 function wirePlanShowcases(screenRootElement, business) {
-  wireKaitenShowcase(screenRootElement, business, function (menuProduct) { openProductSheet(business, menuProduct); });
+  wireKaitenShowcase(screenRootElement, business, function (beltDish, plateIndex, plateTotal, plateElement) {
+    openKaitenDishDialog(business, beltDish, plateIndex, plateTotal, plateElement);
+  });
   wireOrbitShowcase(screenRootElement, business);
   wireShelfShowcase(screenRootElement, business);
   wireStoreQrPanel(screenRootElement, business);

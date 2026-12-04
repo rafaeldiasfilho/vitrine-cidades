@@ -39,11 +39,20 @@ function pickFocusTrapTargetIndex(focusableCount, activeIndex, isShiftTab) {
   return -1;
 }
 
+/* A tap that lands on a modal's backdrop right after the modal opened is the second tap of a double tap
+   (the backdrop appeared under the finger), not a request to close. Bug 2026-12-04: double tap opened and closed at once. */
+var BACKDROP_TAP_GRACE_MS = 400;
+function isBackdropTapTooSoon(openedAtMs, tappedAtMs) {
+  if (!Number.isFinite(openedAtMs) || !Number.isFinite(tappedAtMs)) { return false; }
+  return tappedAtMs - openedAtMs < BACKDROP_TAP_GRACE_MS;
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     copyTextWithClipboardApi: copyTextWithClipboardApi,
     buildTelephoneCallLink: buildTelephoneCallLink,
     buildPharmacyCallAction: buildPharmacyCallAction,
-    pickFocusTrapTargetIndex: pickFocusTrapTargetIndex
+    pickFocusTrapTargetIndex: pickFocusTrapTargetIndex,
+    isBackdropTapTooSoon: isBackdropTapTooSoon
   };
 }

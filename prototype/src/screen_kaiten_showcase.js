@@ -140,8 +140,7 @@ function wireKaitenShowcase(screenRootElement, business, onDishPicked) {
       if (beltState.suppressClick) { beltState.suppressClick = false; return; }
       setLiftedPlate(plateIndex);
       seekToPlate(plateIndex);
-      var pickedProduct = beltDishes[plateIndex].menuProduct;
-      window.setTimeout(function () { onDishPicked(pickedProduct); }, prefersReducedMotion ? 0 : 260);
+      window.setTimeout(function () { onDishPicked(beltDishes[plateIndex], plateIndex, beltDishes.length, plateElement); }, prefersReducedMotion ? 0 : 220);
     });
     plateElement.addEventListener("focus", function () {
       if (plateElement.matches(":focus-visible")) { seekToPlate(plateIndex); }
@@ -200,6 +199,121 @@ function wireKaitenShowcase(screenRootElement, business, onDishPicked) {
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { requestBeltFrame(); } });
   placePlates();
   requestBeltFrame();
+}
+
+/* Tapping a plate lifts it off the belt and it flies, on an arc, into a big centred dish card
+   (the "dish dialog" of the owner's sushi conveyor prompt). Closing flies it back to its plate.
+   Add puts one portion in the cart; dishes with add-ons go to the usual product sheet. */
+function openKaitenDishDialog(business, beltDish, plateIndex, plateTotal, plateElement) {
+  if (document.querySelector(".dish-dialog, .sheet-overlay")) { return; } /* a double tap must not open two cards */
+  var menuProduct = beltDish.menuProduct;
+  var prefersReducedMotion = readPrefersReducedMotion();
+  var hasAddons = Array.isArray(menuProduct.addons) && menuProduct.addons.length > 0;
+  var dialogElement = document.createElement("div");
+  dialogElement.className = "dish-dialog";
+  dialogElement.setAttribute("role", "dialog");
+  dialogElement.setAttribute("aria-modal", "true");
+  dialogElement.setAttribute("aria-labelledby", "dish-dialog-title");
+  dialogElement.innerHTML = '<div class="dish-dialog-backdrop"></div>' +
+    '<div class="dish-dialog-card" style="--plate-color:' + beltDish.plateTier.plateColor + '">' +
+    '<button type="button" class="dish-dialog-close">Fechar <span aria-hidden="true">✕</span></button>' +
+    '<div class="dish-dialog-figure" aria-hidden="true"><span class="dish-dialog-shadow"></span><span class="dish-dialog-plate"></span>' +
+    '<span class="dish-dialog-food">' + (menuProduct.productEmoji || "🍣") + "</span></div>" +
+    '<div class="dish-dialog-text">' +
+    '<p class="dish-dialog-count"><span class="kaiten-legend-dot" aria-hidden="true"></span>' + String(plateIndex + 1).padStart(2, "0") + " / " + String(plateTotal).padStart(2, "0") +
+    " · prato " + escapeHtmlText(beltDish.plateTier.plateName) + "</p>" +
+    '<h2 class="dish-dialog-title" id="dish-dialog-title">' + escapeHtmlText(menuProduct.productName) + "</h2>" +
+    '<p class="dish-dialog-description">' + escapeHtmlText(menuProduct.productDescription) + "</p>" +
+    '<div class="dish-dialog-buy"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span>" +
+    '<button type="button" class="primary-button confirm-button dish-dialog-add"><span class="confirm-button-track">' +
+    '<span class="confirm-button-label">' + (hasAddons ? "Escolher e adicionar" : "Adicionar") + "</span>" +
+    '<span class="confirm-button-done" aria-hidden="true">Adicionado ✓</span></span></button></div></div></div>';
+  var previouslyFocusedElement = document.activeElement;
+  document.body.appendChild(dialogElement);
+  document.body.classList.add("sheet-open");
+  var figureElement = dialogElement.querySelector(".dish-dialog-figure");
+  var isClosing = false;
+  var openedAtMs = Date.now();
+  var historyEntry = attachModalHistoryEntry(function () { isClosing = true; removeDialog(); });
+
+  function flightFrames(fromBox, toBox, isReturn) {
+    var scaleX = fromBox.width / toBox.width;
+    var scaleY = fromBox.height / toBox.height;
+    var deltaX = fromBox.left + fromBox.width / 2 - (toBox.left + toBox.width / 2);
+    var deltaY = fromBox.top + fromBox.height / 2 - (toBox.top + toBox.height / 2);
+    var rise = Math.min(120, Math.abs(deltaY) * 0.3 + 40);
+    var middle = "translate(" + (deltaX * 0.42).toFixed(1) + "px," + (deltaY * 0.42 - rise).toFixed(1) + "px) scale(" + (((scaleX + 1) / 2) * 1.05).toFixed(3) + ") rotate(" + (deltaX > 0 ? -6 : 6) + "deg)";
+    var plateEnd = "translate(" + deltaX.toFixed(1) + "px," + deltaY.toFixed(1) + "px) scale(" + scaleX.toFixed(3) + "," + scaleY.toFixed(3) + ")";
+    return isReturn ? [{ transform: "none" }, { transform: middle, offset: 0.55 }, { transform: plateEnd }] : [{ transform: plateEnd }, { transform: middle, offset: 0.5 }, { transform: "none" }];
+  }
+  function plateBox() {
+    if (!plateElement || !plateElement.isConnected) { return null; }
+    var box = plateElement.getBoundingClientRect();
+    return box.width > 0 ? box : null;
+  }
+  var startBox = plateBox();
+  if (!prefersReducedMotion && startBox && typeof figureElement.animate === "function") {
+    figureElement.animate(flightFrames(startBox, figureElement.getBoundingClientRect(), false), { duration: 680, easing: "cubic-bezier(.22,.85,.3,1)" });
+  }
+  window.requestAnimationFrame(function () { dialogElement.classList.add("is-shown"); });
+
+  function removeDialog() {
+    document.removeEventListener("keydown", handleKeydown);
+    window.removeEventListener("hashchange", closeAtOnce);
+    dialogElement.remove();
+    if (!document.querySelector(".sheet-overlay, .dish-dialog")) { document.body.classList.remove("sheet-open"); }
+  }
+  function dismissDialog(afterClose) {
+    if (isClosing) { return; }
+    isClosing = true;
+    dialogElement.classList.remove("is-shown");
+    var endBox = plateBox();
+    function finishClose() {
+      removeDialog();
+      if (typeof afterClose === "function") { historyEntry.release(afterClose); return; }
+      historyEntry.release();
+      if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === "function" && document.body.contains(previouslyFocusedElement)) { previouslyFocusedElement.focus({ preventScroll: true }); }
+    }
+    if (prefersReducedMotion || !endBox || typeof figureElement.animate !== "function" || afterClose) { finishClose(); return; }
+    figureElement.animate(flightFrames(endBox, figureElement.getBoundingClientRect(), true), { duration: 540, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" }).onfinish = finishClose;
+  }
+  function closeAtOnce() { isClosing = true; historyEntry.drop(); removeDialog(); }
+  function handleKeydown(keyEvent) {
+    if (keyEvent.key === "Escape") { keyEvent.preventDefault(); dismissDialog(); return; }
+    if (keyEvent.key !== "Tab") { return; }
+    var focusableElements = Array.prototype.slice.call(dialogElement.querySelectorAll("button:not([disabled])"));
+    var targetIndex = pickFocusTrapTargetIndex(focusableElements.length, focusableElements.indexOf(document.activeElement), keyEvent.shiftKey);
+    if (targetIndex < 0) { return; }
+    keyEvent.preventDefault();
+    focusableElements[targetIndex].focus();
+  }
+  document.addEventListener("keydown", handleKeydown);
+  window.addEventListener("hashchange", closeAtOnce);
+  dialogElement.querySelector(".dish-dialog-backdrop").addEventListener("click", function () {
+    if (!isBackdropTapTooSoon(openedAtMs, Date.now())) { dismissDialog(); }
+  });
+  dialogElement.querySelector(".dish-dialog-close").addEventListener("click", function () { dismissDialog(); });
+  dialogElement.querySelector(".dish-dialog-close").focus({ preventScroll: true });
+
+  var addButton = dialogElement.querySelector(".dish-dialog-add");
+  addButton.addEventListener("click", function () {
+    if (isClosing || addButton.classList.contains("is-confirmed")) { return; }
+    if (hasAddons) { dismissDialog(function () { openProductSheet(business, menuProduct); }); return; }
+    var addResult = addProductToCurrentCart(business.businessSlug, menuProduct, 1, [], "");
+    if (addResult.code === "ERROR_CART_HAS_OTHER_BUSINESS") {
+      if (!window.confirm("Seu carrinho tem itens de outro comércio. Esvaziar e começar um pedido aqui?")) { return; }
+      clearCurrentCartState();
+      addResult = addProductToCurrentCart(business.businessSlug, menuProduct, 1, [], "");
+    }
+    if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage("Não deu para adicionar esse item."); return; }
+    updateCartBadgeCount();
+    confirmButtonThenRun(addButton, function () {
+      if (!dialogElement.isConnected) { return; }
+      dismissDialog();
+      bumpCartTab();
+      showToastMessage("Adicionado. O carrinho está na aba de baixo.");
+    });
+  });
 }
 
 if (typeof module !== "undefined" && module.exports) {
