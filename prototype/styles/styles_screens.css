@@ -167,3 +167,8 @@
 .checkout-footer .primary-button { width: 100%; margin: 8px 0 0; }
 .screen-header + .closed-notice { margin-top: 0; }
 body:has(.checkout-footer) .toast-message { bottom: 200px; } /* keep messages off the total and the button */
+
+/* Merchant plan switch (package 5) */
+.plan-feature-list { list-style: none; margin: 10px 16px 0; padding: 0; }
+.plan-feature-row { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.plan-feature-locked { color: var(--ink-soft); }

@@ -1,6 +1,11 @@
 "use strict";
 /* Hash routing, shared render helpers, toast, cart badge. Loads last. */
 
+/* The person's motion preference, read once per render; plan logic gets it as a parameter to stay pure. */
+function readPrefersReducedMotion() {
+  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function escapeHtmlText(anyText) {
   return String(anyText == null ? "" : anyText)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")

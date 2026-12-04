@@ -68,6 +68,7 @@ prototype/
   coverGradient: [hex, hex], whatsappNumber /* fictício */, addressLine,
   paymentMethods: ["Pix", ...], deliveryAvailable, pickupAvailable,
   deliveryFeeCents, avgPrepMinutes, isHighlighted,
+  merchantPlan?: "free" | "plus" | "pro",   // ausente = "free"; demo, sem cobrança (pacote 5)
   weeklyHours: { sun|mon|...|sat: [["18:00","23:30"], ...] },   // [] = fechado
   menuSections: [{ sectionName, products: [Product] }] }        // só alimentação
 
@@ -78,6 +79,9 @@ prototype/
 // Farmácia: base acima + pharmacyProducts:
 { productName, priceCents|null, quoteOnly?, isOtc: true, requiresPrescription?, priceUpdatedOn: "YYYY-MM-DD" }
 // Só aparece em lista, busca ou comparação com isOtc === true e sem requiresPrescription (lista branca).
+// Planos (merchant_plan_logic.js): cada plano herda o anterior; Grátis até 30 produtos, Plus até 150, Pro sem limite.
+// Farmácia nunca recebe destaque, vitrine, vídeo nem imagem de story, qualquer que seja o plano (RDC 44/2009 art. 54).
+// Animações em styles/styles_motion.css, só transform/opacity e sempre dentro de prefers-reduced-motion: no-preference.
 
 // Rodízio de plantão
 { anchorMondayDate: "2026-11-09", periodDays: 7, pharmacySlugsInOrder: [slug, ...] }

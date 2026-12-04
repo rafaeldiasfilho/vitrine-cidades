@@ -70,9 +70,10 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   }
   var openStatus = getBusinessOpenStatusNow(business);
   var isPharmacyBusiness = Array.isArray(business.pharmacyProducts);
-  screenRootElement.innerHTML = buildBusinessHeadHtml(business, openStatus) +
+  var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
+  screenRootElement.innerHTML = '<div class="business-plan-scope ' + planClassNames + '">' + buildBusinessHeadHtml(business, openStatus) +
     (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) +
-      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>');
+      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>') + "</div>";
 
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {

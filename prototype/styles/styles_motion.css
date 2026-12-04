@@ -1,0 +1,23 @@
+/* Motion by merchant plan (package 5). Classes come from buildMerchantPlanClassNames:
+   motion-basic (Grátis and Plus), motion-rich (Pro), motion-off (person asked for reduced motion).
+   Only transform and opacity, so cheap phones keep up. Every rule stays inside the media query below
+   (guarded by tests/merchant_plan_logic.test.js). */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes plan-rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes plan-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes plan-cover-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes plan-pop { 0% { transform: scale(0.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+  /* All plans: menu rows rise in one after another, the product sheet slides up. */
+  .motion-basic .menu-product-row,
+  .motion-rich .menu-product-row { animation: plan-rise-in 240ms ease-out both; }
+  .motion-basic .menu-product-row:nth-child(2), .motion-rich .menu-product-row:nth-child(2) { animation-delay: 40ms; }
+  .motion-basic .menu-product-row:nth-child(3), .motion-rich .menu-product-row:nth-child(3) { animation-delay: 80ms; }
+  .motion-basic .menu-product-row:nth-child(n+4), .motion-rich .menu-product-row:nth-child(n+4) { animation-delay: 120ms; }
+  .sheet-overlay .product-sheet { animation: plan-sheet-up 220ms ease-out; }
+  .menu-product-row:active { transform: scale(0.98); transition: transform 120ms ease-out; }
+
+  /* Pro: the cover emoji floats gently and rows pop as they arrive. */
+  .motion-rich .business-cover > span { display: inline-block; animation: plan-cover-float 3.2s ease-in-out infinite; }
+  .motion-rich .menu-product-row { animation: plan-rise-in 260ms ease-out both, plan-pop 320ms ease-out both; }
+}
