@@ -1,13 +1,16 @@
 # HANDOFF — Vitrine (protótipo clicável)
 
-Atualizado em 2026-12-04 (pacotes 1 a 4 de melhorias; folheto para gráfica). Só o que um agente de código precisa saber. O estado do projeto e as decisões ficam no card do vault (`01-Projects/vitrine-cidades.md`). O plano de negócio (`DOCUMENTO-DO-PROJETO.md`) é local e não deve ser lido para tarefas de código.
+Atualizado em 2026-12-04 (pacotes 1 a 6, correção do iPhone e pacote 7 de melhorias). Só o que um agente de código precisa saber. O estado do projeto e as decisões ficam no card do vault (`01-Projects/vitrine-cidades.md`). O plano de negócio (`DOCUMENTO-DO-PROJETO.md`) é local e não deve ser lido para tarefas de código.
 
 ## 1. Stack e pastas
 - HTML, CSS e JS puro (ES2020), sem build e sem dependências. Abre por `file://`, por isso usa scripts clássicos e nunca ES modules. Detalhes em `prototype/docs/TECH_SPEC.md`.
-- Testes com `node --test` (Node 18+), rodados dentro de `prototype/`. Há um arquivo de teste por arquivo de lógica, em `prototype/tests/`, mais `screen_wiring_guard.test.js` (checa por texto que as telas chamam os helpers dos bugs corrigidos).
+- Testes com `node --test` (Node 18+), rodados dentro de `prototype/`. Os testes ficam em `prototype/tests/`: lógica pura (quase todo `*_logic.js` tem o seu; `checkout_draft_logic` é coberto em `mobile_fixes_logic.test.js` e `storefront_logic` em `design_refresh_guard.test.js`) e guardas de texto (`*_guard.test.js`) que checam que as telas chamam os helpers dos bugs corrigidos. `prototype/tools/smoke_flow.js` percorre o fluxo principal num iPhone simulado (Playwright). O GitHub Actions (`.github/workflows/tests.yml`) roda os dois em todo PR e push no `main`.
 - Lógica pura em `prototype/src/*_logic.js`; as telas ficam em `prototype/src/screen_*.js`; os dados fictícios em `prototype/data/`; os estilos em `prototype/styles/`.
 - Código em inglês, textos de interface em pt-BR. Arquivos de até cerca de 150 linhas (dividir acima de 200).
 - A raiz `index.html` só redireciona para `prototype/` (GitHub Pages serve o `main` a partir da raiz).
+- Versão dos arquivos: todo CSS/JS local de `prototype/index.html` leva `?v=<hash>`. Depois de mudar qualquer arquivo em `src/`, `styles/` ou `data/`, rode `node tools/asset_version_stamp.js` (o teste `asset_version_guard` falha se esquecer). Assim o celular nunca mistura arquivo novo com velho do cache do Pages.
+- No celular quem rola é a página, não `.phone-screen` (senão o Safari do iPhone não recolhe as barras). Código que precisa do elemento que rola usa `readAppScrollRoot()` e `scrollAppToTop()`; timers, observers e listeners de documento de uma tela se registram em `registerRouteCleanup()`.
+- PWA: `prototype/manifest.webmanifest` (nome igual ao `siteName` do `link_preview_config.json`, conferido por teste) e `prototype/sw.js` (rede primeiro, cópia só sem sinal; registra só em https).
 - Prévia do link (Open Graph/Twitter, ícones): o bloco entre `<!-- link-preview:start -->` e `<!-- link-preview:end -->` dos dois `index.html` é gerado por `prototype/tools/link_preview_sync.js` a partir de `prototype/link_preview_config.json`; nunca editar à mão. `tests/link_preview_logic.test.js` falha se o bloco e o config divergirem.
 
 ## 2. Contratos e assinaturas disponíveis
@@ -16,9 +19,9 @@ Os contratos de dados (Comércio, Product, Farmácia, Rodízio, Carrinho) e as r
 - `pharmacy_duty_logic.js`: `buildDutyEndDayLabel(periodEndDate)`, `findPharmacyOnDutyForDate(dutyRotation, referenceDate)`, `listUpcomingDutyPeriods(dutyRotation, fromDate, periodsCount)`, `parseIsoDateAtNoon`, `normalizeDateToNoon`, `countDaysBetweenDates`, `addDaysToDate`
 - `cart_logic.js`: `createEmptyCartState()`, `addItemToCartState(cartState, businessSlug, product, quantity, selectedAddons, noteText)`, `changeItemQuantityInCartState(cartState, itemIndex, newQuantity)`, `calculateItemTotalCents`, `calculateCartSubtotalCents`, `calculateCartTotalCents(cartState, deliveryMode, deliveryFeeCents)`, `countCartItems`, `formatPriceCentsAsBRL`
 - `order_whatsapp_message_logic.js`: `buildOrderWhatsappMessage(orderDetails)`, `buildWhatsappShareLink(whatsappNumber, messageText)`, `buildOrderItemLines`, `computeOrderItemTotalCents`, `formatOrderCentsAsBrlText`
-- `price_comparison_logic.js`: `searchPharmacyProductOffers(pharmacyBusinessList, queryText)`, `searchFoodProductMatches(foodBusinessList, queryText)`, `normalizeSearchText`
+- `price_comparison_logic.js`: `searchPharmacyProductOffers(pharmacyBusinessList, queryText)`, `searchFoodProductMatches(foodBusinessList, queryText)` (só nome do prato; esgotados no fim), `searchBusinessesByName(businessList, queryText)`, `normalizeSearchText`
 - `checkout_form_logic.js`: `buildPaymentOptionList(paymentMethods)` (primeira opção é o placeholder vazio), `resolveDeliveryModeForBusiness(selectedMode, business)`
-- `demo_share_logic.js`: `normalizeDemoWhatsappNumber(input)` (só celular/fixo brasileiro com DDD), `maskDemoWhatsappNumber(number)`, `buildDutyShareMessage(details)`, `buildWhatsappShareLinkWithoutNumber(text)`
+- `demo_share_logic.js`: `normalizeDemoWhatsappNumber(input)` (só celular/fixo brasileiro com DDD), `maskDemoWhatsappNumber(number)`, `buildDutyShareMessage(details)`, `buildWhatsappShareLinkWithoutNumber(text)`, `buildStoreShareMessage(businessName, storeLinkUrl)`
 - `merchant_demo_logic.js`: `parseBrlPriceToCents(text)`, `buildPreviewBusinessFromForm(fields, allowedCategorySlugs)`, `pickSampleOrderProducts(business, count)`, `setProductSoldOutInBusiness(business, productSlug, isSoldOut)`
 - `price_comparison_logic.js` também: `annotateCheapestFoodMatches(matches)` (só alimentação; ignora esgotados)
 - `qr_code_logic.js` + `qr_code_matrix_logic.js`: `encodeQrCodeMatrix(text)` (byte, nível M, versões 1-10) e `buildQrCodeSvg(qrResult, label)`
@@ -44,13 +47,15 @@ Modo: **leve** (um gate no fim de cada rodada de ajustes).
 - [x] Pacote 5, base dos planos (2026-12-04, dono escolheu começar antes das entrevistas; Grátis até 30 produtos): campo `merchantPlan`, `merchant_plan_logic.js` (plano + categoria; farmácia sem recursos promocionais), `styles/styles_motion.css` (animações leves para todos, caprichadas no Pro, desligadas com movimento reduzido), seletor "Ver como plano" no `#/painel`. Demonstração apenas: a trava é visual. 146 testes.
 - [x] Redesign visual (2026-12-04, duas rodadas aprovadas pelo dono): paleta "Toldo & Cal" com modo escuro "noite de praça", texto base 16px, plaquinha de porta pendurada (Aberto/Fechado/Plantão) e "rua de fachadas": cor de tinta por loja (`src/storefront_logic.js`, campo `facadePaint`), fachada com letreiro, etiqueta de preço, varal "Abertos agora", abas do cardápio, comanda no carrinho, cartaz de plantão, quadro de avisos na busca, total que rola e botão que confirma. Efeitos adaptados da biblioteca de prompts do dono, sem dependências, parados com movimento reduzido. `tests/design_refresh_guard.test.js` confere contraste AA de todas as cores. 164 testes.
 - [x] Pacote 6, lojas de demonstração por plano (2026-12-04, dono escolheu "as 5 + tela Planos"): Sushi Hana (Pro, nova categoria "Comida japonesa") com esteira de sushi girando (cor do prato = faixa de preço), vídeo curto com capítulos (`assets/demo/`, gerado por `tools/demo_video_render.js`) e imagem para story feita em canvas; Lanchonete do Trevo (Pro) com lanche do dia em órbita; Doces da Dona Cida (Plus) com prateleira de destaques e QR da loja; Sorveteria Geladinho (Grátis) com aviso do que o Plus acrescenta; Farmácia Central (Plus) só com QR. Tela `#/planos` compara os planos e leva às lojas. Efeitos adaptados dos prompts do vault (sushi conveyor, dish orbit, skincare shelf, show QR, media-01, pricing selector), sem dependências e parados com movimento reduzido. Preços seguem "a definir". 192 testes.
+- [x] Tela no iPhone (2026-12-04, PR 12): a página rola no celular, não uma caixa dentro dela. 200 testes.
+- [x] Pacote 7 de melhorias (2026-12-04, dono pediu "faça tudo"): celular (aviso e rodapé pela altura real da barra, janela do produto acima da barrinha do iPhone, alvos de 44px, dicas de teclado, campo "Para quando?"), confiabilidade (versão nos arquivos, tela de erro com volta ao início, limpeza de timers e observers ao trocar de tela, voltar do histórico só sobre a própria entrada), produto ("Compartilhar loja", busca mostra a loja uma vez e marca esgotado, busca fica no endereço, preço unitário na mensagem), fonte sem bloquear a página, PWA, CI e teste de navegador.
 - [x] Telas, tema escuro e publicação no GitHub Pages (2026-11-10)
 - [ ] O dono percorre o protótipo clicando e lista os ajustes
 - [ ] Rodada de ajustes (tarefas T-02 em diante, fatiadas a partir da lista do dono)
 - [ ] Validação com comerciantes da cidade piloto (fase 0 do documento do projeto)
 
 ## 4. Última tarefa e próxima
-- **Feito agora:** pacote 4 (ver Progresso). Antes, os pacotes 1 a 3. Gate do blind-auditor: os dois achados maiores (foco saindo da ficha, Ligar discando número fictício) foram corrigidos com teste. Ficou de fora: o botão de gerar pedido só reavalia aberto/fechado ao redesenhar a tela.
+- **Feito agora:** correção da tela no iPhone e pacote 7 de melhorias (ver Progresso).
 - **Atenção:**
   - Toda correção de bug vem com um teste de regressão que falha antes e passa depois, com o nome do bug (V-027; há um hook global que cobra isso).
   - Datas fixas nos testes levam o dia da semana calculado e comentado.

@@ -190,13 +190,22 @@ function wireKaitenShowcase(screenRootElement, business, onDishPicked) {
   stageElement.addEventListener("pointerup", finishDrag);
   stageElement.addEventListener("pointercancel", finishDrag);
 
+  var visibilityObserver = null;
   if (typeof IntersectionObserver === "function") {
-    new IntersectionObserver(function (observedEntries) {
+    visibilityObserver = new IntersectionObserver(function (observedEntries) {
       beltState.isVisible = observedEntries[observedEntries.length - 1].isIntersecting;
       if (beltState.isVisible) { requestBeltFrame(); }
-    }).observe(stageElement);
+    });
+    visibilityObserver.observe(stageElement);
   }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) { requestBeltFrame(); } });
+  function handleVisibilityChange() { if (!document.hidden) { requestBeltFrame(); } }
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  /* Leaving the store stops the belt: without this, every visit left an observer and a listener behind. */
+  registerRouteCleanup(function () {
+    if (visibilityObserver) { visibilityObserver.disconnect(); }
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+    beltState.isVisible = false;
+  });
   placePlates();
   requestBeltFrame();
 }

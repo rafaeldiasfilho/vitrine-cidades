@@ -53,7 +53,7 @@ Um protótipo **estático e clicável**, com comércios fictícios de Ibirá (SP
 
 ## Fora de escopo do protótipo
 
-Login, painel do gestor, backend, pagamento online, notificações, dados reais de comércios.
+Login, painel do gestor de verdade (o `#/painel` é só uma simulação, sem salvar nada), backend, pagamento online, notificações, dados reais de comércios.
 
 Mudança de escopo (pacote 3, 2026-12-02, pedido do dono): entram três peças de demonstração para comerciantes, sem backend:
 - "Seu comércio aqui" (`#/seu-comercio`): prévia da loja montada na hora a partir de nome, horário e três produtos; nada é salvo.

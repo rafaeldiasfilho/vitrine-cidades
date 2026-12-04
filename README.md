@@ -14,6 +14,10 @@ Este repositório tem o **protótipo clicável** usado para validar a ideia com 
 - Carrinho e mensagem de pedido pronta para o WhatsApp do comércio
 - Escala de plantão calculada automaticamente
 - Busca com comparação de preço entre farmácias
+- Botão "Compartilhar loja" e QR code da loja
+- Tela de planos (`#/planos`) com lojas de demonstração de cada plano
+- "Seu comércio aqui" (`#/seu-comercio`), painel do comerciante simulado (`#/painel`) e folheto de balcão (`#/divulgar`)
+- Pode ser adicionado à tela inicial do celular
 
 ## Rodar localmente
 Dois cliques em `prototype/index.html`. Não precisa instalar nada.
@@ -25,6 +29,10 @@ Precisa do Node.js 18 ou mais novo.
 cd prototype
 node --test tests/*.test.js
 ```
+
+O fluxo no navegador (iPhone simulado) precisa do Playwright: `node tools/smoke_flow.js`. O GitHub Actions roda os dois em todo PR.
+
+Depois de mudar arquivos em `prototype/src`, `styles` ou `data`, rode `node tools/asset_version_stamp.js` para atualizar a versão dos arquivos no `index.html`.
 
 ## Prévia do link (WhatsApp)
 Quando alguém cola o link no WhatsApp, aparece um cartão com imagem, título e descrição. Os textos e o nome ficam em `prototype/link_preview_config.json`. Para trocar o nome do produto, edite esse arquivo e rode, dentro de `prototype/`:

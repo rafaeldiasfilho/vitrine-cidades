@@ -59,13 +59,12 @@ function searchFoodProductMatches(foodBusinessList, queryText) {
   var normalizedQuery = normalizeSearchText(queryText);
   if (normalizedQuery.length < MINIMUM_SEARCH_QUERY_LENGTH) { return { code: "ERROR_QUERY_TOO_SHORT", matches: [] }; }
 
+  /* Only dish names match here: a store name match used to list every product of that store (see searchBusinessesByName). */
   var productMatches = [];
   foodBusinessList.forEach(function (foodBusiness) {
-    var businessNameMatches = normalizeSearchText(foodBusiness.businessName).indexOf(normalizedQuery) !== -1;
     (foodBusiness.menuSections || []).forEach(function (menuSection) {
       menuSection.products.forEach(function (menuProduct) {
-        var productNameMatches = normalizeSearchText(menuProduct.productName).indexOf(normalizedQuery) !== -1;
-        if (!businessNameMatches && !productNameMatches) { return; }
+        if (normalizeSearchText(menuProduct.productName).indexOf(normalizedQuery) === -1) { return; }
         productMatches.push({
           businessSlug: foodBusiness.businessSlug,
           businessName: foodBusiness.businessName,
@@ -76,7 +75,22 @@ function searchFoodProductMatches(foodBusinessList, queryText) {
   });
 
   if (productMatches.length === 0) { return { code: "SUCCESS_NO_MATCHES", matches: [] }; }
-  return { code: "SUCCESS_MATCHES_FOUND", matches: productMatches };
+  /* Sold-out dishes stay visible (people look for them) but go to the end. */
+  var availableMatches = productMatches.filter(function (productMatch) { return !productMatch.product.soldOut; });
+  var soldOutMatches = productMatches.filter(function (productMatch) { return productMatch.product.soldOut; });
+  return { code: "SUCCESS_MATCHES_FOUND", matches: availableMatches.concat(soldOutMatches) };
+}
+
+/* Stores whose name contains the query: one row per store, shown above the dishes. */
+function searchBusinessesByName(businessList, queryText) {
+  if (!Array.isArray(businessList)) { return { code: "ERROR_MISSING_BUSINESS_LIST", businesses: [] }; }
+  var normalizedQuery = normalizeSearchText(queryText);
+  if (normalizedQuery.length < MINIMUM_SEARCH_QUERY_LENGTH) { return { code: "ERROR_QUERY_TOO_SHORT", businesses: [] }; }
+  var matchedBusinesses = businessList.filter(function (business) {
+    return Boolean(business && business.businessName) && normalizeSearchText(business.businessName).indexOf(normalizedQuery) !== -1;
+  });
+  if (matchedBusinesses.length === 0) { return { code: "SUCCESS_NO_MATCHES", businesses: [] }; }
+  return { code: "SUCCESS_MATCHES_FOUND", businesses: matchedBusinesses };
 }
 
 /* Marks the cheapest place for a dish sold by two or more businesses; ties mark nothing. */
@@ -110,6 +124,7 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeSearchText: normalizeSearchText,
     searchPharmacyProductOffers: searchPharmacyProductOffers,
     searchFoodProductMatches: searchFoodProductMatches,
+    searchBusinessesByName: searchBusinessesByName,
     annotateCheapestFoodMatches: annotateCheapestFoodMatches,
     listPublicPharmacyProducts: listPublicPharmacyProducts
   };

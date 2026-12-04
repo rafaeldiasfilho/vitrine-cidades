@@ -7,7 +7,7 @@ const path = require("node:path");
 const { planOrbitDishSwap } = require("../src/plan_showcase_logic.js");
 const { isBackdropTapTooSoon } = require("../src/device_actions_logic.js");
 
-const readProjectFile = (relativePath) => fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8");
+const readProjectFile = (relativePath) => fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8").replace(/\?v=[0-9a-f]+"/g, '"');
 
 test("regression: fast taps on the dish of the day never pile dishes up", () => {
   /* Bug: the code picked the first .orbit-dish in the DOM, an already-leaving one, so the dish on show never left. */

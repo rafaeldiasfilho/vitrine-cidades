@@ -35,6 +35,13 @@ function buildWhatsappShareLinkWithoutNumber(messageText) {
   } catch (encodingError) { return { code: "ERROR_INVALID_MESSAGE_TEXT" }; }
 }
 
+/* Text the merchant (or a customer) sends to share one store; the link opens straight on its page. */
+function buildStoreShareMessage(businessName, storeLinkUrl) {
+  if (typeof businessName !== "string" || businessName.trim() === "") { return ""; }
+  if (typeof storeLinkUrl !== "string" || !/^https:\/\//.test(storeLinkUrl)) { return ""; }
+  return businessName.trim() + ": cardápio e pedido pelo WhatsApp\n" + storeLinkUrl;
+}
+
 /* The handout QR must open on a customer's phone: only a public http(s) address qualifies. Local files,
    localhost and private network addresses fall back to the public demo URL. */
 function chooseHandoutAppUrl(pageLocation, publicAppUrl) {
@@ -53,6 +60,7 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeDemoWhatsappNumber: normalizeDemoWhatsappNumber,
     maskDemoWhatsappNumber: maskDemoWhatsappNumber,
     buildDutyShareMessage: buildDutyShareMessage,
-    buildWhatsappShareLinkWithoutNumber: buildWhatsappShareLinkWithoutNumber
+    buildWhatsappShareLinkWithoutNumber: buildWhatsappShareLinkWithoutNumber,
+    buildStoreShareMessage: buildStoreShareMessage
   };
 }
