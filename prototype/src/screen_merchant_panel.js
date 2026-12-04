@@ -60,7 +60,7 @@ function renderMerchantPanelScreen(screenRootElement) {
     '<select id="panel-business-select" class="field-select">' + businessOptions + "</select></div>" +
     '<h2 class="section-heading">Acabou algum produto? Marque e pronto</h2>' +
     '<div class="business-list" style="padding:0 14px">' + buildSoldOutSwitchesHtml(business) + "</div>" +
-    '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver como o cliente vê</a></div>' +
+    '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver como o cliente vê</a> <a class="ghost-button" href="#/divulgar">Folheto com QR code</a></div>' +
     '<h2 class="section-heading">Pedidos de hoje (exemplos)</h2>' +
     '<p class="muted-text" style="margin:0 16px">Os pedidos chegam no WhatsApp do comércio, já organizados assim:</p>' +
     '<div class="whatsapp-preview-backdrop" id="panel-sample-orders">' + buildSampleOrdersHtml(business) + "</div>" +
