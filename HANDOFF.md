@@ -15,7 +15,7 @@ Os contratos de dados (Comércio, Product, Farmácia, Rodízio, Carrinho) e as r
 - `pharmacy_duty_logic.js`: `buildDutyEndDayLabel(periodEndDate)`, `findPharmacyOnDutyForDate(dutyRotation, referenceDate)`, `listUpcomingDutyPeriods(dutyRotation, fromDate, periodsCount)`, `parseIsoDateAtNoon`, `normalizeDateToNoon`, `countDaysBetweenDates`, `addDaysToDate`
 - `cart_logic.js`: `createEmptyCartState()`, `addItemToCartState(cartState, businessSlug, product, quantity, selectedAddons, noteText)`, `changeItemQuantityInCartState(cartState, itemIndex, newQuantity)`, `calculateItemTotalCents`, `calculateCartSubtotalCents`, `calculateCartTotalCents(cartState, deliveryMode, deliveryFeeCents)`, `countCartItems`, `formatPriceCentsAsBRL`
 - `order_whatsapp_message_logic.js`: `buildOrderWhatsappMessage(orderDetails)`, `buildWhatsappShareLink(whatsappNumber, messageText)`, `buildOrderItemLines`, `computeOrderItemTotalCents`, `formatOrderCentsAsBrlText`
-- `price_comparison_logic.js`: `searchPharmacyProductOffers(pharmacyBusinessList, queryText)`, `searchFoodProductMatches(foodBusinessList, queryText)`, `normalizeSearchText`
+- `price_comparison_logic.js`: `searchPharmacyProductOffers(pharmacyBusinessList, queryText)` (deixa de fora produtos com `requiresPrescription` e devolve `hiddenPrescriptionCount`), `searchFoodProductMatches(foodBusinessList, queryText)`, `normalizeSearchText`
 - `checkout_form_logic.js`: `buildPaymentOptionList(paymentMethods)` (primeira opção é o placeholder vazio), `resolveDeliveryModeForBusiness(selectedMode, business)`
 - `demo_share_logic.js`: `normalizeDemoWhatsappNumber(input)` (só celular/fixo brasileiro com DDD), `maskDemoWhatsappNumber(number)`, `buildDutyShareMessage(details)`, `buildWhatsappShareLinkWithoutNumber(text)`
 - `merchant_demo_logic.js`: `parseBrlPriceToCents(text)`, `buildPreviewBusinessFromForm(fields, allowedCategorySlugs)`, `pickSampleOrderProducts(business, count)`, `setProductSoldOutInBusiness(business, productSlug, isSoldOut)`
@@ -46,7 +46,7 @@ Modo: **leve** (um gate no fim de cada rodada de ajustes).
   - Antes de qualquer push: testes passando antes e leitura da página publicada depois (V-030).
   - Commit, push e deploy só com o OK do dono, a cada vez.
   - Nada de dados reais de comércios: tudo fictício.
-- **Próxima tarefa:** T-01 (clique do dono). Pendentes que dependem do dono: tirar remédios de receita da busca/comparação (pesquisa ANVISA), QR do folheto, nome e preços. Item novo vindo da pesquisa: tirar remédios de receita da busca e da comparação de preços (RDC 44/2009 art. 54 e RDC 96/2008, ainda não confirmado por advogado).
+- **Próxima tarefa:** T-01 (clique do dono). Pendentes que dependem do dono: QR do folheto, nome e preços. Feito em 2026-12-04: remédios de receita saem da busca e da comparação de preços (RDC 44/2009 art. 54 e RDC 96/2008, ainda não confirmado por advogado); na página de cada farmácia eles aparecem sem preço, com "fale com a farmácia".
 
 ## 5. Tarefas
 | ID | Objetivo | Arquivos (1-3) | Skill | Critério de pronto |

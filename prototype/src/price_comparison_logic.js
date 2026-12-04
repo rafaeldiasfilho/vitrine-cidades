@@ -1,5 +1,6 @@
 "use strict";
-/* Search across pharmacies (price comparison) and food menus. Pure functions. */
+/* Search across pharmacies (price comparison) and food menus. Pure functions.
+   Prescription-only medicines never appear in search or price comparison (RDC 44/2009 art. 54, RDC 96/2008). */
 
 var MINIMUM_SEARCH_QUERY_LENGTH = 2;
 
@@ -9,21 +10,22 @@ function normalizeSearchText(anyText) {
 }
 
 function searchPharmacyProductOffers(pharmacyBusinessList, queryText) {
-  if (!Array.isArray(pharmacyBusinessList)) { return { code: "ERROR_MISSING_PHARMACY_LIST", offers: [] }; }
+  if (!Array.isArray(pharmacyBusinessList)) { return { code: "ERROR_MISSING_PHARMACY_LIST", offers: [], hiddenPrescriptionCount: 0 }; }
   var normalizedQuery = normalizeSearchText(queryText);
-  if (normalizedQuery.length < MINIMUM_SEARCH_QUERY_LENGTH) { return { code: "ERROR_QUERY_TOO_SHORT", offers: [] }; }
+  if (normalizedQuery.length < MINIMUM_SEARCH_QUERY_LENGTH) { return { code: "ERROR_QUERY_TOO_SHORT", offers: [], hiddenPrescriptionCount: 0 }; }
 
   var matchedOffers = [];
+  var hiddenPrescriptionCount = 0;
   pharmacyBusinessList.forEach(function (pharmacyBusiness) {
     (pharmacyBusiness.pharmacyProducts || []).forEach(function (pharmacyProduct) {
       if (normalizeSearchText(pharmacyProduct.productName).indexOf(normalizedQuery) === -1) { return; }
+      if (pharmacyProduct.requiresPrescription) { hiddenPrescriptionCount += 1; return; }
       matchedOffers.push({
         pharmacySlug: pharmacyBusiness.businessSlug,
         pharmacyName: pharmacyBusiness.businessName,
         productName: pharmacyProduct.productName,
         priceCents: pharmacyProduct.priceCents,
         quoteOnly: Boolean(pharmacyProduct.quoteOnly),
-        requiresPrescription: Boolean(pharmacyProduct.requiresPrescription),
         priceUpdatedOn: pharmacyProduct.priceUpdatedOn
       });
     });
@@ -40,8 +42,8 @@ function searchPharmacyProductOffers(pharmacyBusinessList, queryText) {
     return offerA.priceCents - offerB.priceCents;
   });
 
-  if (matchedOffers.length === 0) { return { code: "SUCCESS_NO_OFFERS", offers: [] }; }
-  return { code: "SUCCESS_OFFERS_FOUND", offers: matchedOffers };
+  if (matchedOffers.length === 0) { return { code: "SUCCESS_NO_OFFERS", offers: [], hiddenPrescriptionCount: hiddenPrescriptionCount }; }
+  return { code: "SUCCESS_OFFERS_FOUND", offers: matchedOffers, hiddenPrescriptionCount: hiddenPrescriptionCount };
 }
 
 function searchFoodProductMatches(foodBusinessList, queryText) {

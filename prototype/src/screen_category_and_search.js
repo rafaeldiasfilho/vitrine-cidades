@@ -22,8 +22,7 @@ function buildPharmacyOffersHtml(pharmacyOffers) {
     var priceHtml = offer.quoteOnly
       ? '<span class="info-tag">sob orçamento</span>'
       : (Number.isInteger(offer.priceCents) ? "<strong>" + formatPriceCentsAsBRL(offer.priceCents) + "</strong>" : '<span class="muted-text">preço indisponível</span>');
-    var prescriptionTag = offer.requiresPrescription ? ' <span class="info-tag tag-prescription">exige receita</span>' : "";
-    return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(offer.productName) + prescriptionTag +
+    return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(offer.productName) +
       '<span class="price-updated-note">' + escapeHtmlText(offer.pharmacyName) + " — atualizado em " + formatIsoDateAsPt(offer.priceUpdatedOn) + "</span></span>" +
       "<span>" + priceHtml + "</span></div>";
   }).join("");
@@ -51,6 +50,10 @@ function buildSearchResultsHtml(queryText) {
   var resultsHtml = "";
   if (foodSearch.matches.length > 0) { resultsHtml += buildFoodMatchesHtml(foodSearch.matches); }
   if (pharmacySearch.offers.length > 0) { resultsHtml += buildPharmacyOffersHtml(pharmacySearch.offers); }
+  if (pharmacySearch.hiddenPrescriptionCount > 0) {
+    resultsHtml += '<div class="demo-footer-note">Remédios que exigem receita não aparecem na busca nem na comparação de preços. ' +
+      "Fale direto com a farmácia.</div>";
+  }
   if (resultsHtml === "") {
     return '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🔍</div>Nada encontrado com esse nome.<br>Tente outra palavra, ou navegue pelas categorias no início.</div>';
   }

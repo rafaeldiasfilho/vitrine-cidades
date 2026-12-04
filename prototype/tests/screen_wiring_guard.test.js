@@ -123,3 +123,21 @@ test("duty share always marks the text as a demo", () => {
 test("merchant panel builds sample orders from all available products", () => {
   assert.match(readProjectFile("src/screen_merchant_panel.js"), /pickSampleOrderProducts\(business, 2\)/);
 });
+
+// 2026-12-04, regra de receita (RDC 44/2009 e RDC 96/2008): a tela de busca não mostra remédio de receita
+// nem a tag "exige receita"; quando algum foi ocultado, mostra um aviso neutro para falar com a farmácia.
+test("prescription rule: search screen drops the prescription tag and explains hidden prescription products", () => {
+  const searchSource = readProjectFile("src/screen_category_and_search.js");
+  assert.doesNotMatch(searchSource, /tag-prescription/);
+  assert.doesNotMatch(searchSource, /offer\.requiresPrescription/);
+  assert.match(searchSource, /hiddenPrescriptionCount > 0/);
+  assert.match(searchSource, /exigem receita não aparecem na busca/);
+});
+
+// 2026-12-04, regra de receita na página da farmácia: o preço de remédio de receita não aparece,
+// senão dava para comparar abrindo duas farmácias. O item continua listado, sem preço.
+test("prescription rule: pharmacy page lists prescription products without a price", () => {
+  const pageSource = readProjectFile("src/screen_business_page.js");
+  assert.match(pageSource, /if \(pharmacyProduct\.requiresPrescription\) \{/);
+  assert.match(pageSource, /fale com a farmácia/);
+});

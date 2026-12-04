@@ -23,7 +23,7 @@ Um protótipo **estático e clicável**, com comércios fictícios de Ibirá (SP
 3. Página do comércio: capa, horários, entrega/retirada, formas de pagamento, cardápio por seções.
 4. Produto com adicionais, quantidade e observação.
 5. Carrinho → dados do pedido → **mensagem de WhatsApp gerada e exibida**. O número do comércio é fictício e nunca é usado; desde o pacote 3, a mensagem pode ser enviada para um número de teste digitado pelo apresentador.
-6. Busca por produto, com comparação de preço entre farmácias (menor primeiro, com data da última atualização).
+6. Busca por produto, com comparação de preço entre farmácias (menor primeiro, com data da última atualização). Remédios que exigem receita não aparecem na busca nem na comparação.
 7. Tela de plantão: hoje, amanhã e próximas semanas, calculadas por rodízio automático.
 8. Produtos especiais: "sob encomenda" (comida caseira), "sob orçamento" (manipulados), "exige receita", "esgotado hoje".
 
@@ -34,7 +34,7 @@ Um protótipo **estático e clicável**, com comércios fictícios de Ibirá (SP
 - **Carrinho**: itens de **um comércio por vez**; trocar de comércio pede confirmação e esvazia.
 - **Total** = soma de (preço + adicionais) × quantidade + taxa de entrega (só quando for entrega).
 - **Mensagem de pedido**: nome do comércio, itens com adicionais, entrega ou retirada, endereço (se entrega), pagamento, total, nome do cliente, observações. Formato de WhatsApp (negrito com `*`).
-- **Comparação de preço**: busca por nome (ignorando acento e maiúsculas), ordenada do menor preço; "sob orçamento" aparece por último, sem preço.
+- **Comparação de preço**: busca por nome (ignorando acento e maiúsculas), ordenada do menor preço; "sob orçamento" aparece por último, sem preço. Produto com `requiresPrescription` fica fora da busca e da comparação (RDC 44/2009 art. 54 e RDC 96/2008, ainda sem parecer jurídico); quando algum foi ocultado, a busca mostra um aviso neutro para falar com a farmácia.
 
 ## Caminhos infelizes (obrigatórios no protótipo)
 

@@ -42,11 +42,14 @@ function buildMenuSectionsHtml(business) {
 
 function buildPharmacyProductsHtml(business) {
   var productRows = business.pharmacyProducts.map(function (pharmacyProduct) {
+    if (pharmacyProduct.requiresPrescription) {
+      return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(pharmacyProduct.productName) +
+        ' <span class="info-tag tag-prescription">exige receita</span></span><span class="muted-text">fale com a farmácia</span></div>';
+    }
     var priceHtml = pharmacyProduct.quoteOnly
       ? '<button class="ghost-button" data-quote-only="1">Pedir orçamento</button>'
       : (Number.isInteger(pharmacyProduct.priceCents) ? "<strong>" + formatPriceCentsAsBRL(pharmacyProduct.priceCents) + "</strong>" : '<span class="muted-text">preço indisponível</span>');
-    var prescriptionTag = pharmacyProduct.requiresPrescription ? ' <span class="info-tag tag-prescription">exige receita</span>' : "";
-    return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(pharmacyProduct.productName) + prescriptionTag +
+    return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(pharmacyProduct.productName) +
       '<span class="price-updated-note">preço atualizado em ' + formatIsoDateAsPt(pharmacyProduct.priceUpdatedOn) + "</span></span><span>" + priceHtml + "</span></div>";
   }).join("");
   return '<h2 class="section-heading">Preços desta farmácia</h2><div class="business-list">' + productRows + "</div>" +

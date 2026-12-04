@@ -115,3 +115,51 @@ test("bug sold-out dish marked as cheapest: sold-out products are left out of th
   assert.deepEqual(annotated.map((match) => Boolean(match.isCheapest)), [false, false, true]);
   assert.equal(annotated[2].placesCount, 2);
 });
+
+// 2026-12-04, regra (RDC 44/2009 art. 54 e RDC 96/2008): remédio que exige receita não pode aparecer
+// na busca nem na comparação de preços. Antes, a amoxicilina aparecia com preço e a tag "exige receita".
+const PHARMACIES_WITH_PRESCRIPTION = [
+  { businessSlug: "a", businessName: "A", pharmacyProducts: [
+    { productName: "Amoxicilina 500 mg", priceCents: 2590, requiresPrescription: true, priceUpdatedOn: "2026-11-08" },
+    { productName: "Dipirona 500 mg", priceCents: 850, priceUpdatedOn: "2026-11-08" },
+    { productName: "Dipirona injetável", priceCents: 1200, requiresPrescription: true, priceUpdatedOn: "2026-11-08" }
+  ] },
+  { businessSlug: "b", businessName: "B", pharmacyProducts: [
+    { productName: "Amoxicilina 500 mg", priceCents: 2440, requiresPrescription: true, priceUpdatedOn: "2026-11-09" }
+  ] }
+];
+
+test("prescription rule: prescription-only products never come back as offers", () => {
+  const searchResult = searchPharmacyProductOffers(PHARMACIES_WITH_PRESCRIPTION, "dipirona");
+  assert.equal(searchResult.code, "SUCCESS_OFFERS_FOUND");
+  assert.deepEqual(searchResult.offers.map((offer) => offer.productName), ["Dipirona 500 mg"]);
+  assert.ok(searchResult.offers.every((offer) => !("requiresPrescription" in offer) || offer.requiresPrescription === false));
+});
+
+test("prescription rule: a query that only matches prescription products returns no offers and counts the hidden ones", () => {
+  const searchResult = searchPharmacyProductOffers(PHARMACIES_WITH_PRESCRIPTION, "amoxicilina");
+  assert.equal(searchResult.code, "SUCCESS_NO_OFFERS");
+  assert.deepEqual(searchResult.offers, []);
+  assert.equal(searchResult.hiddenPrescriptionCount, 2);
+  assert.equal(searchPharmacyProductOffers(PHARMACIES_WITH_PRESCRIPTION, "dipirona").hiddenPrescriptionCount, 1);
+  assert.equal(searchPharmacyProductOffers(SAMPLE_PHARMACIES, "dipirona").hiddenPrescriptionCount, 0);
+});
+
+test("prescription rule: the demo pharmacy data never shows amoxicilina in search", () => {
+  const vm = require("node:vm");
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dataContext = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "data", "demo_pharmacy_data.js"), "utf8"), dataContext);
+  const prescriptionProducts = dataContext.DEMO_PHARMACIES.flatMap((pharmacy) => pharmacy.pharmacyProducts).filter((product) => product.requiresPrescription);
+  assert.ok(prescriptionProducts.length > 0, "demo data should keep at least one prescription product to exercise the rule");
+  for (const product of prescriptionProducts) {
+    const searchResult = searchPharmacyProductOffers(dataContext.DEMO_PHARMACIES, product.productName);
+    assert.ok(searchResult.offers.every((offer) => offer.productName !== product.productName), product.productName);
+  }
+});
+
+test("prescription rule: error results also carry hiddenPrescriptionCount as zero", () => {
+  assert.equal(searchPharmacyProductOffers(null, "dipirona").hiddenPrescriptionCount, 0);
+  assert.equal(searchPharmacyProductOffers(PHARMACIES_WITH_PRESCRIPTION, "a").hiddenPrescriptionCount, 0);
+});
