@@ -26,6 +26,15 @@ cd prototype
 node --test tests/*.test.js
 ```
 
+## Prévia do link (WhatsApp)
+Quando alguém cola o link no WhatsApp, aparece um cartão com imagem, título e descrição. Os textos e o nome ficam em `prototype/link_preview_config.json`. Para trocar o nome do produto, edite esse arquivo e rode, dentro de `prototype/`:
+
+```bash
+node tools/link_preview_sync.js --image
+```
+
+Sem `--image`, só reescreve as tags dos dois `index.html`. Com `--image`, também refaz a imagem e os ícones em `prototype/assets/` (precisa do Playwright). O WhatsApp guarda a prévia de um link por um tempo, então a mudança pode demorar para aparecer em conversas antigas.
+
 ## Documentação
 - [PRD](prototype/docs/PRD.md): objetivo, regras de negócio e caminhos de erro
 - [TECH_SPEC](prototype/docs/TECH_SPEC.md): stack, estrutura de pastas e contratos de dados
