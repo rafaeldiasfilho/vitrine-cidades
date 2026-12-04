@@ -158,6 +158,19 @@ function focusScreenHeading(screenRootElement) {
   headingElement.focus({ preventScroll: true });
 }
 
+/* The frame scrolls on a computer; on a phone the whole page does (see styles_base.css). */
+function readAppScrollRoot() {
+  var screenElement = document.querySelector(".phone-screen");
+  if (screenElement && /auto|scroll/.test(getComputedStyle(screenElement).overflowY)) { return screenElement; }
+  return null;
+}
+
+function scrollAppToTop() {
+  var screenElement = document.querySelector(".phone-screen");
+  if (screenElement) { screenElement.scrollTop = 0; }
+  window.scrollTo(0, 0);
+}
+
 function renderCurrentRoute(routeChangeEvent) {
   var screenRootElement = document.getElementById("screen-root");
   var parsedRoute = parseRouteFromHash(window.location.hash);
@@ -178,7 +191,7 @@ function renderCurrentRoute(routeChangeEvent) {
   else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement); markActiveNavigationTab("cart"); }
   else { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
 
-  document.querySelector(".phone-screen").scrollTop = 0;
+  scrollAppToTop();
   updateCartBadgeCount();
   if (routeChangeEvent && routeChangeEvent.type === "hashchange") { focusScreenHeading(screenRootElement); }
 }

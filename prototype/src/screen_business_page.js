@@ -72,7 +72,6 @@ function wireMenuSectionTabs(screenRootElement) {
   var tabsElement = screenRootElement.querySelector(".menu-section-tabs");
   if (!tabsElement) { return; }
   var pillElement = tabsElement.querySelector(".menu-section-tabs-pill");
-  var scrollElement = document.querySelector(".phone-screen");
   var tabButtons = Array.prototype.slice.call(tabsElement.querySelectorAll(".menu-section-tab"));
   function markActiveTab(activeIndex) {
     tabButtons.forEach(function (tabButton, tabIndex) {
@@ -101,7 +100,7 @@ function wireMenuSectionTabs(screenRootElement) {
       if (!observedEntry.isIntersecting) { return; }
       markActiveTab(Number(observedEntry.target.id.replace("menu-section-", "")));
     });
-  }, { root: scrollElement, rootMargin: "-90px 0px -65% 0px" });
+  }, { root: readAppScrollRoot(), rootMargin: "-90px 0px -65% 0px" });
   screenRootElement.querySelectorAll(".menu-section").forEach(function (sectionElement) { sectionObserver.observe(sectionElement); });
 }
 
