@@ -320,7 +320,7 @@ function openKaitenDishDialog(business, beltDish, plateIndex, plateTotal, plateE
       if (!dialogElement.isConnected) { return; }
       dismissDialog();
       bumpCartTab();
-      showToastMessage("Adicionado. O carrinho está na aba de baixo.");
+      showToastMessage(buildItemAddedToastText(readIsDesktopLayout()));
     });
   });
 }

@@ -168,9 +168,12 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   var openStatus = getBusinessOpenStatusNow(business);
   var isPharmacyBusiness = Array.isArray(business.pharmacyProducts);
   var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
-  screenRootElement.innerHTML = '<div class="business-plan-scope ' + planClassNames + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
+  /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
+  screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
     (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) +
-      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>') + "</div>";
+      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>') + "</div>" +
+    (isPharmacyBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
+  wireDesktopCartPanel(screenRootElement);
 
   wireMenuSectionTabs(screenRootElement);
   wireStoreShareButton(screenRootElement, business);
@@ -308,7 +311,7 @@ function openProductSheet(business, menuProduct) {
       if (!sheetOverlayElement.isConnected) { return; } /* the person left the store while the button confirmed */
       closeProductSheet();
       bumpCartTab();
-      showToastMessage("Adicionado. O carrinho está na aba de baixo.");
+      showToastMessage(buildItemAddedToastText(readIsDesktopLayout()));
     });
   });
 }

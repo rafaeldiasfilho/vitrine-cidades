@@ -1,0 +1,203 @@
+/* Computer layout (2026-12-04). Phones never read anything below the first two rules: everything else is inside
+   one media query, and its width is DESKTOP_LAYOUT_MIN_WIDTH_PX in src/desktop_layout_logic.js (a test checks both).
+   Idea: the app stops being a phone in a frame and becomes the town's main street seen from the pavement. The
+   navigation hangs on top under a striped awning valance; the store's order slip (comanda) stays pinned beside the
+   menu, and the menu spreads into a grid of price-tagged products. */
+
+/* Pieces that only exist on a computer, and wrappers that must not change the phone layout. */
+.desktop-only, .desktop-cart-panel { display: none; }
+.checkout-layout, .checkout-main, .checkout-side, .business-layout { display: contents; }
+
+@media (min-width: 960px) {
+  :root { --desktop-content-width: 1180px; --desktop-gutter: 32px; --side-slip-width: 340px; }
+  body { overflow-x: clip; }
+  /* Bug guard: with a window open, overflow hidden on body and .phone-screen made them the scroller and the sticky top bar and order
+     slip jumped back to the top of the page. Only the page (html) stops scrolling here. */
+  body.sheet-open { overflow: visible; overflow-x: clip; }
+  body.sheet-open .phone-screen { overflow: visible; }
+  .desktop-only { display: revert; }
+  .phone-only-text { display: none; }
+
+  /* No phone frame: the page itself scrolls (readAppScrollRoot() then returns null, like on a phone). */
+  .page-backdrop { display: block; min-height: 100vh; padding: 0; }
+  .phone-shell { max-width: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; background: var(--paper); }
+  .phone-screen { height: auto; min-height: 100vh; overflow: visible; overscroll-behavior: auto; }
+  #screen-root { width: min(var(--desktop-content-width), 100% - 2 * var(--desktop-gutter)); margin: 0 auto; padding-bottom: var(--space-6); }
+  .backdrop-caption { max-width: none; margin: 0; padding: var(--space-5) var(--desktop-gutter) var(--space-6); background: var(--paper); border-top: 1px solid var(--line); }
+
+  /* Top bar: the bottom tabs move up, next to the town name and a search field, under a striped valance. */
+  .bottom-navigation {
+    order: -1; position: sticky; top: 0; bottom: auto; z-index: 40; align-items: center; gap: var(--space-2);
+    padding: 22px max(var(--desktop-gutter), (100% - var(--desktop-content-width)) / 2) 12px;
+    border-top: 0; border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px rgba(20, 33, 26, 0.06);
+  }
+  .bottom-navigation::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px;
+    background: repeating-linear-gradient(90deg, var(--awning) 0 22px, var(--stripe-light) 22px 44px);
+  }
+  .bottom-navigation::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 6px; pointer-events: none;
+    background: radial-gradient(circle at 11px 0, var(--awning) 5.5px, transparent 6px) 0 0 / 44px 6px repeat-x;
+  }
+  .nav-pill { display: none; }
+  .nav-brand {
+    flex: none; margin-right: var(--space-3); font-family: var(--font-display); font-stretch: var(--sign-stretch);
+    font-size: 24px; font-weight: 800; letter-spacing: -0.2px; color: var(--accent-text); white-space: nowrap;
+  }
+  .nav-search { flex: 1 1 280px; min-width: 200px; max-width: 420px; display: flex; margin-right: auto; position: relative; }
+  .nav-search-input {
+    width: 100%; min-height: 44px; padding: 8px 48px 8px 16px; border: 1px solid var(--field-line); border-radius: var(--radius-pill);
+    background: var(--paper); color: var(--ink); font: inherit; font-size: var(--text-body);
+  }
+  .nav-search-input::placeholder { color: var(--ink-soft); }
+  .nav-search-button {
+    position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; border: 0; border-radius: 50%;
+    background: var(--awning); color: var(--on-awning); display: inline-flex; align-items: center; justify-content: center;
+  }
+  .nav-search-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .nav-tab {
+    flex: none; flex-direction: row; gap: 6px; padding: 8px 14px; min-height: 44px; align-items: center;
+    font-size: var(--text-body); border-radius: var(--radius-pill);
+  }
+  .nav-tab svg, .bottom-navigation.nav-pill-ready .nav-tab[aria-current="page"] svg { width: 22px; height: 22px; padding: 0; background: transparent; }
+  .nav-tab[aria-current="page"] { background: var(--nav-active-bg); color: var(--accent-text); }
+  .nav-tab:hover { color: var(--ink); background: var(--notice-bg); }
+  .nav-tab[aria-current="page"]:hover { background: var(--nav-active-bg); }
+  .nav-cart-badge { position: static; margin-left: 2px; order: 3; }
+  .nav-merchant-link {
+    flex: none; margin-left: var(--space-2); padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center;
+    border: 1px solid var(--field-line); border-radius: var(--radius-pill); font-weight: 700; color: var(--ink); white-space: nowrap;
+  }
+  .nav-merchant-link:hover { background: var(--card); border-color: var(--ink); }
+  .nav-merchant-link[aria-current="page"] { background: var(--awning); border-color: var(--awning); color: var(--on-awning); }
+
+  /* Inner pages: the valance is already on the top bar, so the thin awning strip goes. */
+  .screen-header { padding: var(--space-5) 0 var(--space-3); }
+  .screen-header::before, .screen-header::after { display: none; }
+  .screen-title { font-size: 32px; }
+  .section-heading { font-size: 24px; margin: var(--space-6) 0 var(--space-4); }
+  .home-content > .section-heading, .menu-section .section-heading { margin-left: 0; margin-right: 0; }
+  .demo-footer-note { padding-left: 0; padding-right: 0; }
+  .empty-state { margin-left: 0; margin-right: 0; }
+
+  /* Narrow screens read better as a column in the middle of the page. The owner dashboard (painel, dono) keeps the full width. */
+  #screen-root[data-route-name="farmacias"], #screen-root[data-route-name="pedido-gerado"], #screen-root[data-route-name="seu-comercio"],
+  #screen-root[data-route-name="divulgar"] { width: min(760px, 100% - 2 * var(--desktop-gutter)); }
+  #screen-root[data-route-name="planos"] { width: min(980px, 100% - 2 * var(--desktop-gutter)); }
+
+  /* Home: the awning runs the full width of the window; below it, the street in a grid. */
+  .home-awning {
+    margin: 0 calc(50% - 50vw); padding: 56px max(var(--desktop-gutter), (100vw - var(--desktop-content-width)) / 2) 52px;
+    display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: var(--space-6);
+  }
+  .home-city-name { font-size: 56px; letter-spacing: -1px; font-stretch: var(--sign-stretch); }
+  .home-awning-subtitle { font-size: 20px; grid-column: 1; }
+  .awning-merchant-link { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 0 20px; border: 2px solid var(--on-awning); border-radius: var(--radius-pill); font-weight: 700; }
+  .home-content { padding-top: var(--space-6); }
+  .duty-banner { margin: 0; padding: 16px 20px; }
+  .category-grid { margin: 0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-4); }
+  .category-tile:last-child:nth-child(odd) { grid-column: auto; }
+  .category-tile { min-height: 84px; font-size: 18px; }
+  .category-tile:hover { border-color: var(--ink); }
+  .open-now-line { margin: 0 calc(-1 * var(--space-4)); }
+  .storefront-street { margin: 0; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-5); }
+  .storefront { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .storefront:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20, 33, 26, 0.12); }
+  .merchant-links { margin: 0; }
+  .search-input-wrap, .notice-board { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  .notice-board { padding: var(--space-5); }
+  .search-input-wrap { max-width: 640px; }
+
+  /* Store page: menu on the left, the order slip pinned on the right while the menu scrolls. */
+  .business-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-slip-width); gap: var(--space-6); align-items: start; padding-top: var(--space-5); }
+  .business-layout:not(:has(.desktop-cart-panel)) { grid-template-columns: minmax(0, 860px); justify-content: center; }
+  .business-plan-scope { min-width: 0; }
+  .business-cover { height: 280px; border-radius: var(--radius-card); }
+  .facade-awning { height: 48px; }
+  .facade-signboard { left: 50%; right: auto; transform: translateX(-50%); width: min(560px, 100% - 300px); top: 78px; font-size: 26px; padding: 8px 16px 9px; }
+  .business-cover .back-button { top: 76px; left: 20px; }
+  .facade-window { left: 40px; width: 150px; height: 122px; font-size: 58px; }
+  .business-cover .door-sign { top: 118px; right: 40px; }
+  .business-head, .payment-chip-row, .store-share-row { padding-left: 0; padding-right: 0; }
+  .business-head .screen-title { font-size: 36px; }
+  .store-facts { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; column-gap: var(--space-5); }
+  .closed-notice, .plan-showcase, .plan-tools, .plan-demo-band { margin-left: 0; margin-right: 0; }
+  /* The slip beside the menu already says how to order; the phone's "toque" hint and the repeated demo line go. */
+  .business-layout:has(.desktop-cart-panel) .business-plan-scope > .demo-footer-note:last-child, .home-content > .demo-footer-note:last-child { display: none; }
+  .menu-section-tabs { top: var(--nav-height); margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  .menu-section { scroll-margin-top: calc(var(--nav-height) + 72px); }
+  /* The menu list becomes a grid of product cards, two per row. */
+  .menu-section .business-list { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); background: none; border: 0; overflow: visible; }
+  .menu-section .menu-product-row, .menu-section .menu-product-row + .menu-product-row {
+    height: 100%; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 16px; transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .menu-section .menu-product-row:not(.product-sold-out):hover { border-color: var(--paint); transform: translateY(-2px); }
+  .menu-product-emoji { width: 64px; height: 64px; font-size: 34px; }
+  /* Rows with a zoom picture (holofote): the card is the whole item, picture and text together. */
+  .menu-section .menu-product-item, .menu-section .menu-product-item + .menu-product-item {
+    height: 100%; border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .menu-section .menu-product-item:not(.product-sold-out):hover { border-color: var(--paint); transform: translateY(-2px); }
+  .menu-section .menu-product-item .menu-product-zoom { margin: 16px 0 16px 16px; }
+  .menu-section .menu-product-item .menu-product-row, .menu-section .menu-product-item .menu-product-row:hover { height: auto; border: 0; border-radius: 0; padding: 16px 16px 16px 12px; transform: none; }
+  .business-plan-scope > .business-list { margin-left: 0; margin-right: 0; }
+
+  /* The order slip: the comanda from the cart, pinned under the top bar. */
+  .desktop-cart-panel { display: block; position: sticky; top: calc(var(--nav-height) + var(--space-4)); }
+  .side-cart-slip {
+    position: relative; padding: 22px 20px 20px; color: var(--tag-paper-ink); background-color: var(--tag-paper);
+    background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(20, 33, 26, 0.10) 27px 28px);
+    border-radius: 0 0 var(--radius-card) var(--radius-card); box-shadow: 0 10px 28px rgba(20, 33, 26, 0.14);
+    max-height: calc(100vh - var(--nav-height) - 48px); overflow-y: auto;
+  }
+  .side-cart-slip::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -7px; height: 8px;
+    background: linear-gradient(-45deg, var(--tag-paper) 5px, transparent 0) 0 0 / 12px 8px repeat-x, linear-gradient(45deg, var(--tag-paper) 5px, transparent 0) 0 0 / 12px 8px repeat-x;
+  }
+  .side-cart-title { font-size: 22px; font-weight: 800; margin-bottom: var(--space-2); }
+  .side-cart-title:focus { outline: none; }
+  .side-cart-empty { margin: 0 0 var(--space-3); line-height: 1.55; }
+  .side-cart-lines { list-style: none; margin: 0; padding: 0; }
+  .side-cart-line { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-3); padding: var(--space-3) 0; border-bottom: 1px dashed rgba(20, 33, 26, 0.25); }
+  .side-cart-line .muted-text { color: inherit; opacity: 0.75; font-size: var(--text-small); }
+  .side-cart-line-total { white-space: nowrap; }
+  .side-cart-stepper { grid-column: 1 / -1; justify-self: start; background: var(--card); color: var(--ink); }
+  .side-cart-stepper button { width: 36px; height: 36px; }
+  .side-cart-subtotal { display: flex; justify-content: space-between; padding-top: var(--space-3); font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+  .side-cart-note { margin: var(--space-1) 0 var(--space-3); font-size: var(--text-small); opacity: 0.8; }
+  .side-cart-wide { width: 100%; margin: var(--space-2) 0 0; }
+  .side-cart-slip .ghost-button.side-cart-wide { display: flex; }
+
+  /* Cart: items and form on the left; the slip with the total and the button on the right. */
+  #screen-root[data-route-name="carrinho"] .screen-header + .closed-notice { margin: 0 0 var(--space-4); }
+  .checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-6); align-items: start; }
+  .checkout-main { display: block; min-width: 0; }
+  .checkout-main .section-heading { margin-left: 0 !important; }
+  .checkout-main .business-list, .checkout-main .field-group, .checkout-main .segmented-control, .checkout-main .privacy-notice-text { margin-left: 0; margin-right: 0; }
+  .checkout-main .field-group { max-width: 560px; }
+  .checkout-side { display: block; position: sticky; top: calc(var(--nav-height) + var(--space-5)); }
+  .checkout-side .totals-box { margin: var(--space-4) 0 0; border-radius: 0; }
+  .checkout-side .totals-box .totals-grand { display: none; } /* the footer right below already shows the total */
+  .checkout-footer { position: static; margin: 0; padding: 16px 14px; background: var(--tag-paper); color: var(--tag-paper-ink); border-top: 1px dashed rgba(20, 33, 26, 0.25); box-shadow: 0 10px 28px rgba(20, 33, 26, 0.14); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+  .checkout-side .demo-footer-note { order: 3; }
+  .checkout-side { display: flex; flex-direction: column; }
+
+  /* The product sheet opens as a window in the middle, not from the bottom edge. */
+  .sheet-overlay { align-items: center; }
+  .product-sheet { max-width: 520px; border-radius: 20px; padding: 24px; max-height: 88vh; overflow-y: auto; }
+
+  .toast-message { bottom: 28px; }
+  html { scroll-padding-top: calc(var(--nav-height) + 16px); scroll-padding-bottom: 0; }
+}
+
+/* Small laptop windows: the search field already does what the "Buscar" tab does, so the tab gives it room. */
+@media (min-width: 960px) and (max-width: 1179px) {
+  .nav-tab[data-route-name="search"] { display: none; }
+  .nav-brand { font-size: 21px; margin-right: 0; }
+  .nav-tab { padding: 8px 10px; }
+}
+
+@media (min-width: 960px) and (prefers-reduced-motion: reduce) {
+  .storefront, .menu-section .menu-product-row, .menu-section .menu-product-item { transition: none; }
+  .storefront:hover, .menu-section .menu-product-row:not(.product-sold-out):hover, .menu-section .menu-product-item:not(.product-sold-out):hover { transform: none; }
+}
