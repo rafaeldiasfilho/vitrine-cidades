@@ -57,6 +57,14 @@
   --tile-homemade-line: #F0C6D1;
   --tile-icecream-bg: #DCEFE2;
   --tile-icecream-line: #BFE0CA;
+  --belt: #4A5057;
+  --belt-side: #2E3237;
+  --belt-seam: #6B727A;
+  --belt-rail: #C8CDD2;
+  --belt-island: #E3C9A4;
+  --plate-face: #FFFFFF;
+  --tile-japanese-bg: #FBE3DC;
+  --tile-japanese-line: #F0C2B6;
   --tile-pharmacy-bg: #DDE9F6;
   --tile-pharmacy-line: #C3D6EE;
   --space-1: 4px;
@@ -215,6 +223,8 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
     --tile-snack-bg: #3A3010; --tile-snack-line: #53461C;
     --tile-homemade-bg: #3A2027; --tile-homemade-line: #563440;
     --tile-icecream-bg: #173A27; --tile-icecream-line: #25553A;
+    --tile-japanese-bg: #3D1F1B; --tile-japanese-line: #5A2E28;
+    --belt: #2A2F33; --belt-side: #15181B; --belt-seam: #3D4348; --belt-rail: #7C848B; --belt-island: #4A3A28; --plate-face: #F1EEE8;
     --tile-pharmacy-bg: #1B2A3D; --tile-pharmacy-line: #2C4060;
   }
 }
@@ -234,5 +244,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
     --tile-snack-bg: #3A3010; --tile-snack-line: #53461C;
     --tile-homemade-bg: #3A2027; --tile-homemade-line: #563440;
     --tile-icecream-bg: #173A27; --tile-icecream-line: #25553A;
+    --tile-japanese-bg: #3D1F1B; --tile-japanese-line: #5A2E28;
+    --belt: #2A2F33; --belt-side: #15181B; --belt-seam: #3D4348; --belt-rail: #7C848B; --belt-island: #4A3A28; --plate-face: #F1EEE8;
     --tile-pharmacy-bg: #1B2A3D; --tile-pharmacy-line: #2C4060;
 }

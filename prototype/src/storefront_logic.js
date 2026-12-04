@@ -8,13 +8,15 @@ var FACADE_PAINT_COLORS = {
   turquesa: "#12697A",
   anil: "#2B4A96",
   bandeira: "#17603A",
-  quaresmeira: "#6B3A8C"
+  quaresmeira: "#6B3A8C",
+  laca: "#A32A2A"
 };
 
 var FACADE_PAINT_BY_CATEGORY = {
   "lanchonetes": "zarcao",
   "comida-caseira": "vinho",
   "sorveterias": "turquesa",
+  "japonesa": "laca",
   "farmacias": "bandeira"
 };
 

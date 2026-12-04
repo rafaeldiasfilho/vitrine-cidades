@@ -7,6 +7,7 @@
 var DEMO_PHARMACIES = [
   {
     businessSlug: "farmacia-central-demo",
+    merchantPlan: "plus",
     businessName: "Farmácia Central",
     categorySlug: "farmacias",
     shortDescription: "Medicamentos, manipulação e entrega em casa",

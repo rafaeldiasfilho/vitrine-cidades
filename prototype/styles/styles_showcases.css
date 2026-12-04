@@ -1,0 +1,153 @@
+/* Plan showcases on the store page (demo stores per plan). Static layout here; movement lives in
+   styles_motion.css or in JS that checks prefers-reduced-motion first. */
+.plan-showcase { margin: var(--space-4) var(--space-4) 0; padding: var(--space-3); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.plan-showcase .section-heading { margin: 0; }
+.showcase-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.showcase-chip {
+  min-height: 40px; padding: 0 var(--space-3); border-radius: 999px; border: 1px solid var(--line); background: var(--paper);
+  color: var(--ink); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer;
+}
+.showcase-chip:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.plan-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--paint); color: var(--on-paint); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: middle; }
+
+/* Sushi belt (kaiten) */
+.kaiten-stage { isolation: isolate; position: relative; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.kaiten-belt { position: absolute; inset: 0; display: block; }
+.kaiten-belt-side { fill: var(--belt-side); }
+.kaiten-belt-body { fill: var(--belt); }
+.kaiten-belt-seams { fill: none; stroke: var(--belt-seam); stroke-linecap: butt; opacity: .7; }
+.kaiten-belt-rail { fill: none; stroke: var(--belt-rail); stroke-width: 2.5px; }
+.kaiten-island { fill: var(--belt-island); }
+.kaiten-plate {
+  --plate-color: #2E7D4F;
+  position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 72%; -webkit-tap-highlight-color: transparent;
+}
+.kaiten-plate:focus-visible { outline: none; }
+.kaiten-plate:focus-visible .kaiten-plate-dish { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.kaiten-plate-lift { position: absolute; inset: 0; display: block; }
+.kaiten-plate-dish {
+  position: absolute; left: 4%; right: 4%; bottom: 14%; height: 34%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 45%, var(--plate-face) 52%, var(--plate-color) 54%, var(--plate-color) 100%);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--plate-color) 70%, #000), 0 6px 8px rgba(0, 0, 0, .28);
+}
+.kaiten-plate-food { position: absolute; left: 0; right: 0; bottom: 26%; text-align: center; line-height: 1; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .25)); }
+.kaiten-plate.is-back-lane .kaiten-plate-food { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)) brightness(.9); }
+.kaiten-plate.is-lifted .kaiten-plate-lift { transform: translateY(-18%) scale(1.12); }
+.kaiten-caption { margin: var(--space-2) 0 0; font-weight: 700; text-align: center; min-height: 1.4em; }
+.kaiten-legend { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-3); margin: 0; padding: 0; font-size: var(--text-small); color: var(--ink-soft); }
+.kaiten-legend-title { margin: var(--space-3) 0 var(--space-1); padding-top: var(--space-2); border-top: 1px dashed var(--line); font-size: var(--text-small); font-weight: 700; color: var(--ink-soft); }
+.kaiten-legend-item { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.kaiten-legend-dot { width: 14px; height: 9px; border-radius: 50%; border: 3px solid var(--plate-color); background: var(--plate-face); box-sizing: border-box; }
+
+/* Plan band: which plan this demo store shows; links to the "Planos" screen. */
+.plan-demo-band {
+  display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) var(--space-4) 0; padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--shell-line); border-radius: var(--radius-card); background: var(--notice-bg); color: var(--ink); font-size: var(--text-small); line-height: 1.35;
+}
+.plan-demo-text { flex: 1; font-weight: 700; }
+.plan-demo-upsell { display: block; font-weight: 400; color: var(--ink-soft); }
+.plan-demo-arrow { font-weight: 800; }
+.plan-demo-band:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Tools row: QR, video, story. */
+.plan-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) var(--space-4) 0; }
+.plan-tools .showcase-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card); min-height: 44px; }
+.plan-tools .showcase-chip svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 0; }
+.plan-tools .showcase-chip svg rect, .plan-tools .showcase-chip svg path[d^="M10 15"] { fill: none; stroke-width: 2; }
+.store-qr-panel { display: flex; gap: var(--space-3); align-items: center; margin: var(--space-2) var(--space-4) 0; padding: var(--space-3); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.store-qr-panel[hidden] { display: none; }
+.store-qr-code { flex: none; width: 128px; height: 128px; padding: 6px; background: #FFFFFF; border-radius: 8px; }
+.store-qr-code svg { display: block; width: 100%; height: 100%; }
+.store-qr-title { margin: 0; font-weight: 700; font-size: var(--text-small); }
+.store-qr-url { margin: 4px 0 var(--space-2); font-size: 13px; color: var(--ink-soft); word-break: break-all; }
+.letter-roll-char { display: inline-block; }
+
+/* Orbit (Pro, Lanchonete do Trevo) */
+.orbit-stage { position: relative; height: 210px; overflow: hidden; border-radius: 14px; outline: none; touch-action: pan-y; }
+.orbit-stage:focus-visible { box-shadow: 0 0 0 3px var(--focus-ring); }
+.orbit-arc { position: absolute; left: -10%; right: -10%; bottom: 0; width: 120%; height: 86%; }
+.orbit-arc path { fill: #FFE2A8; transition: fill 420ms ease-out; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orbit-arc path { opacity: .28; } }
+:root[data-theme="dark"] .orbit-arc path { opacity: .28; }
+.orbit-dish-slot { position: absolute; inset: 0; }
+.orbit-dish {
+  position: absolute; left: 50%; top: 22px; width: 160px; height: 160px; margin-left: -80px; padding: 0; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 330%;
+}
+.orbit-dish:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 50%; }
+.orbit-dish-plate { position: absolute; left: 6%; right: 6%; bottom: 8%; height: 34%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #FFFFFF 55%, #E4E0D6 57%, #FFFFFF 70%); box-shadow: 0 10px 14px rgba(20, 33, 26, .22); }
+.orbit-dish-food { position: absolute; left: 0; right: 0; bottom: 22%; font-size: 92px; line-height: 1; text-align: center; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .25)); }
+.orbit-step {
+  position: absolute; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font-size: 26px; line-height: 1; cursor: pointer; z-index: 2;
+}
+.orbit-step-prev { left: 10px; }
+.orbit-step-next { right: 10px; }
+.orbit-step:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.orbit-counter { font-size: var(--text-small); color: var(--ink-soft); font-weight: 700; }
+.orbit-title { margin: var(--space-2) 0 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; }
+.orbit-title-thin { font-weight: 500; }
+.orbit-title-bold { font-weight: 800; display: inline-block; }
+.orbit-title-thin { display: inline-block; }
+.orbit-description { margin: 4px 0 var(--space-2); color: var(--ink-soft); }
+.orbit-buy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.orbit-buy .primary-button { margin: 0; width: auto; padding: 0 var(--space-4); }
+
+/* Shelf (Plus, Doces da Dona Cida): a confectioner's glass case with wooden planks. */
+.shelf-case { position: relative; overflow: hidden; padding: var(--space-2) var(--space-2) 0; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(180deg, var(--paper), var(--card)); }
+.shelf-glass-shine { position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: translateX(-120%) skewX(-12deg); pointer-events: none; z-index: 2; }
+.shelf-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding-bottom: 14px; margin-bottom: var(--space-2); }
+.shelf-plank { position: absolute; left: -8px; right: -8px; bottom: 0; height: 12px; background: linear-gradient(180deg, #C89B6A, #9C6E42); border-radius: 2px; box-shadow: 0 4px 6px rgba(60, 35, 10, .25); }
+.shelf-item { --item-index: 0; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 4px; border: 0; background: none; color: var(--ink); cursor: pointer; font: inherit; text-align: center; }
+.shelf-item:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 10px; }
+.shelf-item-emoji { font-size: 44px; line-height: 1; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .22)); }
+.shelf-item-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
+.shelf-item-tag { font-size: 13px; font-weight: 800; background: var(--tag-paper); color: var(--tag-paper-ink); padding: 1px 8px; border-radius: 4px; transform: rotate(-3deg); }
+
+/* Video and story sheets */
+.video-frame { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; margin-top: var(--space-2); }
+.video-element { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-big-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 0; background: rgba(20, 33, 26, .72); color: #FFFFFF; cursor: pointer; }
+.video-big-play svg { width: 34px; height: 34px; fill: currentColor; margin-left: 4px; }
+.video-big-play[hidden] { display: none; }
+.video-controls { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.video-control { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; cursor: pointer; }
+.video-timeline { flex: 1; display: flex; gap: 3px; height: 44px; align-items: center; cursor: pointer; }
+.video-timeline:focus-visible, .video-control:focus-visible, .video-big-play:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.video-segment { position: relative; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.video-segment-fill { position: absolute; inset: 0; background: var(--paint); transform-origin: left center; transform: scaleX(0); }
+.video-clock { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.video-chapter-now { margin: var(--space-1) 0 0; font-weight: 700; min-height: 1.4em; }
+.story-preview { display: flex; justify-content: center; }
+.story-canvas { width: 54%; max-width: 220px; aspect-ratio: 9 / 16; border-radius: 12px; box-shadow: 0 6px 18px rgba(20, 33, 26, .25); }
+.story-actions { display: flex; justify-content: center; margin-top: var(--space-3); }
+.story-actions .primary-button { width: auto; padding: 0 var(--space-5); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* "Planos" screen: radio list; the chosen plan opens its features and demo stores. */
+.plans-intro { margin: 0 var(--space-4) var(--space-3); }
+.plan-options { border: 0; margin: 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); }
+.plan-option { border: 2px solid var(--line); border-radius: var(--radius-card); background: var(--card); overflow: hidden; transition: border-color 200ms ease-out; }
+.plan-option.is-selected { border-color: var(--awning); }
+.plan-option-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); cursor: pointer; min-height: 64px; }
+.plan-option-head input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.plan-option-radio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--field-line); position: relative; }
+.plan-option.is-selected .plan-option-radio { border-color: var(--awning); }
+.plan-option.is-selected .plan-option-radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--awning); }
+.plan-option-head input:focus-visible + .plan-option-radio { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.plan-option-title { flex: 1; display: flex; flex-direction: column; }
+.plan-option-name { font-family: var(--font-display); font-size: 22px; font-weight: 800; }
+.plan-option-limit { font-size: var(--text-small); color: var(--ink-soft); }
+.plan-option-price { font-size: var(--text-small); font-weight: 700; color: var(--ink-soft); text-align: right; }
+.plan-option-body { padding: 0 var(--space-3) var(--space-3); border-top: 1px dashed var(--line); }
+.plan-option-body[hidden] { display: none; }
+.plan-option-lead { margin: var(--space-3) 0 var(--space-1); font-weight: 700; font-size: var(--text-small); color: var(--ink-soft); }
+.plan-option-features { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.plan-option-features li { display: flex; gap: var(--space-2); align-items: baseline; }
+.plan-check { color: var(--open-green); font-weight: 800; }
+.plan-store-link { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); padding: var(--space-2); border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); }
+.plan-store-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.plan-store-emoji { flex: none; width: 44px; height: 44px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; }
+.plan-store-link > span:nth-child(2) { flex: 1; }
+.plan-store-name { display: block; font-weight: 800; }
+.plan-store-effect { display: block; font-size: var(--text-small); color: var(--ink-soft); }

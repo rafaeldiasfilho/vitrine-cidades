@@ -1,0 +1,58 @@
+"use strict";
+/* "Planos" screen: Grátis / Plus / Pro as a radio list; the chosen plan opens its feature list and links
+   to the demo stores that show it (adapted from the pricing-plan-selector prompt). Prices are still open. */
+
+var PLANS_SCREEN_SELECTED = "pro";
+
+function buildPlanCardHtml(planRow, planIndex, planRows) {
+  var isSelected = planRow.planName === PLANS_SCREEN_SELECTED;
+  var previousLabel = planIndex > 0 ? planRows[planIndex - 1].planLabel : "";
+  var storesHtml = planRow.demoStores.map(function (demoStore) {
+    var business = findDemoBusinessBySlug(demoStore.businessSlug);
+    if (!business) { return ""; }
+    return '<a class="plan-store-link" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
+      '<span class="plan-store-emoji store-color-fill" aria-hidden="true">' + business.coverEmoji + "</span>" +
+      '<span><span class="plan-store-name">' + escapeHtmlText(business.businessName) + "</span>" +
+      '<span class="plan-store-effect">' + escapeHtmlText(demoStore.demoEffect) + "</span></span>" +
+      '<span class="plan-demo-arrow" aria-hidden="true">→</span></a>';
+  }).join("");
+  return '<div class="plan-option plan-option-' + planRow.planName + (isSelected ? " is-selected" : "") + '">' +
+    '<label class="plan-option-head"><input type="radio" name="plan-choice" value="' + planRow.planName + '"' + (isSelected ? " checked" : "") + ">" +
+    '<span class="plan-option-radio" aria-hidden="true"></span>' +
+    '<span class="plan-option-title"><span class="plan-option-name">' + escapeHtmlText(planRow.planLabel) + "</span>" +
+    '<span class="plan-option-limit">' + escapeHtmlText(planRow.productLimitText) + "</span></span>" +
+    '<span class="plan-option-price">' + (planRow.planName === "free" ? "R$ 0" : "preço a definir") + "</span></label>" +
+    '<div class="plan-option-body"' + (isSelected ? "" : " hidden") + ">" +
+    '<p class="plan-option-lead">' + (previousLabel ? "Tudo do " + escapeHtmlText(previousLabel) + ", mais:" : "Para começar:") + "</p>" +
+    '<ul class="plan-option-features">' + planRow.addedFeatureLabels.map(function (featureLabel) {
+      return '<li><span class="plan-check" aria-hidden="true">✓</span>' + escapeHtmlText(featureLabel) + "</li>";
+    }).join("") + "</ul>" +
+    (storesHtml ? '<p class="plan-option-lead">Veja numa loja de exemplo:</p>' + storesHtml : "") + "</div></div>";
+}
+
+function renderPlansScreen(screenRootElement) {
+  var planRows = buildPlanComparison(MERCHANT_PLAN_PRODUCT_LIMITS);
+  screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/" aria-label="Voltar">←</a>' +
+    '<h1 class="screen-title">Planos para o seu comércio</h1></div>' +
+    '<p class="muted-text plans-intro">Escolha um plano para ver o que ele traz. Cada um tem lojas de exemplo para você tocar e testar.</p>' +
+    '<fieldset class="plan-options"><legend class="visually-hidden">Planos</legend>' +
+    planRows.map(function (planRow, planIndex) { return buildPlanCardHtml(planRow, planIndex, planRows); }).join("") + "</fieldset>" +
+    '<p class="demo-footer-note">Farmácias ficam sem destaque, vídeo e story em qualquer plano (regra da Anvisa para propaganda de medicamentos). ' +
+    "Preços ainda em definição; tudo aqui é demonstração com lojas fictícias.</p>" +
+    '<div style="text-align:center; margin:0 0 18px"><a class="ghost-button" href="#/painel">Testar no painel: "Ver como plano"</a></div>';
+  screenRootElement.querySelectorAll('input[name="plan-choice"]').forEach(function (radioInput) {
+    radioInput.addEventListener("change", function () {
+      PLANS_SCREEN_SELECTED = radioInput.value;
+      screenRootElement.querySelectorAll(".plan-option").forEach(function (optionElement) {
+        var isChosen = optionElement.classList.contains("plan-option-" + PLANS_SCREEN_SELECTED);
+        optionElement.classList.toggle("is-selected", isChosen);
+        var bodyElement = optionElement.querySelector(".plan-option-body");
+        var wasHidden = bodyElement.hidden;
+        bodyElement.hidden = !isChosen;
+        if (isChosen && wasHidden && !readPrefersReducedMotion() && typeof bodyElement.animate === "function") {
+          bodyElement.animate([{ opacity: 0, transform: "translateY(-6px)", filter: "blur(3px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 280, easing: "cubic-bezier(0.165, 0.84, 0.44, 1)" });
+        }
+      });
+    });
+  });
+}

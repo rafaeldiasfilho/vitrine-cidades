@@ -138,11 +138,12 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   var openStatus = getBusinessOpenStatusNow(business);
   var isPharmacyBusiness = Array.isArray(business.pharmacyProducts);
   var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
-  screenRootElement.innerHTML = '<div class="business-plan-scope ' + planClassNames + '">' + buildBusinessHeadHtml(business, openStatus) +
+  screenRootElement.innerHTML = '<div class="business-plan-scope ' + planClassNames + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
     (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) +
       '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>') + "</div>";
 
   wireMenuSectionTabs(screenRootElement);
+  wirePlanShowcases(screenRootElement, business);
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {
       var menuProduct = findMenuProductBySlug(business, productButton.getAttribute("data-product-slug"));

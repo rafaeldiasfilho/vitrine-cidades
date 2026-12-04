@@ -69,12 +69,14 @@ prototype/
   paymentMethods: ["Pix", ...], deliveryAvailable, pickupAvailable,
   deliveryFeeCents, avgPrepMinutes, isHighlighted,
   merchantPlan?: "free" | "plus" | "pro",   // ausente = "free"; demo, sem cobrança (pacote 5)
+  showcaseStyle?: "kaiten" | "orbit",        // vitrine animada do Pro (pacote 6); sem ela, Plus mostra a prateleira
+  productVideo?: { videoSrc, posterSrc, productSlug, videoCaption, videoChapters: [{ startSeconds, chapterTitle }] },
   weeklyHours: { sun|mon|...|sat: [["18:00","23:30"], ...] },   // [] = fechado
   menuSections: [{ sectionName, products: [Product] }] }        // só alimentação
 
 // Product
 { productSlug, productName, productDescription, priceCents, productEmoji,
-  soldOut?, orderOnlyMinDays?, addons?: [{ addonName, priceCents }] }
+  soldOut?, orderOnlyMinDays?, inShowcase? /* entra na esteira, órbita, prateleira e story */, addons?: [{ addonName, priceCents }] }
 
 // Farmácia: base acima + pharmacyProducts:
 { productName, priceCents|null, quoteOnly?, isOtc: true, requiresPrescription?, priceUpdatedOn: "YYYY-MM-DD" }

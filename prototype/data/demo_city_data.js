@@ -11,6 +11,7 @@ var DEMO_CATEGORIES = [
   { categorySlug: "lanchonetes", categoryName: "Lanchonetes", categoryEmoji: "🍔", categoryKind: "food" },
   { categorySlug: "comida-caseira", categoryName: "Comida caseira", categoryEmoji: "🍰", categoryKind: "food" },
   { categorySlug: "sorveterias", categoryName: "Sorveterias", categoryEmoji: "🍦", categoryKind: "food" },
+  { categorySlug: "japonesa", categoryName: "Comida japonesa", categoryEmoji: "🍣", categoryKind: "food" },
   { categorySlug: "farmacias", categoryName: "Farmácias", categoryEmoji: "💊", categoryKind: "pharmacy" }
 ];
 
