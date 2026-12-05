@@ -19,17 +19,20 @@
   .phone-only-text { display: none; }
 
   /* No phone frame: the page itself scrolls (readAppScrollRoot() then returns null, like on a phone). */
-  .page-backdrop { display: block; min-height: 100vh; padding: 0; }
+  .page-backdrop { display: block; min-height: 100vh; padding: 0; background: var(--paper); }
   .phone-shell { max-width: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; background: var(--paper); }
   .phone-screen { height: auto; min-height: 100vh; overflow: visible; overscroll-behavior: auto; }
   #screen-root { width: min(var(--desktop-content-width), 100% - 2 * var(--desktop-gutter)); margin: 0 auto; padding-bottom: var(--space-6); }
-  .backdrop-caption { max-width: none; margin: 0; padding: var(--space-5) var(--desktop-gutter) var(--space-6); background: var(--paper); border-top: 1px solid var(--line); }
+  .backdrop-caption { display: none; } /* the site footer below says it */
 
   /* Top bar: the bottom tabs move up, next to the town name and a search field, under a striped valance. */
   .bottom-navigation {
     order: -1; position: sticky; top: 0; bottom: auto; z-index: 40; align-items: center; gap: var(--space-2);
     padding: 22px max(var(--desktop-gutter), (100% - var(--desktop-content-width)) / 2) 12px;
     border-top: 0; border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px rgba(20, 33, 26, 0.06);
+    /* Frosted bar (adapted from the progressive-blur prompt, one layer: the menu blurs as it passes under it). */
+    background: color-mix(in srgb, var(--card) 84%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
   }
   .bottom-navigation::before {
     content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px;
@@ -64,12 +67,41 @@
   .nav-tab:hover { color: var(--ink); background: var(--notice-bg); }
   .nav-tab[aria-current="page"]:hover { background: var(--nav-active-bg); }
   .nav-cart-badge { position: static; margin-left: 2px; order: 3; }
-  .nav-merchant-link {
-    flex: none; margin-left: var(--space-2); padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center;
-    border: 1px solid var(--field-line); border-radius: var(--radius-pill); font-weight: 700; color: var(--ink); white-space: nowrap;
+  /* "Para comerciantes" as a pill whose label steps aside for an arrow on hover (adapted from the button-02
+     pill-arrow prompt; CSS only). With the keyboard the arrow shows at once. */
+  .nav-merchant-link { flex: none; margin-left: var(--space-2); position: relative; display: flex; align-items: center; height: 44px; font-weight: 700; color: var(--on-awning); white-space: nowrap; }
+  .pill-arrow-label, .pill-arrow-circle {
+    height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-pill);
+    background: var(--awning); box-shadow: inset 0 -3px 0 var(--awning-deep); transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
   }
-  .nav-merchant-link:hover { background: var(--card); border-color: var(--ink); }
-  .nav-merchant-link[aria-current="page"] { background: var(--awning); border-color: var(--awning); color: var(--on-awning); }
+  .pill-arrow-label { width: 100%; padding-inline: 36px; position: relative; z-index: 1; }
+  .pill-arrow-circle { position: absolute; right: 0; width: 44px; scale: 0; transform-origin: left center; overflow: hidden; }
+  .pill-arrow-circle span { display: grid; place-items: center; width: 100%; height: 100%; transform: translateX(-100%); transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1) 0.1s; }
+  .nav-merchant-link:hover .pill-arrow-label, .nav-merchant-link:focus-visible .pill-arrow-label { width: calc(100% - 48px); }
+  .nav-merchant-link:hover .pill-arrow-circle, .nav-merchant-link:focus-visible .pill-arrow-circle { scale: 1; }
+  .nav-merchant-link:hover .pill-arrow-circle span, .nav-merchant-link:focus-visible .pill-arrow-circle span { transform: translateX(0); }
+  .nav-merchant-link[aria-current="page"] .pill-arrow-label, .nav-merchant-link[aria-current="page"] .pill-arrow-circle { background: var(--awning-deep); box-shadow: none; }
+  .nav-merchant-link:focus-visible { outline-offset: 3px; border-radius: var(--radius-pill); }
+
+  /* Site footer (adapted from the wordmark-footer prompt): what the site is, two link columns, the demo line,
+     and the town's name set large, fading into the paper. Phones keep the bottom tabs and never see it. */
+  .site-footer { position: relative; overflow: hidden; background: var(--card); border-top: 1px solid var(--line); }
+  .site-footer-top, .site-footer-legal { width: min(var(--desktop-content-width), 100% - 2 * var(--desktop-gutter)); margin: 0 auto; }
+  .site-footer-top { display: grid; grid-template-columns: 5fr 7fr; gap: var(--space-6); padding: 56px 0 var(--space-5); }
+  .site-footer-name { margin: 0; font-family: var(--font-display); font-stretch: var(--sign-stretch); font-size: 26px; font-weight: 800; color: var(--accent-text); }
+  .site-footer-description { margin: var(--space-3) 0 0; max-width: 340px; color: var(--ink-soft); font-size: var(--text-meta); line-height: 1.5; }
+  .site-footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+  .site-footer-heading { margin: 0 0 var(--space-3); font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+  .site-footer-columns ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .site-footer-columns a { color: var(--ink-soft); font-size: var(--text-meta); }
+  .site-footer-columns a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .site-footer-legal { padding-bottom: var(--space-4); color: var(--ink-soft); font-size: var(--text-small); }
+  .site-footer-wordmark {
+    margin: 0 0 -0.2em; text-align: center; white-space: nowrap; pointer-events: none; user-select: none;
+    font-family: var(--font-display); font-stretch: var(--sign-stretch); font-weight: 800; letter-spacing: -0.04em; line-height: 0.9;
+    font-size: clamp(96px, 13vw, 220px); color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(to bottom, color-mix(in srgb, var(--awning) 34%, transparent), transparent 85%);
+  }
 
   /* Inner pages: the valance is already on the top bar, so the thin awning strip goes. */
   .screen-header { padding: var(--space-5) 0 var(--space-3); }
@@ -104,6 +136,8 @@
   .storefront { transition: transform 0.15s ease, box-shadow 0.15s ease; }
   .storefront:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20, 33, 26, 0.12); }
   .merchant-links { margin: 0; }
+  /* The footer carries the merchant links on a computer, so the home list does not repeat them. */
+  .home-content > .section-heading:has(+ .merchant-links), .home-content > .merchant-links { display: none; }
   .search-input-wrap, .notice-board { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
   .notice-board { padding: var(--space-5); }
   .search-input-wrap { max-width: 640px; }
@@ -197,7 +231,20 @@
   .nav-tab { padding: 8px 10px; }
 }
 
+/* Screen change on a computer: the old and new screen cross-fade with a light blur; the top bar stays put
+   (adapted from the Swup crossfade-and-blur prompt; started by shouldUseScreenTransition() in app_router.js). */
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  #screen-root { view-transition-name: screen; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(screen) { animation: screen-blur-out 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+  ::view-transition-new(screen) { animation: screen-blur-in 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+  ::view-transition-group(screen) { animation-duration: 0.32s; }
+  @keyframes screen-blur-out { to { opacity: 0; filter: blur(5px); } }
+  @keyframes screen-blur-in { from { opacity: 0; filter: blur(5px); } }
+}
+
 @media (min-width: 960px) and (prefers-reduced-motion: reduce) {
+  .pill-arrow-label, .pill-arrow-circle, .pill-arrow-circle span { transition: none; }
   .storefront, .menu-section .menu-product-row, .menu-section .menu-product-item { transition: none; }
   .storefront:hover, .menu-section .menu-product-row:not(.product-sold-out):hover, .menu-section .menu-product-item:not(.product-sold-out):hover { transform: none; }
 }
