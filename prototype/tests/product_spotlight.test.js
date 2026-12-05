@@ -4,24 +4,53 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { buildSpotlightRevealOrigin, computeSpotlightTilt, describeSpotlightOrderButton, SPOTLIGHT_MAX_TILT_DEGREES } = require("../src/product_spotlight_logic.js");
+const { describeSpotlightOrderButton, describeSpotlightDetails, buildSpotlightPresentation, SPOTLIGHT_MAX_ADDONS_SHOWN } = require("../src/product_spotlight_logic.js");
 
 const prototypeFolder = path.join(__dirname, "..");
 const readProjectFile = (relativePath) => fs.readFileSync(path.join(prototypeFolder, relativePath), "utf8");
 
-test("reveal starts at the centre of the tapped picture, clamped to the screen", () => {
-  assert.deepEqual(buildSpotlightRevealOrigin({ left: 40, top: 300, width: 52, height: 52 }, 390, 844), { xPercent: 17, yPercent: 39 });
-  assert.deepEqual(buildSpotlightRevealOrigin({ left: 500, top: -80, width: 20, height: 20 }, 390, 844), { xPercent: 100, yPercent: 0 });
-  assert.deepEqual(buildSpotlightRevealOrigin(null, 390, 844), { xPercent: 50, yPercent: 50 });
-  assert.deepEqual(buildSpotlightRevealOrigin({ left: 1, top: 1, width: 1, height: 1 }, 0, 844), { xPercent: 50, yPercent: 50 });
+test("the product view is clean: light veil and a card, no dark stage, beam, floor or turning (Rafael, 2026-12-05)", () => {
+  const spotlightSource = readProjectFile("src/screen_product_spotlight.js");
+  ["spotlight-beam", "spotlight-floor", "spotlight-hint", "Arraste para girar", "pointerdown", "--tilt-"].forEach((removedPiece) => {
+    assert.ok(!spotlightSource.includes(removedPiece), "removed: " + removedPiece);
+  });
+  assert.match(spotlightSource, /'">' \+\s*buildSpotlightPictureHtml\(business, menuProduct\)/, "picture sits on top of the card");
+  assert.match(spotlightSource, /buildSpotlightPresentation\(resolveMerchantPlan\(business\)\.planName, business, menuProduct\)/, "the look follows the shop's plan");
+  const allCss = ["styles/styles_showcases.css", "styles/styles_motion.css", "styles/styles_product_ad.css"].map(readProjectFile).join("\n");
+  assert.doesNotMatch(allCss, /spotlight-(beam|floor|hint|rise|flash|float)|clip-path: circle\(/);
+  assert.match(readProjectFile("styles/styles_showcases.css"), /\.spotlight-backdrop \{[^}]*backdrop-filter: blur\(/, "page behind blurs under a light veil");
 });
 
-test("dragging turns the product and never past the limit", () => {
-  assert.deepEqual(computeSpotlightTilt(0, 0, 300), { rotateX: 0, rotateY: 0 });
-  assert.deepEqual(computeSpotlightTilt(75, 0, 300), { rotateX: 0, rotateY: SPOTLIGHT_MAX_TILT_DEGREES / 2 });
-  assert.deepEqual(computeSpotlightTilt(-900, 900, 300), { rotateX: -SPOTLIGHT_MAX_TILT_DEGREES, rotateY: -SPOTLIGHT_MAX_TILT_DEGREES });
-  assert.deepEqual(computeSpotlightTilt(50, -50, 0), { rotateX: 0, rotateY: 0 });
-  assert.deepEqual(computeSpotlightTilt(1000, 0, 200, 10), { rotateX: 0, rotateY: 10 });
+const trevo = {
+  businessName: "Lanchonete do Trevo", avgPrepMinutes: 40, deliveryAvailable: true, pickupAvailable: true,
+  menuSections: [{ sectionName: "Lanches", products: [{ productSlug: "x-salada" }, { productSlug: "x-tudo" }] }, { sectionName: "Bebidas", products: [{ productSlug: "suco" }] }]
+};
+const xSalada = { productSlug: "x-salada", addons: [{ addonName: "Bacon", priceCents: 300 }, { addonName: "Ovo", priceCents: 200 }] };
+
+test("the details that make the product tempting come only from the shop's own data", () => {
+  assert.deepEqual(describeSpotlightDetails(trevo, xSalada), {
+    eyebrow: "Lanchonete do Trevo · Lanches", facts: ["Pronto em ~40 min", "Entrega ou retirada"],
+    addons: [{ addonName: "Bacon", priceCents: 300 }, { addonName: "Ovo", priceCents: 200 }], moreAddonCount: 0
+  });
+  const doceria = { businessName: "Doces da Dona Cida", avgPrepMinutes: 0, deliveryAvailable: false, pickupAvailable: true, menuSections: [] };
+  assert.deepEqual(describeSpotlightDetails(doceria, { productSlug: "bolo" }), { eyebrow: "Doces da Dona Cida", facts: ["Retirada no balcão"], addons: [], moreAddonCount: 0 });
+  const manyAddons = { productSlug: "x-tudo", addons: [1, 2, 3, 4, 5, 6].map((n) => ({ addonName: "Extra " + n, priceCents: n * 100 })).concat([{ addonName: " ", priceCents: 100 }, null]) };
+  const many = describeSpotlightDetails(trevo, manyAddons);
+  assert.equal(many.addons.length, SPOTLIGHT_MAX_ADDONS_SHOWN);
+  assert.equal(many.moreAddonCount, 6 - SPOTLIGHT_MAX_ADDONS_SHOWN, "blank and broken extras are not counted");
+  assert.deepEqual(describeSpotlightDetails(null, null), { eyebrow: "", facts: [], addons: [], moreAddonCount: 0 });
+});
+
+test("one presentation per plan: free is simple, plus adds shop and facts, pro adds the extras", () => {
+  const free = buildSpotlightPresentation("free", trevo, xSalada);
+  assert.deepEqual([free.tier, free.eyebrow, free.facts.length, free.addons.length], ["free", "", 0, 0]);
+  const plus = buildSpotlightPresentation("plus", trevo, xSalada);
+  assert.deepEqual([plus.tier, plus.eyebrow, plus.facts.length, plus.addons.length], ["plus", "Lanchonete do Trevo · Lanches", 2, 0]);
+  const pro = buildSpotlightPresentation("pro", trevo, xSalada);
+  assert.deepEqual([pro.tier, pro.facts.length, pro.addons.length], ["pro", 2, 2]);
+  assert.equal(buildSpotlightPresentation("gold", trevo, xSalada).tier, "free", "unknown plan falls back to the simple look");
+  const desktopCss = readProjectFile("styles/styles_desktop.css");
+  assert.match(desktopCss, /\.spotlight-card\.spotlight-tier-pro \{ display: grid;/, "pro puts photo beside the text on a computer");
 });
 
 test("sold-out products can be seen big but not ordered", () => {
@@ -61,10 +90,9 @@ test("tapping a product picture, the lanche do dia or a shelf item opens the spo
   assert.ok(indexHtml.indexOf("src/screen_product_spotlight.js") < indexHtml.indexOf("src/screen_business_page.js"));
 });
 
-test("spotlight motion only runs when the person allows motion", () => {
+test("product view motion only runs when the person allows motion", () => {
   const motionCss = readProjectFile("styles/styles_motion.css");
   const motionBlockStart = motionCss.indexOf("@media (prefers-reduced-motion: no-preference)");
-  assert.ok(motionCss.indexOf("@keyframes spotlight-rise") > motionBlockStart);
-  assert.doesNotMatch(readProjectFile("styles/styles_showcases.css"), /spotlight-rise|clip-path: circle\(0/);
-  assert.match(readProjectFile("src/screen_product_spotlight.js"), /if \(!prefersReducedMotion\) \{\s*stageElement\.addEventListener\("pointerdown"/);
+  assert.ok(motionCss.indexOf(".product-spotlight .spotlight-card { opacity: 0;") > motionBlockStart);
+  assert.doesNotMatch(readProjectFile("styles/styles_showcases.css"), /\.spotlight-card \{[^}]*(opacity: 0|scale\()/, "without motion the card simply appears");
 });

@@ -189,27 +189,41 @@
 .dish-dialog .dish-dialog-text, .dish-dialog .dish-dialog-close { opacity: 0; }
 .dish-dialog.is-shown .dish-dialog-text, .dish-dialog.is-shown .dish-dialog-close { opacity: 1; }
 
-/* Product spotlight ("holofote"): a dark stage, a beam from above, the product big on a floor lit in the store's paint. */
-.product-spotlight { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow-y: auto;
-  padding: calc(64px + env(safe-area-inset-top)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); --tilt-x: 0deg; --tilt-y: 0deg; --spot-x: 50%; --spot-y: 50%; --light-shift: 0px; }
-.spotlight-backdrop { position: fixed; inset: 0; background: radial-gradient(ellipse 70% 55% at 50% 42%, #2A2620 0%, #120F0C 70%, #070605 100%); }
-.spotlight-beam { position: fixed; left: 50%; top: 0; width: min(92vw, 420px); height: 62vh; transform: translateX(-50%); pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 244, 214, .5), rgba(255, 244, 214, .08) 80%, transparent); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: .85; margin-left: var(--light-shift); transition: margin-left 420ms ease-out; }
-.spotlight-close { position: fixed; right: 12px; top: calc(12px + env(safe-area-inset-top)); z-index: 2; min-height: 44px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .35); color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer; }
+/* Product view (was the "holofote"; clean since 2026-12-05). Its job is to make the shop's product look its best:
+   a light veil blurs the page, the photo comes big, then a large name and price and the true details. One look per plan:
+   free = tidy card on the shop's backdrop; plus = big photo + shop, section and facts; pro = + extras, taller photo, side by side on a computer. */
+.product-spotlight { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; overflow-y: auto;
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom)); }
+.spotlight-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--paper) 62%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.spotlight-card { position: relative; width: 100%; max-width: 420px; margin: auto 0; border-radius: 24px; overflow: hidden; background: var(--card); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(20, 33, 26, .18); }
+.spotlight-media { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 50vh; font-size: min(52vw, 220px); overflow: hidden; }
+.spotlight-media.ad-frame-square { aspect-ratio: 1 / 1; }
+.spotlight-media.ad-frame-tall { aspect-ratio: 4 / 5; }
+.spotlight-media .ad-picture { border-radius: 0; }
+.spotlight-media .ad-badge { top: 14px; left: 14px; font-size: 12px; padding: 6px 10px; }
+.spotlight-media .ad-caption { right: 14px; bottom: 14px; font-size: 13px; }
+.spotlight-tier-free .spotlight-media { aspect-ratio: 16 / 9; font-size: min(36vw, 150px); }
+.spotlight-tier-pro .spotlight-media { max-height: 58vh; }
+.spotlight-card.is-sold-out .spotlight-media .ad-picture { filter: grayscale(1); opacity: .6; }
+.spotlight-close { position: absolute; right: 12px; top: 12px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .94); color: #14211A; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 .spotlight-close:focus-visible, .spotlight-order:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.spotlight-stage { position: relative; flex: 1 0 auto; width: 100%; max-width: 420px; min-height: 260px; display: flex; align-items: flex-end; justify-content: center; touch-action: none; cursor: grab; perspective: 700px; }
-.product-spotlight.is-turning .spotlight-stage { cursor: grabbing; }
-.spotlight-floor { position: absolute; left: 50%; bottom: 6px; width: min(70vw, 300px); height: 54px; transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 50%, rgba(255, 244, 214, .75) 0%, var(--paint, #17603A) 48%, transparent 72%); opacity: .9; }
-.spotlight-item { position: relative; display: block; margin-bottom: 26px; line-height: 1; transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); transform-style: preserve-3d; transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1); }
-.product-spotlight.is-turning .spotlight-item { transition: transform 60ms linear; scale: 1.06; }
-.product-spotlight.is-turning .spotlight-beam { transition: none; }
-.spotlight-emoji { display: block; font-size: min(52vw, 220px); filter: drop-shadow(var(--light-shift) 18px 14px rgba(0, 0, 0, .55)); }
-.spotlight-hint { position: relative; margin: 0 0 var(--space-2); color: rgba(255, 255, 255, .72); font-size: var(--text-small); }
-.spotlight-card { position: relative; width: 100%; max-width: 420px; padding: var(--space-4); border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 -8px 30px rgba(0, 0, 0, .35); }
-.spotlight-title { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.1; }
-.spotlight-description { margin: 6px 0 0; color: var(--ink-soft); }
-.spotlight-buy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); }
-.spotlight-buy .primary-button { margin: 0; width: auto; flex: 1; max-width: 220px; }
+.spotlight-body { padding: 20px 20px 18px; }
+.spotlight-eyebrow { margin: 0 0 6px; color: var(--accent-text); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.spotlight-title { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+.spotlight-description { margin: 8px 0 0; color: var(--ink-soft); font-size: 16px; line-height: 1.45; }
+.spotlight-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.spotlight-facts li { padding: 5px 10px; border-radius: 999px; background: var(--notice-bg); color: var(--ink); font-size: 13px; font-weight: 600; }
+.spotlight-addons { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.spotlight-addons-title { margin: 0 0 6px; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+.spotlight-addons ul { margin: 0; padding: 0; list-style: none; }
+.spotlight-addons li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 5px 0; font-size: 15px; }
+.spotlight-addon-price { color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spotlight-addon-more { color: var(--ink-soft); font-size: 13px; }
+.spotlight-buy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: 18px; }
+.spotlight-price { display: flex; flex-direction: column; margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spotlight-price-label { margin-bottom: 4px; font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.spotlight-buy .primary-button { margin: 0; width: auto; flex: 1; max-width: 220px; min-height: 52px; font-size: 17px; }
 .spotlight-order[disabled] { opacity: .55; cursor: not-allowed; }
+.spotlight-tier-free .spotlight-title, .spotlight-tier-free .spotlight-price { font-size: 26px; }
