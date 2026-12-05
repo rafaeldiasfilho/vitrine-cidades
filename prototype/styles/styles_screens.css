@@ -101,12 +101,19 @@
 .closed-notice { margin: 12px 16px 0; background: var(--notice-bg); border: 1px solid var(--notice-line); border-radius: var(--radius-control); padding: var(--space-3); font-size: var(--text-meta); color: var(--ink-soft); }
 
 .menu-product-row { display: flex; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 0; padding: 14px; align-items: flex-start; font-size: var(--text-body); color: var(--ink); }
-.menu-product-row + .menu-product-row { border-top: 1px solid var(--line); }
+.menu-product-row + .menu-product-row, .menu-product-item + .menu-product-item { border-top: 1px solid var(--line); }
+/* Row = picture button (opens the product big) + text button (opens the order sheet). */
+.menu-product-item { display: flex; align-items: flex-start; background: var(--card); }
+.menu-product-item .menu-product-row { flex: 1; min-width: 0; padding-left: 12px; }
+.menu-product-zoom { position: relative; margin: 14px 0 14px 14px; padding: 0; border: 0; color: inherit; cursor: zoom-in; }
+.menu-product-zoom-badge { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.menu-product-zoom-badge svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.menu-product-zoom:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .menu-product-emoji { width: 52px; height: 52px; border-radius: var(--radius-control); display: flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
 .menu-product-name { font-weight: 700; }
 .menu-product-description { display: block; color: var(--ink-soft); font-size: var(--text-meta); line-height: 1.4; margin-top: 2px; }
 .menu-product-price { display: block; font-family: var(--font-display); font-size: 18px; font-weight: 800; margin-top: 6px; }
-.menu-product-row.product-sold-out .menu-product-emoji { opacity: 0.45; filter: grayscale(1); }
+.menu-product-row.product-sold-out .menu-product-emoji, .menu-product-item.product-sold-out .menu-product-emoji { opacity: 0.45; filter: grayscale(1); }
 .menu-product-row.product-sold-out .menu-product-price { text-decoration: line-through; color: var(--ink-soft); }
 
 /* Pharmacy price list */
@@ -357,7 +364,9 @@
 .confirm-button.is-confirmed .confirm-button-label, .confirm-button.is-confirmed .confirm-button-done { transform: translateY(-100%); }
 
 /* Bottom navigation: one sliding pill. */
-.bottom-navigation { position: sticky; }
+/* z-index 30: above everything in the page (section tabs 4, cart bar 5, showcase arrows 2), below sheets and dialogs (50+).
+   Bug 2026-12-04: on iPhone the orbit arrows drew over the nav once the page itself scrolled. */
+.bottom-navigation { position: sticky; z-index: 30; }
 .nav-pill { position: absolute; top: 10px; left: 0; width: 56px; height: 30px; border-radius: var(--radius-pill); background: var(--nav-active-bg); opacity: 0; pointer-events: none; }
 .nav-has-active .nav-pill { opacity: 1; }
 .bottom-navigation.nav-pill-ready .nav-tab[aria-current="page"] svg { background: transparent; }

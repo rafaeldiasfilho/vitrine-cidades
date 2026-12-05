@@ -133,6 +133,13 @@
   }
   .menu-section .menu-product-row:not(.product-sold-out):hover { border-color: var(--paint); transform: translateY(-2px); }
   .menu-product-emoji { width: 64px; height: 64px; font-size: 34px; }
+  /* Rows with a zoom picture (holofote): the card is the whole item, picture and text together. */
+  .menu-section .menu-product-item, .menu-section .menu-product-item + .menu-product-item {
+    height: 100%; border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .menu-section .menu-product-item:not(.product-sold-out):hover { border-color: var(--paint); transform: translateY(-2px); }
+  .menu-section .menu-product-item .menu-product-zoom { margin: 16px 0 16px 16px; }
+  .menu-section .menu-product-item .menu-product-row, .menu-section .menu-product-item .menu-product-row:hover { height: auto; border: 0; border-radius: 0; padding: 16px 16px 16px 12px; transform: none; }
   .business-plan-scope > .business-list { margin-left: 0; margin-right: 0; }
 
   /* The order slip: the comanda from the cart, pinned under the top bar. */
@@ -191,6 +198,6 @@
 }
 
 @media (min-width: 960px) and (prefers-reduced-motion: reduce) {
-  .storefront, .menu-section .menu-product-row { transition: none; }
-  .storefront:hover, .menu-section .menu-product-row:not(.product-sold-out):hover { transform: none; }
+  .storefront, .menu-section .menu-product-row, .menu-section .menu-product-item { transition: none; }
+  .storefront:hover, .menu-section .menu-product-row:not(.product-sold-out):hover, .menu-section .menu-product-item:not(.product-sold-out):hover { transform: none; }
 }

@@ -99,7 +99,7 @@ function wireOrbitShowcase(screenRootElement, business) {
     dishButton.className = "orbit-dish";
     dishButton.setAttribute("aria-label", "Abrir " + menuProduct.productName);
     dishButton.innerHTML = '<span class="orbit-dish-plate" aria-hidden="true"></span><span class="orbit-dish-food" aria-hidden="true">' + (menuProduct.productEmoji || "🍽️") + "</span>";
-    dishButton.addEventListener("click", function () { openProductSheet(business, menuProduct); });
+    dishButton.addEventListener("click", function () { openProductSpotlight(business, menuProduct, dishButton); });
     return dishButton;
   }
   function showInfo(menuProduct) {
@@ -164,7 +164,7 @@ function wireShelfShowcase(screenRootElement, business) {
   screenRootElement.querySelectorAll("[data-shelf-product-slug]").forEach(function (shelfButton) {
     shelfButton.addEventListener("click", function () {
       var menuProduct = findMenuProductBySlug(business, shelfButton.getAttribute("data-shelf-product-slug"));
-      if (menuProduct) { openProductSheet(business, menuProduct); }
+      if (menuProduct) { openProductSpotlight(business, menuProduct, shelfButton.querySelector(".shelf-item-emoji") || shelfButton); }
     });
   });
 }
@@ -256,7 +256,7 @@ function openShowcaseSheet(titleText, bodyHtml) {
     window.removeEventListener("hashchange", closeOnNavigation);
     overlayElement.querySelectorAll("video").forEach(function (videoElement) { videoElement.pause(); });
     overlayElement.remove();
-    if (!document.querySelector(".sheet-overlay, .dish-dialog")) { document.body.classList.remove("sheet-open"); }
+    if (!document.querySelector(".sheet-overlay, .dish-dialog, .product-spotlight")) { document.body.classList.remove("sheet-open"); }
     if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === "function" && document.body.contains(previouslyFocusedElement)) { previouslyFocusedElement.focus(); }
   }
   function closeSheet() {

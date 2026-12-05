@@ -214,7 +214,7 @@ function wireKaitenShowcase(screenRootElement, business, onDishPicked) {
    (the "dish dialog" of the owner's sushi conveyor prompt). Closing flies it back to its plate.
    Add puts one portion in the cart; dishes with add-ons go to the usual product sheet. */
 function openKaitenDishDialog(business, beltDish, plateIndex, plateTotal, plateElement) {
-  if (document.querySelector(".dish-dialog, .sheet-overlay")) { return; } /* a double tap must not open two cards */
+  if (document.querySelector(".dish-dialog, .sheet-overlay, .product-spotlight")) { return; } /* a double tap must not open two cards */
   var menuProduct = beltDish.menuProduct;
   var prefersReducedMotion = readPrefersReducedMotion();
   var hasAddons = Array.isArray(menuProduct.addons) && menuProduct.addons.length > 0;
@@ -270,7 +270,7 @@ function openKaitenDishDialog(business, beltDish, plateIndex, plateTotal, plateE
     document.removeEventListener("keydown", handleKeydown);
     window.removeEventListener("hashchange", closeAtOnce);
     dialogElement.remove();
-    if (!document.querySelector(".sheet-overlay, .dish-dialog")) { document.body.classList.remove("sheet-open"); }
+    if (!document.querySelector(".sheet-overlay, .dish-dialog, .product-spotlight")) { document.body.classList.remove("sheet-open"); }
   }
   function dismissDialog(afterClose) {
     if (isClosing) { return; }
