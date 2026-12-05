@@ -50,6 +50,17 @@ function buildOrbitShowcaseHtml(business) {
     '<div class="orbit-info" aria-live="polite"></div></section>';
 }
 
+/* Shelf and orbit show the product photo (Plus and Pro, as the shop dressed it) or the emoji. */
+function buildShelfPictureHtml(business, menuProduct) {
+  var adView = resolveProductAd(business, menuProduct);
+  return adView.photoSrc ? buildProductAdPictureHtml(adView, "shelf") : (menuProduct.productEmoji || "🍽️");
+}
+
+function buildOrbitFoodHtml(business, menuProduct) {
+  var adView = resolveProductAd(business, menuProduct);
+  return adView.photoSrc ? '<img class="orbit-dish-photo" src="' + escapeHtmlText(adView.photoSrc) + '" alt="" decoding="async">' : (menuProduct.productEmoji || "🍽️");
+}
+
 function buildShelfShowcaseHtml(business) {
   var shelfProducts = listShowcaseProducts(business);
   if (shelfProducts.length < 2) { return ""; }
@@ -60,7 +71,7 @@ function buildShelfShowcaseHtml(business) {
     '<div class="shelf-case"><span class="shelf-glass-shine" aria-hidden="true"></span>' + shelfRows.map(function (shelfRow) {
       return '<div class="shelf-row">' + shelfRow.map(function (menuProduct, itemIndex) {
         return '<button type="button" class="shelf-item" style="--item-index:' + itemIndex + '" data-shelf-product-slug="' + escapeHtmlText(menuProduct.productSlug) + '">' +
-          '<span class="shelf-item-emoji" aria-hidden="true">' + (menuProduct.productEmoji || "🍽️") + "</span>" +
+          '<span class="shelf-item-emoji" aria-hidden="true">' + buildShelfPictureHtml(business, menuProduct) + "</span>" +
           '<span class="shelf-item-name">' + escapeHtmlText(menuProduct.productName) + "</span>" +
           '<span class="shelf-item-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></button>";
       }).join("") + '<span class="shelf-plank" aria-hidden="true"></span></div>';
@@ -98,7 +109,7 @@ function wireOrbitShowcase(screenRootElement, business) {
     dishButton.type = "button";
     dishButton.className = "orbit-dish";
     dishButton.setAttribute("aria-label", "Abrir " + menuProduct.productName);
-    dishButton.innerHTML = '<span class="orbit-dish-plate" aria-hidden="true"></span><span class="orbit-dish-food" aria-hidden="true">' + (menuProduct.productEmoji || "🍽️") + "</span>";
+    dishButton.innerHTML = '<span class="orbit-dish-plate" aria-hidden="true"></span><span class="orbit-dish-food" aria-hidden="true">' + buildOrbitFoodHtml(business, menuProduct) + "</span>";
     dishButton.addEventListener("click", function () { openProductSpotlight(business, menuProduct, dishButton); });
     return dishButton;
   }
