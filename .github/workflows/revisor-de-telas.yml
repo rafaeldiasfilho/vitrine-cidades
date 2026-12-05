@@ -1,0 +1,37 @@
+name: Revisor de telas
+
+# Robô da Dona Lurdes (.claude/agents/dona-lurdes-revisora.md): abre todas as telas no celular e no computador,
+# claro e escuro, toca em tudo e escreve um relatório curto. A cada PR, e toda segunda às 8h (Brasília).
+on:
+  pull_request:
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+
+jobs:
+  revisar:
+    name: Revisar todas as telas
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar o Playwright e o Chromium
+        working-directory: prototype
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Rodar o revisor
+        working-directory: prototype
+        # Sem --estrito por enquanto: o relatório aparece no resumo da execução e não barra o PR.
+        # Quando os achados atuais forem resolvidos, trocar por: node tools/screen_patrol.js --estrito
+        run: node tools/screen_patrol.js
+      - name: Guardar capturas e relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: revisor-de-telas
+          path: prototype/revisor-saida/
+          retention-days: 14

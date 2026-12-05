@@ -7,3 +7,6 @@ DOCUMENTO-DO-PROJETO.md
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Saída do Revisor de telas (tools/screen_patrol.js): capturas e relatório de cada rodada
+prototype/revisor-saida/
