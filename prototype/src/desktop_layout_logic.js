@@ -45,10 +45,19 @@ function isMerchantRouteName(routeName) {
   return MERCHANT_ROUTE_NAMES.indexOf(routeName) !== -1;
 }
 
+/* Changing screens on a computer: the old and new screen cross-fade with a light blur (adapted from the Swup
+   crossfade-and-blur prompt, with the browser's View Transitions instead of Swup). Never on a phone, never with
+   reduced motion, never on the first draw, and only where the browser has the API. */
+function shouldUseScreenTransition(transitionContext) {
+  var context = transitionContext || {};
+  return Boolean(context.isDesktopLayout && !context.prefersReducedMotion && context.hasViewTransitionApi && context.isHashChange);
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     DESKTOP_LAYOUT_MIN_WIDTH_PX: DESKTOP_LAYOUT_MIN_WIDTH_PX, DESKTOP_LAYOUT_MEDIA_QUERY: DESKTOP_LAYOUT_MEDIA_QUERY,
     isDesktopLayoutWidth: isDesktopLayoutWidth, buildSideCartSummary: buildSideCartSummary, buildItemAddedToastText: buildItemAddedToastText,
-    MERCHANT_ROUTE_NAMES: MERCHANT_ROUTE_NAMES, isMerchantRouteName: isMerchantRouteName
+    MERCHANT_ROUTE_NAMES: MERCHANT_ROUTE_NAMES, isMerchantRouteName: isMerchantRouteName,
+    shouldUseScreenTransition: shouldUseScreenTransition
   };
 }
