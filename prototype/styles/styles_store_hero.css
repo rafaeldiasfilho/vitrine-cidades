@@ -1,0 +1,60 @@
+/* Store hero on a computer (src/screen_store_hero.js). On a phone the wrapper adds no box and the photos stay hidden,
+   so the phone layout is identical. Clean on purpose: one photo, a short caption, a row of thumbnails. */
+.store-hero { display: contents; }
+.store-hero-media { display: none; }
+
+@media (min-width: 960px) {
+  .store-hero-has-photos {
+    display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-6); align-items: start; margin-bottom: var(--space-2);
+  }
+  .store-hero-has-photos > .business-cover { display: none; }
+  .store-hero-has-photos > .business-head, .store-hero-has-photos > .payment-chip-row, .store-hero-has-photos > .store-share-row { grid-column: 1; }
+  .store-hero-has-photos > .business-head { padding-top: var(--space-6); }
+  .store-hero-has-photos > .business-head .screen-title { font-size: 44px; line-height: 1.05; letter-spacing: -0.5px; text-wrap: balance; }
+  .store-hero-has-photos > .business-head .store-facts { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2); margin-top: var(--space-4); }
+  .store-hero-has-photos > .store-share-row { margin-top: var(--space-2); }
+
+  .store-hero-media { display: grid; gap: var(--space-3); grid-column: 2; grid-row: 1 / span 3; padding-top: var(--space-4); }
+  .store-hero-stage { position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: visible; background: var(--card); }
+  .store-hero-slide {
+    position: absolute; inset: 0; margin: 0; border-radius: 20px; overflow: hidden; opacity: 0; visibility: hidden;
+    transition: opacity 700ms ease, visibility 0s linear 700ms;
+  }
+  .store-hero-slide.is-current { opacity: 1; visibility: visible; transition: opacity 700ms ease, visibility 0s; }
+  .store-hero-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .store-hero-caption {
+    position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3);
+    padding: 56px var(--space-5) var(--space-5); color: #FFFFFF;
+    background: linear-gradient(180deg, rgba(10, 14, 12, 0) 0%, rgba(10, 14, 12, 0.72) 100%);
+  }
+  .store-hero-caption-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  .store-hero-product { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.15; }
+  .store-hero-price { font-size: 16px; font-weight: 600; opacity: 0.92; }
+  .store-hero-badge {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; padding: 3px 9px; margin-bottom: 6px;
+    border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.92); color: #14211A;
+  }
+  .store-hero-badge-soldout { background: #FFFFFF; color: #8A1C12; }
+  .store-hero-order {
+    flex: none; min-height: 44px; padding: 0 22px; border: 0; border-radius: var(--radius-pill); cursor: pointer;
+    background: #FFFFFF; color: #14211A; font: inherit; font-weight: 700; font-size: 15px;
+  }
+  .store-hero-order:hover { background: #F2F5EF; }
+  .store-hero-order[aria-disabled="true"] { opacity: 0.7; cursor: not-allowed; }
+  .store-hero-back { position: absolute; top: var(--space-4); left: var(--space-4); z-index: 2; }
+  .store-hero-stage .door-sign { top: -10px; right: 28px; z-index: 2; }
+
+  .store-hero-thumbs { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .store-hero-thumb {
+    flex: none; width: 72px; height: 56px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer;
+    background: var(--card); opacity: 0.6; box-shadow: 0 0 0 1px var(--line); transition: opacity 200ms ease, box-shadow 200ms ease;
+  }
+  .store-hero-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .store-hero-thumb:hover { opacity: 0.9; }
+  .store-hero-thumb[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--paint); }
+}
+
+@media (min-width: 960px) and (prefers-reduced-motion: reduce) {
+  .store-hero-slide, .store-hero-slide.is-current, .store-hero-thumb { transition: none; }
+}
