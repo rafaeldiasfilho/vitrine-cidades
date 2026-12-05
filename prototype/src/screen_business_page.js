@@ -208,6 +208,7 @@ function confirmButtonThenRun(buttonElement, afterConfirm) {
 }
 
 function openProductSheet(business, menuProduct) {
+  recordProductClickActivity(business, menuProduct); /* the owner dashboard counts it (this device only) */
   var sheetOverlayElement = document.createElement("div");
   sheetOverlayElement.className = "sheet-overlay";
   var addonsHtml = (menuProduct.addons || []).map(function (addon, addonIndex) {

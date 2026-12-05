@@ -218,6 +218,16 @@ function handleGenerateOrderClick(cartBusiness) {
     if (!errorElement) { showToastMessage(CHECKOUT_ERROR_MESSAGES_BY_CODE[messageResult.code] || "Confira os dados do pedido."); }
     return;
   }
+  recordGeneratedOrderActivity(cartBusiness);
   LAST_GENERATED_ORDER = { messageText: messageResult.messageText, businessName: cartBusiness.businessName, whatsappNumber: cartBusiness.whatsappNumber };
   window.location.hash = "#/pedido-gerado";
+}
+
+/* The owner dashboard shows this order as "seu teste": products, total, delivery and payment only (no name or address). */
+function recordGeneratedOrderActivity(cartBusiness) {
+  var eventResult = buildOrderActivityEvent(cartBusiness, CURRENT_CART_STATE.items.map(function (cartItem) {
+    return { productSlug: cartItem.productSlug, productName: cartItem.productName, quantity: cartItem.quantity,
+      unitPriceCents: Math.round(calculateItemTotalCents(cartItem) / cartItem.quantity) };
+  }), SELECTED_DELIVERY_MODE, document.getElementById("checkout-payment-select").value, calculateCheckoutGrandTotalCents(cartBusiness), new Date());
+  if (eventResult.code === "SUCCESS_EVENT_BUILT") { recordMerchantActivityEvent(eventResult.activityEvent); }
 }

@@ -81,7 +81,7 @@ function renderMerchantPanelScreen(screenRootElement) {
       escapeHtmlText(foodBusiness.businessName) + "</option>";
   }).join("");
   screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/" aria-label="Voltar">←</a>' +
-    '<h1 class="screen-title">Painel do comerciante</h1></div>' +
+    '<h1 class="screen-title">Painel do dono</h1></div>' + buildOwnerAreaTabsHtml("menu", business.businessSlug) +
     '<div class="field-group"><label class="field-label" for="panel-business-select">Comércio (exemplo)</label>' +
     '<select id="panel-business-select" class="field-select">' + businessOptions + "</select></div>" +
     buildPlanSwitchHtml(business) +

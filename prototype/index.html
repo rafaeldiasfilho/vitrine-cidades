@@ -36,11 +36,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&display=swap" rel="stylesheet"></noscript>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles/styles_base.css?v=a4508bf700">
-<link rel="stylesheet" href="styles/styles_screens.css?v=a4508bf700">
-<link rel="stylesheet" href="styles/styles_showcases.css?v=a4508bf700">
-<link rel="stylesheet" href="styles/styles_motion.css?v=a4508bf700">
-<link rel="stylesheet" href="styles/styles_desktop.css?v=a4508bf700">
+<link rel="stylesheet" href="styles/styles_base.css?v=b2fb0414ea">
+<link rel="stylesheet" href="styles/styles_screens.css?v=b2fb0414ea">
+<link rel="stylesheet" href="styles/styles_showcases.css?v=b2fb0414ea">
+<link rel="stylesheet" href="styles/styles_motion.css?v=b2fb0414ea">
+<link rel="stylesheet" href="styles/styles_desktop.css?v=b2fb0414ea">
+<link rel="stylesheet" href="styles/styles_dashboard.css?v=b2fb0414ea">
 </head>
 <body>
 <div class="page-backdrop">
@@ -96,43 +97,46 @@
 </div>
 <div class="toast-message" id="toast-message" role="status"></div>
 
-<script src="data/demo_city_data.js?v=a4508bf700"></script>
-<script src="data/demo_food_businesses_data.js?v=a4508bf700"></script>
-<script src="data/demo_pharmacy_data.js?v=a4508bf700"></script>
-<script src="src/business_hours_logic.js?v=a4508bf700"></script>
-<script src="src/pharmacy_duty_logic.js?v=a4508bf700"></script>
-<script src="src/cart_logic.js?v=a4508bf700"></script>
-<script src="src/order_whatsapp_message_logic.js?v=a4508bf700"></script>
-<script src="src/price_comparison_logic.js?v=a4508bf700"></script>
-<script src="src/device_actions_logic.js?v=a4508bf700"></script>
-<script src="src/checkout_form_logic.js?v=a4508bf700"></script>
-<script src="src/checkout_draft_logic.js?v=a4508bf700"></script>
-<script src="src/route_parsing_logic.js?v=a4508bf700"></script>
-<script src="src/demo_share_logic.js?v=a4508bf700"></script>
-<script src="src/merchant_demo_logic.js?v=a4508bf700"></script>
-<script src="src/merchant_plan_logic.js?v=a4508bf700"></script>
-<script src="src/plan_showcase_logic.js?v=a4508bf700"></script>
-<script src="src/storefront_logic.js?v=a4508bf700"></script>
-<script src="src/kaiten_belt_logic.js?v=a4508bf700"></script>
-<script src="src/product_spotlight_logic.js?v=a4508bf700"></script>
-<script src="src/qr_code_logic.js?v=a4508bf700"></script>
-<script src="src/qr_code_matrix_logic.js?v=a4508bf700"></script>
-<script src="src/desktop_layout_logic.js?v=a4508bf700"></script>
-<script src="src/cart_state.js?v=a4508bf700"></script>
-<script src="src/screen_home.js?v=a4508bf700"></script>
-<script src="src/screen_category_and_search.js?v=a4508bf700"></script>
-<script src="src/screen_kaiten_showcase.js?v=a4508bf700"></script>
-<script src="src/screen_product_spotlight.js?v=a4508bf700"></script>
-<script src="src/screen_plan_showcases.js?v=a4508bf700"></script>
-<script src="src/screen_business_page.js?v=a4508bf700"></script>
-<script src="src/screen_desktop_cart_panel.js?v=a4508bf700"></script>
-<script src="src/screen_cart_checkout.js?v=a4508bf700"></script>
-<script src="src/screen_order_message.js?v=a4508bf700"></script>
-<script src="src/screen_merchant_preview.js?v=a4508bf700"></script>
-<script src="src/screen_merchant_panel.js?v=a4508bf700"></script>
-<script src="src/screen_merchant_handout.js?v=a4508bf700"></script>
-<script src="src/screen_pharmacy_duty.js?v=a4508bf700"></script>
-<script src="src/screen_plans.js?v=a4508bf700"></script>
-<script src="src/app_router.js?v=a4508bf700"></script>
+<script src="data/demo_city_data.js?v=b2fb0414ea"></script>
+<script src="data/demo_food_businesses_data.js?v=b2fb0414ea"></script>
+<script src="data/demo_pharmacy_data.js?v=b2fb0414ea"></script>
+<script src="src/business_hours_logic.js?v=b2fb0414ea"></script>
+<script src="src/pharmacy_duty_logic.js?v=b2fb0414ea"></script>
+<script src="src/cart_logic.js?v=b2fb0414ea"></script>
+<script src="src/order_whatsapp_message_logic.js?v=b2fb0414ea"></script>
+<script src="src/price_comparison_logic.js?v=b2fb0414ea"></script>
+<script src="src/device_actions_logic.js?v=b2fb0414ea"></script>
+<script src="src/checkout_form_logic.js?v=b2fb0414ea"></script>
+<script src="src/checkout_draft_logic.js?v=b2fb0414ea"></script>
+<script src="src/route_parsing_logic.js?v=b2fb0414ea"></script>
+<script src="src/demo_share_logic.js?v=b2fb0414ea"></script>
+<script src="src/merchant_demo_logic.js?v=b2fb0414ea"></script>
+<script src="src/merchant_plan_logic.js?v=b2fb0414ea"></script>
+<script src="src/plan_showcase_logic.js?v=b2fb0414ea"></script>
+<script src="src/merchant_dashboard_logic.js?v=b2fb0414ea"></script>
+<script src="src/storefront_logic.js?v=b2fb0414ea"></script>
+<script src="src/kaiten_belt_logic.js?v=b2fb0414ea"></script>
+<script src="src/product_spotlight_logic.js?v=b2fb0414ea"></script>
+<script src="src/qr_code_logic.js?v=b2fb0414ea"></script>
+<script src="src/qr_code_matrix_logic.js?v=b2fb0414ea"></script>
+<script src="src/desktop_layout_logic.js?v=b2fb0414ea"></script>
+<script src="src/cart_state.js?v=b2fb0414ea"></script>
+<script src="src/merchant_activity_state.js?v=b2fb0414ea"></script>
+<script src="src/screen_home.js?v=b2fb0414ea"></script>
+<script src="src/screen_category_and_search.js?v=b2fb0414ea"></script>
+<script src="src/screen_kaiten_showcase.js?v=b2fb0414ea"></script>
+<script src="src/screen_product_spotlight.js?v=b2fb0414ea"></script>
+<script src="src/screen_plan_showcases.js?v=b2fb0414ea"></script>
+<script src="src/screen_business_page.js?v=b2fb0414ea"></script>
+<script src="src/screen_desktop_cart_panel.js?v=b2fb0414ea"></script>
+<script src="src/screen_cart_checkout.js?v=b2fb0414ea"></script>
+<script src="src/screen_order_message.js?v=b2fb0414ea"></script>
+<script src="src/screen_merchant_preview.js?v=b2fb0414ea"></script>
+<script src="src/screen_merchant_panel.js?v=b2fb0414ea"></script>
+<script src="src/screen_owner_dashboard.js?v=b2fb0414ea"></script>
+<script src="src/screen_merchant_handout.js?v=b2fb0414ea"></script>
+<script src="src/screen_pharmacy_duty.js?v=b2fb0414ea"></script>
+<script src="src/screen_plans.js?v=b2fb0414ea"></script>
+<script src="src/app_router.js?v=b2fb0414ea"></script>
 </body>
 </html>

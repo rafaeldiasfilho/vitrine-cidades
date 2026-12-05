@@ -17,6 +17,7 @@ Este repositório tem o **protótipo clicável** usado para validar a ideia com 
 - Botão "Compartilhar loja" e QR code da loja
 - Tela de planos (`#/planos`) com lojas de demonstração de cada plano
 - "Seu comércio aqui" (`#/seu-comercio`), painel do comerciante simulado (`#/painel`) e folheto de balcão (`#/divulgar`)
+- Painel do dono (`#/dono`, também `#/administrador`): vendas de hoje, da semana e do mês, cliques por produto, funil da visita ao pedido, meta do mês, horário de movimento e histórico com busca e planilha. Números fictícios, o que cada plano vê muda
 - Pode ser adicionado à tela inicial do celular
 
 ## Rodar localmente

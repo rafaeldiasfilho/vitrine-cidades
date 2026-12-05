@@ -58,5 +58,6 @@ Login, painel do gestor de verdade (o `#/painel` é só uma simulação, sem sal
 Mudança de escopo (pacote 3, 2026-12-02, pedido do dono): entram três peças de demonstração para comerciantes, sem backend:
 - "Seu comércio aqui" (`#/seu-comercio`): prévia da loja montada na hora a partir de nome, horário e três produtos; nada é salvo.
 - Painel do comerciante simulado (`#/painel`): pedidos de exemplo e marcar produto esgotado (vale até recarregar).
+- Painel do dono (`#/dono`): vendas, cliques, funil, meta do mês e histórico com números fictícios; Grátis vê hoje e a semana, Plus o mês e os cliques, Pro relatórios e planilha.
 - Enviar o pedido no WhatsApp **somente para um número de teste digitado pelo apresentador**. O número fictício do comércio nunca é usado.
 Também: folheto para o balcão com QR code que abre o app (`#/divulgar`, imprimível); compartilhar a farmácia de plantão pelo WhatsApp (o usuário escolhe o contato) e a etiqueta "mais barato entre N lugares" em pratos iguais de comércios diferentes (só alimentação, ignora esgotados).

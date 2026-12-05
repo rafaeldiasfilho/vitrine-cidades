@@ -6,9 +6,9 @@ var MERCHANT_PLAN_ORDER = ["free", "plus", "pro"];
 var MERCHANT_PLAN_LABELS = { free: "Grátis", plus: "Plus", pro: "Pro" };
 /* Each plan lists only what it adds; a plan also gets everything from the plans before it. */
 var MERCHANT_PLAN_ADDED_FEATURES = {
-  free: ["menu_basic_motion"],
+  free: ["menu_basic_motion", "sales_summary"],
   plus: ["store_qr_code", "custom_accent_theme", "product_photos", "featured_highlights", "weekly_stats"],
-  pro: ["featured_product_showcase", "rich_motion", "product_video", "story_image_generator"]
+  pro: ["featured_product_showcase", "rich_motion", "product_video", "story_image_generator", "sales_reports"]
 };
 var MERCHANT_PLAN_PRODUCT_LIMITS = { free: 30, plus: 150, pro: null };
 /* RDC 44/2009 art. 54 (not legal advice): pharmacies get no promotion or product showcase, whatever the plan. */

@@ -102,7 +102,7 @@ function renderHomeScreen(screenRootElement) {
     '<h2 class="section-heading">Para comerciantes</h2>' +
     '<div class="merchant-links"><a class="ghost-button" href="#/planos">Planos e lojas de exemplo</a>' +
     '<a class="ghost-button" href="#/seu-comercio">Veja sua loja no app</a>' +
-    '<a class="ghost-button" href="#/painel">Painel do comerciante</a>' +
+    '<a class="ghost-button" href="#/dono">Painel do dono: vendas e pedidos</a>' +
     '<a class="ghost-button" href="#/divulgar">Folheto com QR code</a></div>' +
     '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';
   var railElement = screenRootElement.querySelector(".open-now-rail");

@@ -1,0 +1,56 @@
+"use strict";
+/* Text checks for the owner dashboard wiring (the stack has no DOM test runner; tools/smoke_flow.js opens it in a browser). */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+function readProjectFile(relativePath) { return fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8").replace(/\?v=[0-9a-f]+"/g, '"'); }
+
+test("#/dono, #/administrador and #/admin open the owner dashboard and mark no customer tab", () => {
+  const routerSource = readProjectFile("src/app_router.js");
+  const routeLine = routerSource.split("\n").find((line) => line.includes("OWNER_DASHBOARD_ROUTE_NAMES.indexOf(routeName) !== -1) { renderOwnerDashboardScreen"));
+  assert.ok(routeLine);
+  assert.match(routeLine, /markActiveNavigationTab\(""\)/);
+  assert.match(readProjectFile("src/screen_owner_dashboard.js"), /OWNER_DASHBOARD_ROUTE_NAMES = \["dono", "administrador", "admin"\]/);
+});
+
+test("index.html loads the dashboard logic and activity store before the screens, and the dashboard styles", () => {
+  const indexSource = readProjectFile("index.html");
+  const firstScreenAt = indexSource.indexOf('src="src/screen_');
+  for (const scriptPath of ["src/merchant_dashboard_logic.js", "src/merchant_activity_state.js"]) {
+    const scriptAt = indexSource.indexOf('src="' + scriptPath + '"');
+    assert.ok(scriptAt > 0 && scriptAt < firstScreenAt, scriptPath);
+  }
+  assert.ok(indexSource.indexOf('src="src/screen_owner_dashboard.js"') < indexSource.indexOf('src="src/app_router.js"'));
+  assert.match(indexSource, /href="styles\/styles_dashboard\.css"/);
+});
+
+test("the menu panel and the dashboard share the owner tabs, and home links to the dashboard", () => {
+  assert.match(readProjectFile("src/screen_merchant_panel.js"), /buildOwnerAreaTabsHtml\("menu"/);
+  assert.match(readProjectFile("src/screen_owner_dashboard.js"), /buildOwnerAreaTabsHtml\("sales"/);
+  assert.match(readProjectFile("src/screen_home.js"), /href="#\/dono"/);
+});
+
+test("product clicks and generated orders are recorded for the dashboard, without customer data", () => {
+  const businessPageSource = readProjectFile("src/screen_business_page.js");
+  const sheetStart = businessPageSource.indexOf("function openProductSheet(");
+  assert.match(businessPageSource.slice(sheetStart, sheetStart + 200), /recordProductClickActivity\(business, menuProduct\)/);
+  const checkoutSource = readProjectFile("src/screen_cart_checkout.js");
+  assert.ok(checkoutSource.indexOf("recordGeneratedOrderActivity(cartBusiness)") < checkoutSource.indexOf("LAST_GENERATED_ORDER = {"));
+  const recorderSource = checkoutSource.slice(checkoutSource.indexOf("function recordGeneratedOrderActivity"));
+  assert.doesNotMatch(recorderSource, /checkout-name-input|checkout-address-input|customerName/);
+});
+
+test("the period numbers stop at yesterday, so a half-finished today never reads as a drop", () => {
+  const screenSource = readProjectFile("src/screen_owner_dashboard.js");
+  assert.match(screenSource, /var OWNER_PERIOD_OFFSET_DAYS = 1;/);
+  assert.match(screenSource, /summarizeHistoryPeriod\(history, periodDays, OWNER_PERIOD_OFFSET_DAYS\)/);
+  assert.match(screenSource, /summarizeHistoryPeriod\(history, periodDays, OWNER_PERIOD_OFFSET_DAYS \+ periodDays\)/);
+});
+
+test("the sales chart has a table view and keyboard steps", () => {
+  const screenSource = readProjectFile("src/screen_owner_dashboard.js");
+  assert.match(screenSource, /Ver em tabela/);
+  assert.match(screenSource, /ArrowRight: 1, ArrowLeft: -1/);
+});
