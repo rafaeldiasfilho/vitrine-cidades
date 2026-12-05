@@ -461,7 +461,24 @@ function buildOwnerHeaderHtml(business) {
     '<select id="owner-plan-select" class="field-select">' + planOptions + "</select></div></div>";
 }
 
+/* A pharmacy has no sales dashboard yet (pharmacies stay a showcase only); say so instead of showing another shop. */
+function buildShopWithoutDashboardHtml(business) {
+  return '<div class="screen-header"><a class="back-button" href="#/loja/' + encodeURIComponent(business.businessSlug) + '" aria-label="Voltar">←</a>' +
+    '<h1 class="screen-title">Painel do dono</h1></div>' +
+    '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">📊</div>' +
+    '<p class="owner-no-dashboard-title"><strong>' + escapeHtmlText(business.businessName) + "</strong> ainda não tem painel de vendas.</p>" +
+    "<p>No protótipo, o painel é só para lanchonetes, doces, sorveterias e restaurantes. Farmácias ficam só como vitrine por enquanto.</p></div>" +
+    '<a class="primary-button empty-state-action" href="#/dono/' + encodeURIComponent(DEMO_FOOD_BUSINESSES[0].businessSlug) + '">Ver o painel de exemplo</a>';
+}
+
 function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
+  var routeResult = resolveOwnerDashboardRoute(routeParam,
+    DEMO_FOOD_BUSINESSES.map(function (foodBusiness) { return foodBusiness.businessSlug; }),
+    getAllDemoBusinesses().map(function (anyBusiness) { return anyBusiness.businessSlug; }));
+  if (routeResult.code === "ERROR_SHOP_WITHOUT_DASHBOARD") {
+    screenRootElement.innerHTML = buildShopWithoutDashboardHtml(findDemoBusinessBySlug(routeResult.businessSlug));
+    return;
+  }
   var routeBusiness = routeParam ? DEMO_FOOD_BUSINESSES.filter(function (foodBusiness) { return foodBusiness.businessSlug === routeParam; })[0] : null;
   var business = routeBusiness || findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG) || DEMO_FOOD_BUSINESSES[0];
   if (!Array.isArray(business.menuSections)) { business = DEMO_FOOD_BUSINESSES[0]; }
