@@ -25,9 +25,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Rodar o revisor
         working-directory: prototype
-        # Sem --estrito por enquanto: o relatório aparece no resumo da execução e não barra o PR.
-        # Quando os achados atuais forem resolvidos, trocar por: node tools/screen_patrol.js --estrito
-        run: node tools/screen_patrol.js
+        # Obrigatório (pedido do Rafael, 05/12): achado grave (erro de JavaScript, tela em branco, texto quebrado) barra o PR.
+        # Médios e leves só aparecem no relatório do resumo da execução.
+        run: node tools/screen_patrol.js --estrito
       - name: Guardar capturas e relatório
         if: always()
         uses: actions/upload-artifact@v4

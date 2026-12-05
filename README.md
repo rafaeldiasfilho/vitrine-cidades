@@ -33,7 +33,7 @@ node --test tests/*.test.js
 
 O fluxo no navegador (iPhone simulado) precisa do Playwright: `node tools/smoke_flow.js`. O GitHub Actions roda os dois em todo PR.
 
-Revisor de telas (a "Dona Lurdes"): `node tools/screen_patrol.js` abre todas as telas no celular e no computador, claro e escuro, toca em cada botão e link e grava um relatório em pt-BR com capturas em `prototype/revisor-saida/` (fora do git). O GitHub Actions roda em todo PR e toda segunda (`.github/workflows/revisor-de-telas.yml`), com o relatório no resumo da execução. No Claude Code, o agente `.claude/agents/dona-lurdes-revisora.md` roda o robô, olha as capturas como cliente e entrega a lista de bugs, sem corrigir nada.
+Revisor de telas (a "Dona Lurdes"): `node tools/screen_patrol.js` abre todas as telas no celular e no computador, claro e escuro, toca em cada botão e link e grava um relatório em pt-BR com capturas em `prototype/revisor-saida/` (fora do git). O GitHub Actions roda em todo PR e toda segunda (`.github/workflows/revisor-de-telas.yml`), com o relatório no resumo da execução. É obrigatório: um achado grave barra o PR. No Claude Code, o agente `.claude/agents/dona-lurdes-revisora.md` roda o robô, olha as capturas como cliente e entrega a lista de bugs, sem corrigir nada.
 
 Depois de mudar arquivos em `prototype/src`, `styles` ou `data`, rode `node tools/asset_version_stamp.js` para atualizar a versão dos arquivos no `index.html`.
 
