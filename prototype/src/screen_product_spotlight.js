@@ -1,41 +1,45 @@
 "use strict";
-/* Product spotlight: tapping a product's picture (menu row, Trevo's lanche do dia, Dona Cida's shelf) opens it big.
-   Unlike the sushi plate that flies out, here the screen goes dark in a circle from where you tapped, a light beam
-   falls on the product, it rises onto a lit floor in the store's paint and flashes as the light hits it; drag to turn it.
+/* Product view: tapping a product's picture (menu row, Trevo's lanche do dia, Dona Cida's shelf) opens it big.
+   Clean on purpose, and there to make the shop's product look its best (Rafael, 2026-12-05): the page behind blurs under a
+   light veil, the photo comes in big and settles from a slight zoom, then the name, a large price and the true details
+   that make it tempting (shop, section, ready time, extras). No dark stage, beam or turning; unlike the flying sushi plate.
    Back button, Esc, ✕ and the backdrop close it. With reduced motion it simply appears. */
 
 var SPOTLIGHT_OPEN_GUARD_SELECTOR = ".product-spotlight, .dish-dialog, .sheet-overlay";
 
-/* With a photo (Plus and Pro) the product rises as the shop dressed it; otherwise the big emoji, as before. */
+/* The picture as the shop dressed it in the ad editor (photo, backdrop, seal, caption); emoji on its backdrop otherwise. */
 function buildSpotlightPictureHtml(business, menuProduct) {
   var adView = resolveProductAd(business, menuProduct);
-  if (!adView.photoSrc) { return '<span class="spotlight-emoji">' + (menuProduct.productEmoji || "🍽️") + "</span>"; }
-  return '<span class="spotlight-emoji spotlight-photo ad-frame-' + adView.frame + '">' + buildProductAdPictureHtml(adView, "stage") + "</span>";
+  var frameName = adView && adView.frame ? adView.frame : "square";
+  return '<div class="spotlight-media ad-frame-' + frameName + '">' + buildProductAdPictureHtml(adView, "stage") + "</div>";
 }
 
 function openProductSpotlight(business, menuProduct, originElement, onOrder) {
   if (!menuProduct || document.querySelector(SPOTLIGHT_OPEN_GUARD_SELECTOR)) { return; } /* a double tap opens one view */
   var prefersReducedMotion = readPrefersReducedMotion();
-  var originBox = originElement && originElement.isConnected ? originElement.getBoundingClientRect() : null;
-  var revealOrigin = buildSpotlightRevealOrigin(originBox, window.innerWidth, window.innerHeight);
   var orderButton = describeSpotlightOrderButton(menuProduct);
   var spotlightElement = document.createElement("div");
   spotlightElement.className = "product-spotlight";
   spotlightElement.setAttribute("role", "dialog");
   spotlightElement.setAttribute("aria-modal", "true");
   spotlightElement.setAttribute("aria-labelledby", "spotlight-title");
-  spotlightElement.setAttribute("style", buildStoreColorStyle(business) + ";--spot-x:" + revealOrigin.xPercent + "%;--spot-y:" + revealOrigin.yPercent + "%");
+  spotlightElement.setAttribute("style", buildStoreColorStyle(business));
+  var details = buildSpotlightPresentation(resolveMerchantPlan(business).planName, business, menuProduct);
+  var factsHtml = details.facts.length ? '<ul class="spotlight-facts">' + details.facts.map(function (factText) { return "<li>" + escapeHtmlText(factText) + "</li>"; }).join("") + "</ul>" : "";
+  var addonsHtml = details.addons.length ? '<div class="spotlight-addons"><p class="spotlight-addons-title">Dá para incrementar</p><ul>' +
+    details.addons.map(function (addon) { return "<li><span>" + escapeHtmlText(addon.addonName) + '</span><span class="spotlight-addon-price">+ ' + formatPriceCentsAsBRL(addon.priceCents) + "</span></li>"; }).join("") +
+    (details.moreAddonCount > 0 ? '<li class="spotlight-addon-more">e mais ' + details.moreAddonCount + "</li>" : "") + "</ul></div>" : "";
   spotlightElement.innerHTML = '<div class="spotlight-backdrop"></div>' +
-    '<div class="spotlight-beam" aria-hidden="true"></div>' +
-    '<button type="button" class="spotlight-close">Fechar <span aria-hidden="true">✕</span></button>' +
-    '<div class="spotlight-stage" aria-hidden="true"><span class="spotlight-floor"></span>' +
-    '<span class="spotlight-item">' + buildSpotlightPictureHtml(business, menuProduct) + "</span></div>" +
-    '<p class="spotlight-hint" aria-hidden="true">Arraste para girar</p>' +
-    '<div class="spotlight-card">' +
+    '<div class="spotlight-card spotlight-tier-' + details.tier + (menuProduct.soldOut === true ? " is-sold-out" : "") + '">' +
+    buildSpotlightPictureHtml(business, menuProduct) +
+    '<button type="button" class="spotlight-close" aria-label="Fechar"><span aria-hidden="true">✕</span></button>' +
+    '<div class="spotlight-body">' +
+    (details.eyebrow ? '<p class="spotlight-eyebrow">' + escapeHtmlText(details.eyebrow) + "</p>" : "") +
     '<h2 class="spotlight-title" id="spotlight-title">' + escapeHtmlText(menuProduct.productName) + "</h2>" +
     (menuProduct.productDescription ? '<p class="spotlight-description">' + escapeHtmlText(menuProduct.productDescription) + "</p>" : "") +
-    '<div class="spotlight-buy"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span>" +
-    '<button type="button" class="primary-button spotlight-order"' + (orderButton.isDisabled ? " disabled" : "") + ">" + orderButton.buttonLabel + "</button></div></div>";
+    factsHtml + addonsHtml +
+    '<div class="spotlight-buy"><p class="spotlight-price"><span class="spotlight-price-label">Preço</span>' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</p>" +
+    '<button type="button" class="primary-button spotlight-order"' + (orderButton.isDisabled ? " disabled" : "") + ">" + orderButton.buttonLabel + "</button></div></div></div>";
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(spotlightElement);
   document.body.classList.add("sheet-open");
@@ -43,37 +47,6 @@ function openProductSpotlight(business, menuProduct, originElement, onOrder) {
   var openedAtMs = Date.now();
   var historyEntry = attachModalHistoryEntry(function () { isClosing = true; removeSpotlight(); });
   window.requestAnimationFrame(function () { spotlightElement.classList.add("is-shown"); });
-
-  /* Drag to turn: the product follows the finger and springs back when let go. */
-  var stageElement = spotlightElement.querySelector(".spotlight-stage");
-  var itemElement = spotlightElement.querySelector(".spotlight-item");
-  var dragStart = null;
-  function setTilt(rotateX, rotateY) {
-    itemElement.style.setProperty("--tilt-x", rotateX + "deg");
-    itemElement.style.setProperty("--tilt-y", rotateY + "deg");
-    /* The light stays put while the product turns, so its shadow and the beam slide the other way. */
-    spotlightElement.style.setProperty("--light-shift", (-rotateY * 2.4).toFixed(1) + "px");
-  }
-  if (!prefersReducedMotion) {
-    stageElement.addEventListener("pointerdown", function (pointerEvent) {
-      dragStart = { x: pointerEvent.clientX, y: pointerEvent.clientY, size: stageElement.getBoundingClientRect().width };
-      spotlightElement.classList.add("is-turning");
-      if (stageElement.setPointerCapture) { try { stageElement.setPointerCapture(pointerEvent.pointerId); } catch (captureError) { /* not captured: still works */ } }
-    });
-    stageElement.addEventListener("pointermove", function (pointerEvent) {
-      if (!dragStart) { return; }
-      var tilt = computeSpotlightTilt(pointerEvent.clientX - dragStart.x, pointerEvent.clientY - dragStart.y, dragStart.size);
-      setTilt(tilt.rotateX, tilt.rotateY);
-    });
-    function endDrag() {
-      if (!dragStart) { return; }
-      dragStart = null;
-      spotlightElement.classList.remove("is-turning");
-      setTilt(0, 0);
-    }
-    stageElement.addEventListener("pointerup", endDrag);
-    stageElement.addEventListener("pointercancel", endDrag);
-  }
 
   function removeSpotlight() {
     document.removeEventListener("keydown", handleKeydown);
@@ -93,7 +66,7 @@ function openProductSpotlight(business, menuProduct, originElement, onOrder) {
     if (prefersReducedMotion || afterClose) { finishClose(); return; }
     spotlightElement.classList.remove("is-shown");
     spotlightElement.classList.add("is-closing");
-    window.setTimeout(finishClose, 320);
+    window.setTimeout(finishClose, 180);
   }
   function closeAtOnce() { isClosing = true; historyEntry.drop(); removeSpotlight(); }
   function handleKeydown(keyEvent) {

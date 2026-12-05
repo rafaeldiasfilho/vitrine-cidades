@@ -9,6 +9,13 @@
 .checkout-layout, .checkout-main, .checkout-side, .business-layout { display: contents; }
 
 @media (min-width: 960px) {
+  /* Product view, Pro: photo beside the text like a magazine page, so the photo can be big without pushing the price down. */
+  .spotlight-card.spotlight-tier-pro { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-width: 880px; }
+  .spotlight-tier-pro .spotlight-media, .spotlight-tier-pro .spotlight-media.ad-frame-square, .spotlight-tier-pro .spotlight-media.ad-frame-tall { aspect-ratio: auto; height: 100%; min-height: 460px; max-height: none; }
+  .spotlight-tier-pro .spotlight-body { display: flex; flex-direction: column; padding: 32px 30px 26px; }
+  .spotlight-tier-pro .spotlight-title { font-size: 38px; }
+  .spotlight-tier-pro .spotlight-buy { margin-top: auto; padding-top: 22px; }
+  .spotlight-card.spotlight-tier-plus { max-width: 480px; }
   :root { --desktop-content-width: 1180px; --desktop-gutter: 32px; --side-slip-width: 340px; }
   body { overflow-x: clip; }
   /* Bug guard: with a window open, overflow hidden on body and .phone-screen made them the scroller and the sticky top bar and order
