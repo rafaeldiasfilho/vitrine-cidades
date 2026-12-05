@@ -73,8 +73,8 @@ function buildMenuSectionsHtml(business) {
       if (menuProduct.soldOut) { productTags += ' <span class="info-tag tag-soldout">esgotado hoje</span>'; }
       /* The picture is its own button: it opens the product big (spotlight); the rest of the row opens the order sheet. */
       return '<div class="menu-product-item' + (menuProduct.soldOut ? " product-sold-out" : "") + '">' +
-        '<button type="button" class="menu-product-emoji menu-product-zoom store-color-soft" data-zoom-product-slug="' + menuProduct.productSlug + '" aria-label="Ver ' + escapeHtmlText(menuProduct.productName) + ' em tamanho grande" style="' + buildStoreColorStyle(business) + '">' +
-        '<span aria-hidden="true">' + (menuProduct.productEmoji || "🍽️") + "</span>" +
+        '<button type="button" class="menu-product-emoji menu-product-zoom menu-product-ad" data-zoom-product-slug="' + menuProduct.productSlug + '" aria-label="Ver ' + escapeHtmlText(menuProduct.productName) + ' em tamanho grande" style="' + buildStoreColorStyle(business) + '">' +
+        buildProductAdPictureHtml(resolveProductAd(business, menuProduct), "thumb") +
         '<span class="menu-product-zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></span></button>' +
         '<button class="menu-product-row' + (menuProduct.soldOut ? " product-sold-out" : "") + '" data-product-slug="' + menuProduct.productSlug + '"' + (menuProduct.soldOut ? ' aria-disabled="true"' : "") + ">" +
         /* Name and price share one line joined by a dotted leader, like a printed menu (21st menu-1 reference). */
@@ -83,7 +83,7 @@ function buildMenuSectionsHtml(business) {
         '<span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></span></span>" + productTags +
         '<span class="menu-product-description">' + escapeHtmlText(menuProduct.productDescription) + "</span></span></button></div>";
     }).join("");
-    return '<section class="menu-section" id="menu-section-' + sectionIndex + '"><h2 class="section-heading">' + escapeHtmlText(menuSection.sectionName) + '</h2><div class="business-list">' + productRows + "</div></section>";
+    return '<section class="menu-section ad-frame-' + resolveSectionAdFrame(business, menuSection) + '" id="menu-section-' + sectionIndex + '"><h2 class="section-heading">' + escapeHtmlText(menuSection.sectionName) + '</h2><div class="business-list">' + productRows + "</div></section>";
   }).join("");
   return buildMenuSectionTabsHtml(business.menuSections) + sectionsHtml;
 }
@@ -171,7 +171,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
   screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
     (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) +
-      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>') + "</div>" +
+      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + "</div>" +
     (isPharmacyBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
   wireDesktopCartPanel(screenRootElement);
 

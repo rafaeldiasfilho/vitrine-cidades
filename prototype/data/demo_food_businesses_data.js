@@ -4,6 +4,7 @@
 var DEMO_FOOD_BUSINESSES = [
   {
     businessSlug: "lanchonete-do-trevo-demo",
+    productAdStyle: { backdrop: "wood", tone: "carvao", frame: "wide", badge: "none" },
     merchantPlan: "pro",
     businessName: "Lanchonete do Trevo",
     categorySlug: "lanchonetes",
@@ -26,24 +27,25 @@ var DEMO_FOOD_BUSINESSES = [
     },
     menuSections: [
       { sectionName: "Lanches", products: [
-        { productSlug: "x-salada", inShowcase: true, productName: "X-salada", productDescription: "Pão, hambúrguer, queijo, alface e tomate", priceCents: 1800, productEmoji: "🍔",
+        { productSlug: "x-salada", productPhoto: { src: "assets/products/x-salada.jpg", credit: "Anne Molina (CC BY-SA 4.0)" }, adStyle: { badge: "mais-pedido", caption: "Feito na chapa" }, inShowcase: true, productName: "X-salada", productDescription: "Pão, hambúrguer, queijo, alface e tomate", priceCents: 1800, productEmoji: "🍔",
           addons: [{ addonName: "Bacon", priceCents: 300 }, { addonName: "Ovo", priceCents: 200 }, { addonName: "Dobro de queijo", priceCents: 400 }] },
-        { productSlug: "x-tudo", inShowcase: true, productName: "X-tudo", productDescription: "Completo: bacon, ovo, presunto e milho", priceCents: 2500, productEmoji: "🍔",
+        { productSlug: "x-tudo", productPhoto: { src: "assets/products/x-tudo.jpg", credit: "Luca Nebuloni (CC BY 2.0)" }, inShowcase: true, productName: "X-tudo", productDescription: "Completo: bacon, ovo, presunto e milho", priceCents: 2500, productEmoji: "🍔",
           addons: [{ addonName: "Dobro de carne", priceCents: 600 }] },
-        { productSlug: "cachorro-quente", inShowcase: true, productName: "Cachorro-quente", productDescription: "Duas salsichas, molho da casa e batata palha", priceCents: 1500, productEmoji: "🌭" }
+        { productSlug: "cachorro-quente", productPhoto: { src: "assets/products/cachorro-quente.jpg", credit: "TheBusyBrain (CC BY 2.0)" }, inShowcase: true, productName: "Cachorro-quente", productDescription: "Duas salsichas, molho da casa e batata palha", priceCents: 1500, productEmoji: "🌭" }
       ] },
       { sectionName: "Porções", products: [
-        { productSlug: "batata-frita", inShowcase: true, productName: "Batata frita", productDescription: "Porção grande, serve duas pessoas", priceCents: 2200, productEmoji: "🍟",
+        { productSlug: "batata-frita", productPhoto: { src: "assets/products/batata-frita.jpg", credit: "Silpa11 (CC BY-SA 4.0)" }, inShowcase: true, productName: "Batata frita", productDescription: "Porção grande, serve duas pessoas", priceCents: 2200, productEmoji: "🍟",
           addons: [{ addonName: "Cheddar e bacon", priceCents: 700 }] }
       ] },
-      { sectionName: "Bebidas", products: [
-        { productSlug: "refri-lata", productName: "Refrigerante lata", productDescription: "Coca, Guaraná ou Fanta", priceCents: 600, productEmoji: "🥤" },
+      { sectionName: "Bebidas", adStyle: { frame: "square" }, products: [
+        { productSlug: "refri-lata", productPhoto: { src: "assets/products/refrigerante.jpg", credit: "pic_p_ter (domínio público)" }, productName: "Refrigerante lata", productDescription: "Coca, Guaraná ou Fanta", priceCents: 600, productEmoji: "🥤" },
         { productSlug: "suco-laranja", productName: "Suco de laranja 500 ml", productDescription: "Feito na hora", priceCents: 900, productEmoji: "🍊", soldOut: true }
       ] }
     ]
   },
   {
     businessSlug: "doces-da-dona-cida-demo",
+    productAdStyle: { backdrop: "light", tone: "rosa", frame: "tall", badge: "none" },
     merchantPlan: "plus",
     businessName: "Doces da Dona Cida",
     categorySlug: "comida-caseira",
@@ -65,7 +67,7 @@ var DEMO_FOOD_BUSINESSES = [
     },
     menuSections: [
       { sectionName: "Bolos", products: [
-        { productSlug: "bolo-cenoura", inShowcase: true, productName: "Bolo de cenoura com chocolate", productDescription: "Inteiro, serve 12 fatias", priceCents: 4500, productEmoji: "🍰", orderOnlyMinDays: 2 },
+        { productSlug: "bolo-cenoura", productPhoto: { src: "assets/products/bolo-cenoura.jpg", credit: "Sintegrity (CC BY-SA 4.0)" }, adStyle: { badge: "feito-hoje", caption: "receita da vó" }, inShowcase: true, productName: "Bolo de cenoura com chocolate", productDescription: "Inteiro, serve 12 fatias", priceCents: 4500, productEmoji: "🍰", orderOnlyMinDays: 2 },
         { productSlug: "bolo-fuba", productName: "Bolo de fubá cremoso", productDescription: "Inteiro, com goiabada", priceCents: 4000, productEmoji: "🍞", orderOnlyMinDays: 2 }
       ] },
       { sectionName: "Doces de festa", products: [
@@ -78,6 +80,7 @@ var DEMO_FOOD_BUSINESSES = [
   },
   {
     businessSlug: "sorveteria-geladinho-demo",
+    productAdStyle: { backdrop: "pattern", tone: "ceu", frame: "square", badge: "none" },
     merchantPlan: "free",
     businessName: "Sorveteria Geladinho",
     categorySlug: "sorveterias",
@@ -104,16 +107,18 @@ var DEMO_FOOD_BUSINESSES = [
       ] },
       { sectionName: "Sorvetes", products: [
         { productSlug: "milkshake-400", productName: "Milk-shake 400 ml", productDescription: "Chocolate, morango ou ovomaltine", priceCents: 1400, productEmoji: "🥤" },
-        { productSlug: "sundae", productName: "Sundae da casa", productDescription: "Duas bolas, calda e amendoim", priceCents: 1200, productEmoji: "🍨" }
+        { productSlug: "sundae", productPhoto: { src: "assets/products/taca-sorvete.jpg", credit: "Renee Comet (domínio público)" }, adStyle: { badge: "promocao", caption: "2 bolas + calda" }, productName: "Sundae da casa", productDescription: "Duas bolas, calda e amendoim", priceCents: 1200, productEmoji: "🍨" },
+        { productSlug: "casquinha-mista", productName: "Casquinha mista", productDescription: "Morango e creme na casquinha", priceCents: 700, productEmoji: "🍦", productPhoto: { src: "assets/products/casquinha.jpg", credit: "Doggo19292 (CC BY-SA 4.0)" } }
       ] },
       { sectionName: "Bebidas", products: [
-        { productSlug: "refri-lata-geladinho", productName: "Refrigerante lata", productDescription: "Coca ou Guaraná, bem gelado", priceCents: 500, productEmoji: "🥤" }
+        { productSlug: "refri-lata-geladinho", productPhoto: { src: "assets/products/refrigerante.jpg", credit: "pic_p_ter (domínio público)" }, productName: "Refrigerante lata", productDescription: "Coca ou Guaraná, bem gelado", priceCents: 500, productEmoji: "🥤" }
       ] }
     ]
   },
   {
     /* Pro demo: the sushi belt (kaiten) showcase, the short product video and the story image. */
     businessSlug: "sushi-hana-demo",
+    productAdStyle: { backdrop: "dark", tone: "carvao", frame: "square", badge: "none" },
     merchantPlan: "pro",
     businessName: "Sushi Hana",
     categorySlug: "japonesa",

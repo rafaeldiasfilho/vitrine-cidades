@@ -6,6 +6,13 @@
 
 var SPOTLIGHT_OPEN_GUARD_SELECTOR = ".product-spotlight, .dish-dialog, .sheet-overlay";
 
+/* With a photo (Plus and Pro) the product rises as the shop dressed it; otherwise the big emoji, as before. */
+function buildSpotlightPictureHtml(business, menuProduct) {
+  var adView = resolveProductAd(business, menuProduct);
+  if (!adView.photoSrc) { return '<span class="spotlight-emoji">' + (menuProduct.productEmoji || "🍽️") + "</span>"; }
+  return '<span class="spotlight-emoji spotlight-photo ad-frame-' + adView.frame + '">' + buildProductAdPictureHtml(adView, "stage") + "</span>";
+}
+
 function openProductSpotlight(business, menuProduct, originElement, onOrder) {
   if (!menuProduct || document.querySelector(SPOTLIGHT_OPEN_GUARD_SELECTOR)) { return; } /* a double tap opens one view */
   var prefersReducedMotion = readPrefersReducedMotion();
@@ -22,7 +29,7 @@ function openProductSpotlight(business, menuProduct, originElement, onOrder) {
     '<div class="spotlight-beam" aria-hidden="true"></div>' +
     '<button type="button" class="spotlight-close">Fechar <span aria-hidden="true">✕</span></button>' +
     '<div class="spotlight-stage" aria-hidden="true"><span class="spotlight-floor"></span>' +
-    '<span class="spotlight-item"><span class="spotlight-emoji">' + (menuProduct.productEmoji || "🍽️") + "</span></span></div>" +
+    '<span class="spotlight-item">' + buildSpotlightPictureHtml(business, menuProduct) + "</span></div>" +
     '<p class="spotlight-hint" aria-hidden="true">Arraste para girar</p>' +
     '<div class="spotlight-card">' +
     '<h2 class="spotlight-title" id="spotlight-title">' + escapeHtmlText(menuProduct.productName) + "</h2>" +
