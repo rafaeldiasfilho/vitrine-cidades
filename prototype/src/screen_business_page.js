@@ -28,7 +28,8 @@ function buildBusinessHeadHtml(business, openStatus) {
     : "Somente retirada no balcão";
   if (business.avgPrepMinutes > 0) { deliveryText += ". Fica pronto em ~" + business.avgPrepMinutes + " min"; }
   var factRows = [["hours", buildTodayHoursText(business)], ["delivery", deliveryText], ["address", business.addressLine]];
-  return '<div class="business-cover store-color-fill" style="' + coverStyle + '"><span class="facade-awning" aria-hidden="true"></span>' +
+  /* The facade, head, chips and share button sit in .store-hero: on a computer a shop with photos shows them instead of the facade. */
+  return buildStoreHeroHtml(business, openStatus, '<div class="business-cover store-color-fill" style="' + coverStyle + '"><span class="facade-awning" aria-hidden="true"></span>' +
     '<a class="back-button" href="#/categoria/' + business.categorySlug + '" aria-label="Voltar">←</a>' +
     '<span class="facade-signboard" aria-hidden="true">' + escapeHtmlText(business.businessName) + "</span>" +
     '<span class="facade-window" aria-hidden="true">' + business.coverEmoji + "</span>" + buildDoorSignHtml(openStatus) + "</div>" +
@@ -38,7 +39,7 @@ function buildBusinessHeadHtml(business, openStatus) {
     }).join("") + "</ul></div>" +
     '<div class="payment-chip-row">' + business.paymentMethods.map(function (paymentMethod) {
       return '<span class="payment-chip">' + escapeHtmlText(paymentMethod) + "</span>";
-    }).join("") + "</div>" + buildStoreShareButtonHtml(business) +
+    }).join("") + "</div>" + buildStoreShareButtonHtml(business)) +
     (openStatus.isOpenNow ? "" : '<div class="closed-notice">Fechado agora. Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.</div>');
 }
 
@@ -176,6 +177,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   wireDesktopCartPanel(screenRootElement);
 
   wireMenuSectionTabs(screenRootElement);
+  wireStoreHero(screenRootElement);
   wireStoreShareButton(screenRootElement, business);
   wirePlanShowcases(screenRootElement, business);
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
