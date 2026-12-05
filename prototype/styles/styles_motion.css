@@ -58,24 +58,21 @@
   @keyframes letter-roll-in { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
   .letter-roll-char { animation: letter-roll-in 260ms cubic-bezier(0.34, 1.3, 0.64, 1) backwards; }
 
-  /* Product spotlight: dark circle opens from the tap, beam fades in, product rises and settles, flashes once in the light. */
-  .product-spotlight .spotlight-backdrop { clip-path: circle(0 at var(--spot-x, 50%) var(--spot-y, 50%)); transition: clip-path 480ms cubic-bezier(.4, 0, .2, 1); }
-  .product-spotlight.is-shown .spotlight-backdrop { clip-path: circle(150% at var(--spot-x, 50%) var(--spot-y, 50%)); }
-  .product-spotlight .spotlight-beam, .product-spotlight .spotlight-floor, .product-spotlight .spotlight-hint, .product-spotlight .spotlight-close { opacity: 0; transition: opacity 360ms ease-out 220ms; }
-  .product-spotlight.is-shown .spotlight-beam { opacity: .85; }
-  .product-spotlight.is-shown .spotlight-floor { opacity: .9; }
-  .product-spotlight.is-shown .spotlight-hint, .product-spotlight.is-shown .spotlight-close { opacity: 1; }
-  .product-spotlight .spotlight-emoji { opacity: 0; transform: translateY(70px) scale(.35); }
-  .product-spotlight.is-shown .spotlight-emoji { animation: spotlight-rise 720ms cubic-bezier(.2, 1.35, .4, 1) 200ms forwards, spotlight-float 3200ms ease-in-out 1100ms infinite; }
-  @keyframes spotlight-rise { 0% { opacity: 0; transform: translateY(70px) scale(.35); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
-  @keyframes spotlight-float { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: 1; transform: translateY(-8px); } }
-  .product-spotlight.is-shown .spotlight-item { animation: spotlight-flash 700ms ease-out 760ms; }
-  @keyframes spotlight-flash { 0%, 100% { filter: none; } 35% { filter: brightness(1.35) saturate(1.15); } }
-  .product-spotlight .spotlight-card { transform: translateY(40px); opacity: 0; transition: transform 460ms cubic-bezier(.2, .9, .3, 1) 260ms, opacity 300ms ease-out 260ms; }
-  .product-spotlight.is-shown .spotlight-card { transform: none; opacity: 1; }
-  .product-spotlight.is-closing .spotlight-backdrop { transition-duration: 300ms; }
-  .product-spotlight.is-closing .spotlight-beam, .product-spotlight.is-closing .spotlight-floor, .product-spotlight.is-closing .spotlight-hint,
-  .product-spotlight.is-closing .spotlight-close, .product-spotlight.is-closing .spotlight-card, .product-spotlight.is-closing .spotlight-emoji { transition: opacity 200ms ease-in, transform 240ms ease-in; transition-delay: 0ms; opacity: 0; animation: none; }
+  /* Product view: the veil fades in and the card settles from 97%. Plus and Pro: the photo eases out of a slight zoom,
+     the way a good food photo is revealed; Pro also brings its text in one line after another. Quiet, no bounce. */
+  .product-spotlight .spotlight-backdrop { opacity: 0; transition: opacity 220ms ease-out; }
+  .product-spotlight.is-shown .spotlight-backdrop { opacity: 1; }
+  .product-spotlight .spotlight-card { opacity: 0; transform: translateY(10px) scale(.97); transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.2, .8, .2, 1); }
+  .product-spotlight.is-shown .spotlight-card { opacity: 1; transform: none; }
+  .product-spotlight .spotlight-tier-plus .ad-picture, .product-spotlight .spotlight-tier-pro .ad-picture { transform: scale(1.08); transition: transform 1100ms cubic-bezier(.2, .7, .2, 1); }
+  .product-spotlight.is-shown .spotlight-tier-plus .ad-picture, .product-spotlight.is-shown .spotlight-tier-pro .ad-picture { transform: none; }
+  .product-spotlight .spotlight-tier-pro .spotlight-body > * { opacity: 0; transform: translateY(6px); transition: opacity 320ms ease-out, transform 320ms ease-out; }
+  .product-spotlight.is-shown .spotlight-tier-pro .spotlight-body > * { opacity: 1; transform: none; }
+  .product-spotlight.is-shown .spotlight-tier-pro .spotlight-body > :nth-child(2) { transition-delay: 60ms; }
+  .product-spotlight.is-shown .spotlight-tier-pro .spotlight-body > :nth-child(3) { transition-delay: 120ms; }
+  .product-spotlight.is-shown .spotlight-tier-pro .spotlight-body > :nth-child(n+4) { transition-delay: 180ms; }
+  .product-spotlight.is-closing .spotlight-backdrop, .product-spotlight.is-closing .spotlight-card { transition: opacity 160ms ease-in, transform 160ms ease-in; }
+  .product-spotlight.is-closing .spotlight-card { transform: scale(.98); }
 
   /* Reference pack (2026-12-04): open light pulses, rolling total leans with its direction, comanda prints, add button sinks. */
   @keyframes door-sign-light-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
