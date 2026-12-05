@@ -108,3 +108,30 @@ test("bug top bar and slip vanished while the product window was open: body keep
   assert.match(desktopCss, /body\.sheet-open \{ overflow: visible; overflow-x: clip; \}\n  body\.sheet-open \.phone-screen \{ overflow: visible; \}/);
   assert.match(readProjectFile("styles/styles_base.css"), /html:has\(body\.sheet-open\) \{ overflow: hidden; \}/);
 });
+
+test("screen change cross-fades only on a computer, with motion allowed, the API present and a real hash change", () => {
+  const { shouldUseScreenTransition } = require("../src/desktop_layout_logic.js");
+  const allowed = { isDesktopLayout: true, prefersReducedMotion: false, hasViewTransitionApi: true, isHashChange: true };
+  assert.equal(shouldUseScreenTransition(allowed), true);
+  for (const blockedKey of ["isDesktopLayout", "hasViewTransitionApi", "isHashChange"]) {
+    assert.equal(shouldUseScreenTransition({ ...allowed, [blockedKey]: false }), false, blockedKey);
+  }
+  assert.equal(shouldUseScreenTransition({ ...allowed, prefersReducedMotion: true }), false);
+  assert.equal(shouldUseScreenTransition(undefined), false);
+  const routerSource = readProjectFile("src/app_router.js");
+  assert.match(routerSource, /document\.startViewTransition\(function \(\) \{ renderCurrentRoute\(hashChangeEvent\); \}\)/);
+  /* bug guard: a quick second click skipped the first transition and left an unhandled rejection on the page */
+  assert.match(routerSource, /screenTransition\.ready, screenTransition\.finished, screenTransition\.updateCallbackDone/);
+  const desktopCss = readProjectFile("styles/styles_desktop.css");
+  assert.match(desktopCss, /@media \(min-width: 960px\) and \(prefers-reduced-motion: no-preference\) \{\n  #screen-root \{ view-transition-name: screen; \}/);
+});
+
+test("computer footer: town name filled from the data, both link columns, and hidden on phones", () => {
+  const indexSource = readProjectFile("index.html");
+  assert.match(indexSource, /<footer class="site-footer desktop-only"/);
+  assert.equal((indexSource.match(/data-city-wordmark/g) || []).length, 2);
+  for (const routeHref of ['href="#/buscar"', 'href="#/farmacias"', 'href="#/planos"', 'href="#/divulgar"']) {
+    assert.ok(indexSource.slice(indexSource.indexOf('<footer class="site-footer')).includes(routeHref), routeHref);
+  }
+  assert.match(readProjectFile("src/app_router.js"), /querySelectorAll\("\[data-city-wordmark\]"\)/);
+});

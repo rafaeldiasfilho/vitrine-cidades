@@ -153,6 +153,7 @@ function updateCartBadgeCount() {
 function wireDesktopTopBar() {
   var brandElement = document.getElementById("nav-brand-link");
   if (brandElement) { brandElement.textContent = "Vitrine de " + DEMO_CITY.cityName; }
+  document.querySelectorAll("[data-city-wordmark]").forEach(function (wordmarkElement) { wordmarkElement.textContent = "Vitrine de " + DEMO_CITY.cityName; });
   var searchFormElement = document.getElementById("nav-search-form");
   if (!searchFormElement) { return; }
   searchFormElement.addEventListener("submit", function (submitEvent) {
@@ -263,7 +264,18 @@ function renderRouteScreen(screenRootElement, routeName, routeParam) {
   else { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
 }
 
-window.addEventListener("hashchange", renderCurrentRoute);
+window.addEventListener("hashchange", function (hashChangeEvent) {
+  var useScreenTransition = shouldUseScreenTransition({
+    isDesktopLayout: typeof readIsDesktopLayout === "function" && readIsDesktopLayout(), prefersReducedMotion: readPrefersReducedMotion(),
+    hasViewTransitionApi: typeof document.startViewTransition === "function", isHashChange: true
+  });
+  if (!useScreenTransition) { renderCurrentRoute(hashChangeEvent); return; }
+  var screenTransition = document.startViewTransition(function () { renderCurrentRoute(hashChangeEvent); });
+  /* A quick second click skips the first transition; that is expected, not an error. */
+  [screenTransition.ready, screenTransition.finished, screenTransition.updateCallbackDone].forEach(function (transitionPromise) {
+    if (transitionPromise && typeof transitionPromise.catch === "function") { transitionPromise.catch(function () {}); }
+  });
+});
 document.addEventListener("click", function (clickEvent) {
   if (!clickEvent.target.closest || !clickEvent.target.closest("[data-demo-call]")) { return; }
   showToastMessage("Demonstração: o número é fictício. No app real, este botão liga para a farmácia.");
