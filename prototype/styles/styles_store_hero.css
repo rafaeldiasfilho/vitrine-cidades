@@ -33,14 +33,14 @@
   .store-hero-price { font-size: 16px; font-weight: 600; opacity: 0.92; }
   .store-hero-badge {
     font-size: 12px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; padding: 3px 9px; margin-bottom: 6px;
-    border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.92); color: #14211A;
+    border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.92); color: #1B1838;
   }
   .store-hero-badge-soldout { background: #FFFFFF; color: #8A1C12; }
   .store-hero-order {
     flex: none; min-height: 44px; padding: 0 22px; border: 0; border-radius: var(--radius-pill); cursor: pointer;
-    background: #FFFFFF; color: #14211A; font: inherit; font-weight: 700; font-size: 15px;
+    background: #FFFFFF; color: #1B1838; font: inherit; font-weight: 700; font-size: 15px;
   }
-  .store-hero-order:hover { background: #F2F5EF; }
+  .store-hero-order:hover { background: #FFF6EF; }
   .store-hero-order[aria-disabled="true"] { opacity: 0.7; cursor: not-allowed; }
   .store-hero-back { position: absolute; top: var(--space-4); left: var(--space-4); z-index: 2; }
   .store-hero-stage .door-sign { top: -10px; right: 28px; z-index: 2; }

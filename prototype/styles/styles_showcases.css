@@ -79,7 +79,7 @@
   transform-origin: 50% 330%;
 }
 .orbit-dish:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 50%; }
-.orbit-dish-plate { position: absolute; left: 6%; right: 6%; bottom: 8%; height: 34%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #FFFFFF 55%, #E4E0D6 57%, #FFFFFF 70%); box-shadow: 0 10px 14px rgba(20, 33, 26, .22); }
+.orbit-dish-plate { position: absolute; left: 6%; right: 6%; bottom: 8%; height: 34%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #FFFFFF 55%, #E4E0D6 57%, #FFFFFF 70%); box-shadow: 0 10px 14px rgba(27, 24, 56, .22); }
 .orbit-dish-food { position: absolute; left: 0; right: 0; bottom: 22%; font-size: 92px; line-height: 1; text-align: center; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .25)); }
 .orbit-step {
   position: absolute; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
@@ -111,7 +111,7 @@
 /* Video and story sheets */
 .video-frame { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; margin-top: var(--space-2); }
 .video-element { display: block; width: 100%; height: 100%; object-fit: cover; }
-.video-big-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 0; background: rgba(20, 33, 26, .72); color: #FFFFFF; cursor: pointer; }
+.video-big-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 0; background: rgba(27, 24, 56, .72); color: #FFFFFF; cursor: pointer; }
 .video-big-play svg { width: 34px; height: 34px; fill: currentColor; margin-left: 4px; }
 .video-big-play[hidden] { display: none; }
 .video-controls { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
@@ -123,7 +123,7 @@
 .video-clock { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .video-chapter-now { margin: var(--space-1) 0 0; font-weight: 700; min-height: 1.4em; }
 .story-preview { display: flex; justify-content: center; }
-.story-canvas { width: 54%; max-width: 220px; aspect-ratio: 9 / 16; border-radius: 12px; box-shadow: 0 6px 18px rgba(20, 33, 26, .25); }
+.story-canvas { width: 54%; max-width: 220px; aspect-ratio: 9 / 16; border-radius: 12px; box-shadow: 0 6px 18px rgba(27, 24, 56, .25); }
 .story-actions { display: flex; justify-content: center; margin-top: var(--space-3); }
 .story-actions .primary-button { width: auto; padding: 0 var(--space-5); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
@@ -165,7 +165,7 @@
 }
 .dish-dialog-card::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--card); border: 1px solid var(--line);
-  box-shadow: 0 24px 48px rgba(20, 33, 26, .28); opacity: 0; transform: scale(.97);
+  box-shadow: 0 24px 48px rgba(27, 24, 56, .28); opacity: 0; transform: scale(.97);
 }
 .dish-dialog.is-shown .dish-dialog-card::before { opacity: 1; transform: none; }
 .dish-dialog-figure, .dish-dialog-text { position: relative; }
@@ -199,7 +199,7 @@
   padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom)); }
 .spotlight-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--paper) 62%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .spotlight-card { position: relative; width: 100%; max-width: 420px; margin: auto 0; border-radius: 24px; overflow: hidden; background: var(--card); color: var(--ink);
-  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(20, 33, 26, .18); }
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(27, 24, 56, .18); }
 .spotlight-media { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 50vh; font-size: min(52vw, 220px); overflow: hidden; }
 .spotlight-media.ad-frame-square { aspect-ratio: 1 / 1; }
 .spotlight-media.ad-frame-tall { aspect-ratio: 4 / 5; }
@@ -210,7 +210,7 @@
 .spotlight-tier-pro .spotlight-media { max-height: 58vh; }
 .spotlight-card.is-sold-out .spotlight-media .ad-picture { filter: grayscale(1); opacity: .6; }
 .spotlight-close { position: absolute; right: 12px; top: 12px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, .94); color: #14211A; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+  background: rgba(255, 255, 255, .94); color: #1B1838; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 .spotlight-close:focus-visible, .spotlight-order:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .spotlight-body { padding: 20px 20px 18px; }
 .spotlight-eyebrow { margin: 0 0 6px; color: var(--accent-text); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
