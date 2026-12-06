@@ -1,0 +1,123 @@
+/* One look per plan, clearly apart (Rafael, 2026-12-05: "nem parece que é Grátis, Plus e Pro").
+   Grátis  good and tidy, but plain: plain menu tiles and a small card for the product.
+   (The top of the store, one cover per shop for every plan, lives in styles_store_brand.css.)
+   Plus    the painted facade and the product's big photo with shop, section and facts (styles_screens / styles_showcases).
+   Pro     the full showcase: the store opens with its own photos on a phone too, and the product fills the phone's screen,
+           with extras to tick and "Mais da loja". Clean on purpose: light surfaces, no dark stage. */
+
+/* ---------- Grátis: menu ---------- */
+/* Grátis menu pictures: the emoji on a plain light tile (the backdrops, seals and captions are part of the paid ad). */
+.plan-free .menu-product-ad .ad-picture { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+.plan-free .menu-product-ad .ad-caption { display: none; }
+
+/* ---------- Grátis: product card ---------- */
+.spotlight-card.spotlight-tier-free { max-width: 380px; display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; padding: 20px 18px 18px; }
+.spotlight-mini-tile {
+  width: 76px; height: 76px; border-radius: 18px; display: grid; place-items: center; font-size: 42px; line-height: 1;
+  background: var(--paper); box-shadow: inset 0 0 0 1px var(--line);
+}
+.spotlight-tier-free .spotlight-body { padding: 0; min-width: 0; }
+.spotlight-tier-free .spotlight-title { padding-right: 40px; font-size: 22px; }
+.spotlight-tier-free .spotlight-description { font-size: 15px; }
+.spotlight-tier-free .spotlight-buy { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 14px; }
+.spotlight-tier-free .spotlight-price { flex-direction: row; align-items: baseline; gap: 8px; font-size: 22px; }
+.spotlight-tier-free .spotlight-buy .primary-button { max-width: none; min-height: 48px; font-size: 16px; }
+.spotlight-tier-free .spotlight-close { right: 10px; top: 10px; width: 40px; height: 40px; background: var(--paper); box-shadow: none; }
+
+/* ---------- Pro: extras to tick and "Mais da loja" ---------- */
+.spotlight-addon-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.spotlight-addon-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600;
+  transition: border-color 160ms ease-out, background-color 160ms ease-out;
+}
+.spotlight-addon-chip .spotlight-addon-price { font-weight: 500; }
+.spotlight-addon-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--field-line); position: relative; flex: none; }
+.spotlight-addon-chip[aria-pressed="true"] { border-color: var(--paint); background: color-mix(in srgb, var(--paint) 10%, var(--card)); }
+.spotlight-addon-chip[aria-pressed="true"] .spotlight-addon-check { border-color: var(--paint); background: var(--paint); }
+.spotlight-addon-chip[aria-pressed="true"] .spotlight-addon-check::after {
+  content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--on-paint); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.spotlight-addon-chip:focus-visible, .spotlight-more-item:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+/* Pro shows the photo edge to edge, whatever frame the shop chose for its menu (the menu keeps the frame). */
+.spotlight-tier-pro .ad-photo-framed .ad-photo { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.spotlight-more-picture .ad-photo-framed .ad-photo { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.spotlight-tier-pro .spotlight-addon-more { margin: 8px 0 0; }
+.spotlight-more { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.spotlight-more-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 0 -2px; }
+.spotlight-more-row::-webkit-scrollbar { display: none; }
+.spotlight-more-item {
+  flex: none; width: 116px; display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; background: none; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.spotlight-more-picture { display: block; width: 116px; height: 96px; border-radius: 14px; overflow: hidden; font-size: 44px; }
+.spotlight-more-picture .ad-picture { width: 100%; height: 100%; border-radius: 14px; }
+.spotlight-more-picture .ad-badge, .spotlight-more-picture .ad-caption { display: none; }
+.spotlight-more-name { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.spotlight-more-price { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ---------- Phone ---------- */
+@media (max-width: 959px) {
+  /* Pro: the product fills the screen, photo edge to edge, text on a sheet that overlaps it, the price bar stays in reach. */
+  .product-spotlight.product-spotlight-pro { padding: 0; align-items: flex-start; }
+  .product-spotlight-pro .spotlight-card { max-width: none; min-height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
+  .spotlight-tier-pro .spotlight-media, .spotlight-tier-pro .spotlight-media.ad-frame-square, .spotlight-tier-pro .spotlight-media.ad-frame-tall {
+    aspect-ratio: auto; height: 54vh; min-height: 300px; max-height: none;
+  }
+  .spotlight-tier-pro .spotlight-close { top: calc(12px + env(safe-area-inset-top)); }
+  .spotlight-tier-pro .spotlight-media .ad-caption { bottom: 40px; }
+  .spotlight-tier-pro .spotlight-body {
+    position: relative; z-index: 2; margin-top: -26px; border-radius: 26px 26px 0 0; background: var(--card);
+    padding: 24px 20px calc(18px + env(safe-area-inset-bottom));
+  }
+  .spotlight-tier-pro .spotlight-title { font-size: 34px; }
+  .spotlight-tier-pro .spotlight-buy {
+    position: sticky; bottom: 0; z-index: 3; margin: 18px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: var(--card); box-shadow: 0 -1px 0 var(--line);
+  }
+
+  /* Pro store with photos: the photos take the facade's place on a phone too. */
+  .store-hero.store-hero-has-photos { display: flex; flex-direction: column; }
+  .store-hero-has-photos > .business-cover { display: none; }
+  .store-hero-has-photos > .store-hero-media { display: block; order: -1; }
+  .store-hero-has-photos .store-hero-stage { position: relative; aspect-ratio: 5 / 4; max-height: 62vh; width: 100%; background: var(--card); overflow: hidden; }
+  .store-hero-has-photos .store-hero-slide { position: absolute; inset: 0; margin: 0; opacity: 0; visibility: hidden; transition: opacity 700ms ease, visibility 0s linear 700ms; }
+  .store-hero-has-photos .store-hero-slide.is-current { opacity: 1; visibility: visible; transition: opacity 700ms ease, visibility 0s; }
+  .store-hero-has-photos .store-hero-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .store-hero-has-photos .store-hero-caption {
+    position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    padding: 48px 16px 16px; color: #FFFFFF; background: linear-gradient(180deg, rgba(10, 14, 12, 0) 0%, rgba(10, 14, 12, .7) 100%);
+  }
+  .store-hero-has-photos .store-hero-caption-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  .store-hero-has-photos .store-hero-product { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.15; }
+  .store-hero-has-photos .store-hero-price { font-size: 15px; font-weight: 600; }
+  .store-hero-has-photos .store-hero-badge {
+    font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; padding: 3px 8px; margin-bottom: 6px;
+    border-radius: 999px; background: rgba(255, 255, 255, .92); color: #1B1838;
+  }
+  .store-hero-has-photos .store-hero-order {
+    flex: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #FFFFFF; color: #1B1838;
+    font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+  }
+  .store-hero-has-photos .store-hero-back { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px; z-index: 2; }
+  .store-hero-has-photos .store-hero-stage .door-sign { top: 2px; right: 14px; z-index: 2; transform: scale(.82); transform-origin: top right; }
+  .store-hero-has-photos .store-hero-thumbs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px 0; }
+  .store-hero-has-photos .store-hero-thumb {
+    flex: none; width: 60px; height: 46px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer;
+    background: var(--card); opacity: .6; box-shadow: 0 0 0 1px var(--line);
+  }
+  .store-hero-has-photos .store-hero-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .store-hero-has-photos .store-hero-thumb[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--paint); }
+}
+
+/* ---------- Computer ---------- */
+@media (min-width: 960px) {
+  .spotlight-card.spotlight-tier-pro { max-width: 980px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .spotlight-tier-pro .spotlight-title { font-size: 40px; }
+  .spotlight-tier-pro .spotlight-more-item { width: 104px; }
+  .spotlight-tier-pro .spotlight-more-picture { width: 104px; height: 84px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-addon-chip, .store-hero-has-photos .store-hero-slide, .store-hero-has-photos .store-hero-slide.is-current { transition: none; }
+}

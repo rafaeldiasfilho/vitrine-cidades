@@ -46,29 +46,66 @@ function describeSpotlightDetails(business, menuProduct) {
   return { eyebrow: eyebrowParts.join(" · "), facts: facts, addons: addons, moreAddonCount: allAddons.length - addons.length };
 }
 
-/* One presentation per plan, each one making the product look good, richer as the plan grows (Rafael, 2026-12-05):
-   free  name, description, price and button on the shop's backdrop. Simple and tidy.
-   plus  + the big photo that settles from a slight zoom, the shop and section above the name, ready time and delivery.
-   pro   + the extras it can take, a taller photo and, on a computer, photo beside the text like a magazine page.
+/* One presentation per plan, each one making the product look good, but clearly apart (Rafael, 2026-12-05, round 2:
+   "nem parece que é Grátis, Plus e Pro"):
+   free  a tidy small card: the product's emoji in a small tile beside its name, description, price and button.
+         No big picture, no seal, no caption. Good, but plainly the simple one.
+   plus  the big photo that settles from a slight zoom, the shop and section above the name, ready time and delivery.
+   pro   the full showcase: on a phone it fills the screen with the photo edge to edge; the extras are chips that can
+         be ticked right there (the price follows), and a strip "Mais da loja" shows other products to jump to.
    An unknown plan gets the free one. */
 var SPOTLIGHT_TIERS = ["free", "plus", "pro"];
+var SPOTLIGHT_MORE_FROM_SHOP_MAX = 6;
 function buildSpotlightPresentation(planName, business, menuProduct) {
   var tier = SPOTLIGHT_TIERS.indexOf(planName) === -1 ? "free" : planName;
   var details = describeSpotlightDetails(business, menuProduct);
   var isFree = tier === "free";
+  var isPro = tier === "pro";
   return {
     tier: tier,
+    showStagePicture: !isFree,
     eyebrow: isFree ? "" : details.eyebrow,
     facts: isFree ? [] : details.facts,
-    addons: tier === "pro" ? details.addons : [],
-    moreAddonCount: tier === "pro" ? details.moreAddonCount : 0
+    addons: isPro ? details.addons : [],
+    moreAddonCount: isPro ? details.moreAddonCount : 0,
+    canPickAddons: isPro && details.addons.length > 0,
+    moreFromShop: isPro ? listSpotlightMoreFromShop(business, menuProduct) : []
   };
+}
+
+/* Pro's "Mais da loja": other products of the same shop, in menu order, sold out ones left out, at most SPOTLIGHT_MORE_FROM_SHOP_MAX. */
+function listSpotlightMoreFromShop(business, menuProduct) {
+  if (!business || !Array.isArray(business.menuSections)) { return []; }
+  var currentSlug = menuProduct ? menuProduct.productSlug : null;
+  var found = [];
+  business.menuSections.forEach(function (menuSection) {
+    (menuSection && Array.isArray(menuSection.products) ? menuSection.products : []).forEach(function (sectionProduct) {
+      if (!sectionProduct || !sectionProduct.productSlug || sectionProduct.productSlug === currentSlug || sectionProduct.soldOut === true) { return; }
+      found.push(sectionProduct.productSlug);
+    });
+  });
+  return found.slice(0, SPOTLIGHT_MORE_FROM_SHOP_MAX);
+}
+
+/* Price shown under a Pro product while extras are ticked: unit price plus the ticked extras (indexes into the shown list). */
+function calculateSpotlightTotalCents(priceCents, addons, selectedIndexes) {
+  var total = Number.isInteger(priceCents) && priceCents > 0 ? priceCents : 0;
+  var list = Array.isArray(addons) ? addons : [];
+  var seen = {};
+  (Array.isArray(selectedIndexes) ? selectedIndexes : []).forEach(function (addonIndex) {
+    var addon = list[addonIndex];
+    if (seen[addonIndex] || !addon || !Number.isInteger(addon.priceCents) || addon.priceCents < 0) { return; }
+    seen[addonIndex] = true;
+    total += addon.priceCents;
+  });
+  return total;
 }
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     SPOTLIGHT_MAX_ADDONS_SHOWN: SPOTLIGHT_MAX_ADDONS_SHOWN, describeSpotlightOrderButton: describeSpotlightOrderButton,
     findSpotlightSectionName: findSpotlightSectionName, describeSpotlightDetails: describeSpotlightDetails,
-    SPOTLIGHT_TIERS: SPOTLIGHT_TIERS, buildSpotlightPresentation: buildSpotlightPresentation
+    SPOTLIGHT_TIERS: SPOTLIGHT_TIERS, buildSpotlightPresentation: buildSpotlightPresentation,
+    SPOTLIGHT_MORE_FROM_SHOP_MAX: SPOTLIGHT_MORE_FROM_SHOP_MAX, listSpotlightMoreFromShop: listSpotlightMoreFromShop, calculateSpotlightTotalCents: calculateSpotlightTotalCents
   };
 }
