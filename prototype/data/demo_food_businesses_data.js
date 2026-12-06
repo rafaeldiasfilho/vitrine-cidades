@@ -12,7 +12,7 @@ var DEMO_FOOD_BUSINESSES = [
     coverEmoji: "🍔",
     coverGradient: ["#FFE2A8", "#FFC527"],
     facadePaint: "zarcao",
-    storeBrand: { theme: "chapa", kicker: "Desde 2009", tagline: "Lanche na chapa, do jeito de sempre", coverPhoto: "assets/products/x-salada.jpg" },
+    storeBrand: { theme: "chapa", kicker: "Desde 2009", tagline: "Lanche na chapa, do jeito de sempre", coverPhoto: "assets/products/batata-frita.jpg" },
     showcaseStyle: "orbit",
     whatsappNumber: "5517990000001",
     addressLine: "Av. Brasil, 210 (fictício)",

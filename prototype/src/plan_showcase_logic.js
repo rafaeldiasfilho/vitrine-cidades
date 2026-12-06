@@ -22,7 +22,7 @@ var PLAN_DEMO_STORES = {
 
 var MERCHANT_FEATURE_LABELS = {
   menu_basic_motion: "Cardápio com animações leves", sales_summary: "Painel com as vendas de hoje e da semana", store_qr_code: "QR e folheto da própria loja",
-  custom_accent_theme: "Cor e logo da loja", product_photos: "Foto em cada produto", featured_highlights: "Destaques do dia",
+  custom_accent_theme: "Capa completa com a arte da loja", product_photos: "Foto em cada produto", featured_highlights: "Destaques do dia",
   weekly_stats: "Painel completo: vendas do mês, cliques por produto e histórico", featured_product_showcase: "Vitrine animada do produto destaque",
   rich_motion: "Animações caprichadas", product_video: "Vídeo curto do produto", story_image_generator: "Imagem pronta para story",
   sales_reports: "Relatórios: horário de pico, comparação com o mês anterior e planilha"

@@ -334,3 +334,9 @@
   .brand-cover-gelato .brand-wordmark, .brand-cover-clinica .brand-wordmark, .brand-cover-praca .brand-wordmark { font-size: 52px; }
   .brand-cover-botica .brand-wordmark { font-size: 58px; }
 }
+
+/* Pro shop with photos (styles_plan_tiers.css shows them on a phone too): the brand cover stays on top, the photos come
+   right under it, and the photos drop their own back button and door sign, which the cover already has. */
+.store-hero-has-photos > .brand-cover { order: -2; }
+.store-hero-has-photos > .brand-cover ~ .store-hero-media .store-hero-back,
+.store-hero-has-photos > .brand-cover ~ .store-hero-media .door-sign { display: none; }

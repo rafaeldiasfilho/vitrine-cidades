@@ -220,12 +220,14 @@ function confirmButtonThenRun(buttonElement, afterConfirm) {
   window.setTimeout(afterConfirm, 560);
 }
 
-function openProductSheet(business, menuProduct) {
+function openProductSheet(business, menuProduct, sheetOptions) {
   recordProductClickActivity(business, menuProduct); /* the owner dashboard counts it (this device only) */
+  /* Pro's product view can send the extras already ticked there. */
+  var preselectedAddonIndexes = sheetOptions && Array.isArray(sheetOptions.preselectedAddonIndexes) ? sheetOptions.preselectedAddonIndexes : [];
   var sheetOverlayElement = document.createElement("div");
   sheetOverlayElement.className = "sheet-overlay";
   var addonsHtml = (menuProduct.addons || []).map(function (addon, addonIndex) {
-    return '<label class="addon-option"><input type="checkbox" data-addon-index="' + addonIndex + '"> ' +
+    return '<label class="addon-option"><input type="checkbox" data-addon-index="' + addonIndex + '"' + (preselectedAddonIndexes.indexOf(addonIndex) !== -1 ? " checked" : "") + "> " +
       escapeHtmlText(addon.addonName) + " <span class=\"muted-text\">+" + formatPriceCentsAsBRL(addon.priceCents) + "</span></label>";
   }).join("");
   sheetOverlayElement.innerHTML = '<div class="product-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title-text">' +

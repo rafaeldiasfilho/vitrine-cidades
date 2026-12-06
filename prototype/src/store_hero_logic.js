@@ -38,6 +38,11 @@ function shouldShowStoreHero(slides) {
   return Array.isArray(slides) && slides.length >= STORE_HERO_MIN_PHOTOS;
 }
 
+/* The photo cover is a Pro thing (Rafael, 2026-12-05: the plans must look clearly apart). Plus keeps the painted facade. */
+function isStoreHeroPlan(planName) {
+  return planName === "pro";
+}
+
 /* Next slide on a ring: step +1 or -1 from the current one; bad input lands on the first slide. */
 function pickStoreHeroSlideIndex(currentIndex, slideCount, step) {
   if (!(slideCount > 0) || !Number.isInteger(slideCount)) { return 0; }
@@ -55,7 +60,7 @@ function shouldStoreHeroAutoplay(state) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     STORE_HERO_MIN_PHOTOS: STORE_HERO_MIN_PHOTOS, STORE_HERO_MAX_SLIDES: STORE_HERO_MAX_SLIDES, STORE_HERO_AUTOPLAY_MS: STORE_HERO_AUTOPLAY_MS,
-    listStoreHeroSlides: listStoreHeroSlides, shouldShowStoreHero: shouldShowStoreHero,
+    listStoreHeroSlides: listStoreHeroSlides, shouldShowStoreHero: shouldShowStoreHero, isStoreHeroPlan: isStoreHeroPlan,
     pickStoreHeroSlideIndex: pickStoreHeroSlideIndex, shouldStoreHeroAutoplay: shouldStoreHeroAutoplay
   };
 }
