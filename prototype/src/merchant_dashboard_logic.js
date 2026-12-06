@@ -537,8 +537,18 @@ function buildNiceAxisTicks(maxValue) {
   return ticks;
 }
 
+/* Which shop #/dono/<slug> shows. Only food shops have a sales dashboard; a pharmacy link used to fall silently on
+   another shop's numbers, so it now gets its own answer and the screen explains it. */
+function resolveOwnerDashboardRoute(routeParam, foodBusinessSlugs, allBusinessSlugs) {
+  if (!routeParam) { return { code: "SUCCESS_NO_SHOP_IN_LINK" }; }
+  if ((foodBusinessSlugs || []).indexOf(routeParam) !== -1) { return { code: "SUCCESS_FOOD_SHOP", businessSlug: routeParam }; }
+  if ((allBusinessSlugs || []).indexOf(routeParam) !== -1) { return { code: "ERROR_SHOP_WITHOUT_DASHBOARD", businessSlug: routeParam }; }
+  return { code: "ERROR_UNKNOWN_SHOP" };
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
+    resolveOwnerDashboardRoute: resolveOwnerDashboardRoute,
     DASHBOARD_HISTORY_DAYS: DASHBOARD_HISTORY_DAYS, ACTIVITY_EVENT_LIMIT: ACTIVITY_EVENT_LIMIT,
     createSeededRandom: createSeededRandom, buildDateKey: buildDateKey, generateDemoSalesHistory: generateDemoSalesHistory,
     validateStoredActivityEvents: validateStoredActivityEvents, buildOrderActivityEvent: buildOrderActivityEvent,

@@ -7,11 +7,13 @@ const { chromium, devices } = require("playwright");
 
 const indexUrl = "file://" + path.join(__dirname, "..", "index.html");
 const checks = [];
+/* O relógio é fixado em horário de Brasília; o navegador também precisa estar nesse fuso, senão no CI (UTC) a página vê 23h. */
+const BRAZIL_CONTEXT = { locale: "pt-BR", timezoneId: "America/Sao_Paulo" };
 function check(label, condition) { checks.push({ label, ok: Boolean(condition) }); }
 
 (async () => {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-  const context = await browser.newContext({ ...devices["iPhone 13"] });
+  const context = await browser.newContext({ ...devices["iPhone 13"], ...BRAZIL_CONTEXT });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", (pageError) => pageErrors.push(pageError.message));
@@ -19,6 +21,7 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
 
   await page.goto(indexUrl);
   await page.waitForSelector(".storefront");
+  check("o navegador está no horário de Brasília (quarta, 20h)", await page.evaluate(() => new Date().getHours() === 20 && new Date().getDay() === 3));
   check("início mostra as lojas", await page.locator(".storefront").count() > 2);
   check("no celular a página rola, não uma caixa", await page.evaluate(() => document.documentElement.scrollHeight > innerHeight &&
     getComputedStyle(document.querySelector(".phone-screen")).overflowY === "visible"));
@@ -73,7 +76,7 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
     document.querySelector(".bottom-navigation").getBoundingClientRect().bottom >= innerHeight - 2)));
 
   /* Computador (1440 px): sem moldura de celular, barra em cima, comanda ao lado do cardápio, carrinho em duas colunas. */
-  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...BRAZIL_CONTEXT });
   const desktopPage = await desktopContext.newPage();
   desktopPage.on("pageerror", (pageError) => pageErrors.push(pageError.message));
   await desktopPage.clock.install({ time: new Date("2026-12-02T20:00:00-03:00") });

@@ -10,7 +10,7 @@ var DEMO_PHARMACIES = [
     merchantPlan: "plus",
     businessName: "Farmácia Central",
     categorySlug: "farmacias",
-    shortDescription: "Medicamentos, manipulação e entrega em casa",
+    shortDescription: "Remédios sem receita, higiene e entrega em casa",
     coverEmoji: "💊",
     coverGradient: ["#D7E9DF", "#A9CDBB"],
     facadePaint: "bandeira",

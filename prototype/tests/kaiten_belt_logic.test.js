@@ -98,3 +98,37 @@ test("edge path is a closed SVG path of numbers only", () => {
   const pathText = buildKaitenEdgePath(geometry, 10);
   assert.match(pathText, /^M[\d. LM-]+Z$/);
 });
+
+/* Bug 05/12 (Revisor de telas): com "reduzir movimento" a esteira fica parada e o quadrado do prato da frente cobria o
+   centro do prato de trás (Lámen shoyu, Oniguiri de atum): o toque abria o prato errado. A área de toque agora é só a
+   elipse do prato com a comida, e nenhum prato parado pode ter o centro coberto por outro. */
+const kaitenLogic = require("../src/kaiten_belt_logic.js");
+test("regressão: com a esteira parada, todo prato pode ser tocado no meio", () => {
+  for (const stageWidth of [300, 340, 358, 420, 600, 900]) {
+    for (const plateCount of [4, 6, 8, 10, 12]) {
+      const geometry = kaitenLogic.computeKaitenBeltGeometry(stageWidth, plateCount).geometry;
+      const restOffset = kaitenLogic.buildKaitenOffsetForPlate(geometry, 0);
+      const poses = Array.from({ length: plateCount }, (unused, plateIndex) => kaitenLogic.poseKaitenPlate(geometry, restOffset, plateIndex));
+      poses.forEach((pose, plateIndex) => {
+        const center = kaitenLogic.findKaitenPlateTapPoint(geometry, pose);
+        assert.ok(kaitenLogic.isPointInKaitenPlateHitArea(geometry, pose, center.x, center.y), "o meio do prato é dele mesmo");
+        poses.forEach((otherPose, otherIndex) => {
+          if (otherIndex === plateIndex || otherPose.depth <= pose.depth) { return; }
+          assert.ok(!kaitenLogic.isPointInKaitenPlateHitArea(geometry, otherPose, center.x, center.y),
+            "prato " + plateIndex + " coberto pelo " + otherIndex + " (largura " + stageWidth + ", " + plateCount + " pratos)");
+        });
+      });
+    }
+  }
+});
+
+test("regressão: a área de toque do CSS é a mesma elipse da lógica", () => {
+  const cssText = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "styles", "styles_showcases.css"), "utf8");
+  const hitArea = kaitenLogic.KAITEN_PLATE_HIT_AREA;
+  assert.match(cssText, /\.kaiten-plate \{[^}]*pointer-events: none;/, "o quadrado do botão não recebe toque");
+  const hitRule = cssText.match(/\.kaiten-plate-lift::after \{([^}]*)\}/);
+  assert.ok(hitRule, "existe a elipse de toque");
+  ["left", "right", "top", "bottom"].forEach((side) => assert.match(hitRule[1], new RegExp(side + ": " + hitArea[side] + "%")));
+  assert.match(hitRule[1], /pointer-events: auto;/);
+  assert.match(cssText, /\.kaiten-plate-dish,\s*\.kaiten-plate-food \{ pointer-events: none; \}/);
+});

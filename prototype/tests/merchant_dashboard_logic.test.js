@@ -258,3 +258,13 @@ test("tips speak plainly and never pass three", () => {
   tips.forEach((tip) => { assert.ok(["product", "best_day", "quiet_day"].includes(tip.tipKind)); assert.doesNotMatch(tip.tipText, /undefined|NaN/); });
   assert.deepEqual(dashboard.buildOwnerTips({ days: [], productCatalog: {} }, 7, 1), []);
 });
+
+/* Bug 05/12 (Revisor de telas): #/dono/<farmácia> mostrava as vendas da Lanchonete do Trevo sem avisar. */
+test("regressão: link do painel de uma farmácia não cai no painel de outra loja", () => {
+  const foodSlugs = ["lanchonete-do-trevo-demo", "sushi-hana-demo"];
+  const allSlugs = foodSlugs.concat(["farmacia-central-demo"]);
+  assert.deepEqual(dashboard.resolveOwnerDashboardRoute("farmacia-central-demo", foodSlugs, allSlugs), { code: "ERROR_SHOP_WITHOUT_DASHBOARD", businessSlug: "farmacia-central-demo" });
+  assert.deepEqual(dashboard.resolveOwnerDashboardRoute("sushi-hana-demo", foodSlugs, allSlugs), { code: "SUCCESS_FOOD_SHOP", businessSlug: "sushi-hana-demo" });
+  assert.equal(dashboard.resolveOwnerDashboardRoute("", foodSlugs, allSlugs).code, "SUCCESS_NO_SHOP_IN_LINK");
+  assert.equal(dashboard.resolveOwnerDashboardRoute("nao-existe", foodSlugs, allSlugs).code, "ERROR_UNKNOWN_SHOP");
+});
