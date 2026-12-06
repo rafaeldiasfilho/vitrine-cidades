@@ -1,0 +1,336 @@
+/* Store brand covers (src/screen_store_brand.js). Each theme is a drawing with its own fixed colours, so it reads the
+   same in the light and dark app themes and does not depend on the app palette. Inside the store page the brand only
+   swaps letters and the accent of the section tabs (--brand-accent), always with white text on it. */
+
+.brand-cover {
+  position: relative; overflow: hidden; height: 236px; isolation: isolate;
+  --brand-accent: #17603A; --brand-ink: #FFFFFF;
+}
+.brand-cover-art, .brand-cover-art > * { position: absolute; inset: 0; pointer-events: none; }
+.brand-cover-back { position: absolute; top: 14px; left: 14px; z-index: 3; }
+.brand-cover-sign { position: absolute; z-index: 2; display: flex; align-items: center; gap: 14px; }
+.brand-cover-words { display: flex; flex-direction: column; min-width: 0; }
+.brand-wordmark { overflow-wrap: break-word; }
+.brand-logo { flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.brand-logo svg { width: 62%; height: 62%; }
+
+/* Open/closed tag: small, top right, in the brand's colours. */
+.brand-status {
+  position: absolute; top: 18px; right: 14px; z-index: 3; margin: 0; display: flex; flex-direction: column; align-items: flex-end;
+  padding: 6px 12px 7px; border-radius: 10px; line-height: 1.15; font-family: var(--font-body);
+}
+.brand-status-title { font-size: 15px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+.brand-status-detail { font-size: 12.5px; font-weight: 600; }
+
+/* ---------- Chapa: the burger joint ---------- */
+.brand-cover-chapa { background: #1C1815; --brand-accent: #C8281E; }
+.brand-chapa-glow {
+  background: radial-gradient(120% 90% at 85% 40%, rgba(255, 165, 40, 0.28), transparent 60%),
+    radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.07) 50%, transparent 51%) 0 0 / 23px 19px;
+}
+.brand-chapa-photo {
+  left: auto !important; width: 62%; right: -6%;
+  -webkit-mask: radial-gradient(closest-side at 55% 55%, #000 62%, transparent 100%); mask: radial-gradient(closest-side at 55% 55%, #000 62%, transparent 100%);
+}
+.brand-chapa-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.1) contrast(1.05); }
+.brand-chapa-steam { left: auto !important; right: 18%; width: 90px; top: 0 !important; height: 60%; }
+.brand-chapa-steam i {
+  position: absolute; bottom: 0; width: 14px; height: 70px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), transparent); filter: blur(4px);
+  animation: brand-steam 4.2s ease-in-out infinite;
+}
+.brand-chapa-steam i:nth-child(1) { left: 10px; }
+.brand-chapa-steam i:nth-child(2) { left: 38px; animation-delay: 1.4s; }
+.brand-chapa-steam i:nth-child(3) { left: 64px; animation-delay: 2.8s; }
+@keyframes brand-steam { 0% { transform: translateY(20px) scaleX(0.8); opacity: 0; } 30% { opacity: 0.8; } 100% { transform: translateY(-70px) scaleX(1.5); opacity: 0; } }
+.brand-chapa-checks {
+  top: auto !important; height: 16px;
+  background: conic-gradient(#F4EBDD 25%, #1C1815 0 50%, #F4EBDD 0 75%, #1C1815 0) 0 0 / 16px 16px;
+  border-top: 3px solid #C8281E;
+}
+.brand-cover-chapa .brand-cover-sign { left: 16px; right: 34%; bottom: 34px; align-items: flex-end; }
+.brand-logo-chapa { width: 58px; height: 58px; border-radius: 50%; background: #C8281E; color: #FFC527; box-shadow: 0 0 0 3px #FFC527, 0 0 0 6px #1C1815; margin-bottom: 4px; }
+.brand-cover-chapa .brand-kicker {
+  align-self: flex-start; font-family: var(--font-body); font-size: 11.5px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase;
+  color: #1C1815; background: #FFC527; padding: 2px 8px; border-radius: 3px; transform: rotate(-3deg); margin-bottom: 6px;
+}
+.brand-cover-chapa .brand-wordmark {
+  font-family: "Anton", "Bricolage Grotesque", Impact, sans-serif; font-size: 34px; line-height: 0.98; letter-spacing: 0.5px;
+  color: #FFC527; text-shadow: 3px 3px 0 #C8281E;
+}
+.brand-cover-chapa .brand-tagline { margin-top: 8px; font-family: var(--font-body); font-size: 13.5px; font-weight: 600; color: #F4EBDD; }
+.brand-cover-chapa .brand-status { background: #1C1815; color: #F4EBDD; box-shadow: inset 0 0 0 2px #FFC527; }
+.brand-cover-chapa .brand-status-open .brand-status-title { color: #7EE29B; }
+.brand-cover-chapa .brand-status-closed .brand-status-title { color: #FFC527; }
+
+/* ---------- Noren: the Japanese counter ---------- */
+.brand-cover-noren { background: #F7F1E6; --brand-accent: #1F2A44; }
+.brand-noren-curtain { display: flex; gap: 5px; bottom: auto !important; height: 64px; padding: 0 0; }
+.brand-noren-curtain::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: #5B3A22; z-index: 1; }
+.brand-noren-curtain i {
+  position: relative; flex: 1; background: #1F2A44; border-radius: 0 0 3px 3px;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%);
+}
+.brand-noren-curtain i b {
+  position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -14px 0 0 -17px; border-radius: 50%;
+  border: 2px solid #F7F1E6; color: #F7F1E6; font: 600 18px/30px "Shippori Mincho", serif; text-align: center;
+}
+.brand-cover-motion .brand-noren-curtain i { transform-origin: 50% 0; animation: brand-noren-sway 6s ease-in-out infinite; }
+.brand-cover-motion .brand-noren-curtain i:nth-child(2n) { animation-delay: -3s; }
+@keyframes brand-noren-sway { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(1.6deg); } }
+.brand-noren-waves {
+  top: auto !important; height: 30px; opacity: 0.9;
+  background: radial-gradient(circle at 50% 100%, transparent 6px, #1F2A44 6px 8px, transparent 8px 12px, #1F2A44 12px 14px, transparent 14px 18px, #1F2A44 18px 20px, transparent 20px) 0 0 / 40px 20px,
+    radial-gradient(circle at 50% 100%, transparent 6px, #1F2A44 6px 8px, transparent 8px 12px, #1F2A44 12px 14px, transparent 14px 18px, #1F2A44 18px 20px, #F7F1E6 20px) 20px 10px / 40px 20px;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 60%); mask: linear-gradient(180deg, transparent, #000 60%);
+}
+.brand-noren-petal { position: absolute; width: 14px; height: 14px; color: #E9A3A8; opacity: 0.85; }
+.brand-noren-petal svg { width: 100%; height: 100%; display: block; }
+.brand-noren-petal-0 { left: 62%; top: 92px; transform: rotate(30deg); }
+.brand-noren-petal-1 { left: 80%; top: 140px; transform: rotate(-40deg); width: 11px; }
+.brand-noren-petal-2 { left: 90%; top: 98px; transform: rotate(80deg); }
+.brand-noren-petal-3 { left: 70%; top: 168px; transform: rotate(150deg); width: 10px; }
+.brand-noren-petal-4 { left: 8%; top: 182px; transform: rotate(10deg); width: 10px; }
+.brand-noren-petal-5 { left: 52%; top: 72px; transform: rotate(-70deg); width: 9px; }
+.brand-cover-motion .brand-noren-petal { animation: brand-petal-fall 9s linear infinite; }
+.brand-cover-motion .brand-noren-petal-1 { animation-delay: -2s; } .brand-cover-motion .brand-noren-petal-2 { animation-delay: -4s; }
+.brand-cover-motion .brand-noren-petal-3 { animation-delay: -6s; } .brand-cover-motion .brand-noren-petal-4 { animation-delay: -1s; }
+.brand-cover-motion .brand-noren-petal-5 { animation-delay: -7s; }
+@keyframes brand-petal-fall { 0% { translate: 0 -30px; rotate: 0deg; opacity: 0; } 15% { opacity: 0.85; } 100% { translate: -40px 70px; rotate: 160deg; opacity: 0; } }
+.brand-cover-noren .brand-cover-sign { left: 18px; right: 18px; top: 92px; gap: 16px; }
+.brand-logo-noren {
+  order: 2; width: 52px; height: 52px; border-radius: 6px; background: #B3261E; color: #F7F1E6;
+  font: 800 30px/1 "Shippori Mincho", serif; transform: rotate(4deg); box-shadow: inset 0 0 0 3px #B3261E, inset 0 0 0 5px rgba(247, 241, 230, 0.55);
+}
+.brand-cover-noren .brand-kicker { font-family: "Shippori Mincho", serif; font-size: 13px; font-weight: 600; letter-spacing: 3px; color: #B3261E; }
+.brand-cover-noren .brand-wordmark { font-family: "Shippori Mincho", Georgia, serif; font-weight: 800; font-size: 38px; line-height: 1.05; color: #1F2A44; letter-spacing: 0.5px; }
+.brand-cover-noren .brand-tagline { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(31, 42, 68, 0.35); font-size: 13.5px; color: #3E4660; font-family: var(--font-body); }
+.brand-cover-noren { height: 252px; }
+.brand-cover-noren .brand-status { top: 76px; right: 18px; background: #F7F1E6; color: #1F2A44; box-shadow: inset 0 0 0 1.5px #1F2A44; border-radius: 3px; }
+.brand-cover-noren .brand-status-open .brand-status-title { color: #136B38; }
+.brand-cover-noren .brand-status-closed .brand-status-title { color: #B3261E; }
+.brand-cover-noren .brand-cover-back { top: 74px; }
+.brand-cover-noren .brand-cover-sign { top: 128px; }
+.brand-cover-noren .brand-tagline { max-width: 300px; }
+
+/* ---------- Doceria: the home bakery ---------- */
+.brand-cover-doceria {
+  --brand-accent: #8C2447;
+  background-color: #FFF6F4;
+  background-image: linear-gradient(90deg, rgba(232, 120, 150, 0.32) 50%, transparent 50%), linear-gradient(rgba(232, 120, 150, 0.32) 50%, transparent 50%);
+  background-size: 34px 34px;
+}
+.brand-doceria-sprinkles {
+  background: radial-gradient(3px 7px at 20% 30%, #F2B33D 98%, transparent) 0 0 / 120px 90px,
+    radial-gradient(3px 7px at 70% 60%, #6CC5B0 98%, transparent) 30px 20px / 140px 100px,
+    radial-gradient(3px 7px at 40% 80%, #8C2447 98%, transparent) 60px 10px / 110px 95px;
+  opacity: 0.7;
+}
+.brand-doceria-lace {
+  top: auto !important; height: 20px;
+  background: radial-gradient(circle at 12px 20px, #FFFDF8 11px, transparent 11.5px) 0 0 / 24px 20px repeat-x;
+}
+.brand-doceria-lace::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #FFFDF8; }
+.brand-cover-doceria .brand-cover-sign {
+  left: 50%; top: 54%; transform: translate(-50%, -50%); width: 230px; height: 158px; flex-direction: column; justify-content: center; gap: 0;
+  text-align: center; background: #FFFDF8; border-radius: 50%;
+  box-shadow: 0 0 0 6px #FFFDF8, 0 0 0 8px rgba(140, 36, 71, 0.25), 0 0 0 14px #FFFDF8, 0 8px 18px 14px rgba(140, 36, 71, 0.18);
+  -webkit-mask: none; mask: none;
+}
+.brand-cover-doceria .brand-cover-sign::before {
+  content: ""; position: absolute; inset: -16px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, #FFFDF8 5px, transparent 5.5px) 0 0 / 14px 14px;
+}
+.brand-logo-doceria { width: 26px; height: 26px; color: #E8789A; margin-bottom: -2px; }
+.brand-logo-doceria svg { width: 100%; height: 100%; }
+.brand-cover-doceria .brand-cover-words { align-items: center; }
+.brand-cover-doceria .brand-kicker { font-family: var(--font-body); font-size: 11.5px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: #8C2447; }
+.brand-cover-doceria .brand-wordmark { font-family: "Pacifico", "Brush Script MT", cursive; font-size: 34px; line-height: 1.2; color: #8C2447; }
+.brand-cover-doceria .brand-tagline { font-family: var(--font-body); font-size: 12.5px; font-weight: 600; color: #6B4452; max-width: 180px; }
+.brand-cover-doceria .brand-status { background: #8C2447; color: #FFFFFF; border-radius: 999px; padding: 5px 12px; flex-direction: row; gap: 6px; align-items: baseline; }
+.brand-cover-doceria .brand-status-title { font-size: 13px; }
+.brand-cover-doceria .brand-status-detail { font-size: 12px; font-weight: 500; }
+
+/* ---------- Gelato: the ice cream parlour ---------- */
+.brand-cover-gelato { background: #CFF0E4; --brand-accent: #0E6B57; }
+.brand-gelato-sprinkles {
+  background: radial-gradient(3px 8px at 20% 30%, #F7A8C4 98%, transparent) 0 0 / 90px 70px,
+    radial-gradient(3px 8px at 70% 60%, #F6C94E 98%, transparent) 25px 15px / 110px 80px,
+    radial-gradient(3px 8px at 45% 80%, #7FB0F0 98%, transparent) 50px 5px / 100px 75px;
+  opacity: 0.8;
+}
+.brand-gelato-drip {
+  top: auto !important; height: 40px;
+  background: linear-gradient(#F7A8C4, #F7A8C4) 0 0 / 100% 12px no-repeat,
+    linear-gradient(#F7A8C4, #F7A8C4) 12px 0 / 12px 26px repeat-x,
+    radial-gradient(circle at 18px 26px, #F7A8C4 6px, transparent 6.5px) 0 0 / 64px 40px repeat-x,
+    radial-gradient(circle at 46px 16px, #F7A8C4 7px, transparent 7.5px) 0 0 / 64px 40px repeat-x,
+    #FFFFFF;
+}
+.brand-cover-gelato .brand-cover-sign { left: 18px; right: 18px; top: 72px; }
+.brand-logo-gelato { width: 66px; height: 66px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 4px #F7A8C4; }
+.brand-logo-gelato svg { width: 74%; height: 74%; }
+.brand-cover-gelato .brand-kicker { font: 700 13px/1.2 "Fredoka", var(--font-body); letter-spacing: 2px; text-transform: uppercase; color: #0E6B57; }
+.brand-cover-gelato .brand-wordmark { font: 700 40px/1.05 "Fredoka", var(--font-display); color: #0E4A3E; }
+.brand-cover-gelato .brand-tagline { font-size: 13.5px; font-weight: 600; color: #22574B; margin-top: 2px; }
+.brand-cover-gelato .brand-status { top: auto; bottom: 18px; background: #FFFFFF; color: #0E4A3E; border-radius: 999px; flex-direction: row; gap: 6px; align-items: baseline; }
+.brand-cover-gelato .brand-cover-back { top: 14px; }
+.brand-cover-gelato .brand-status { top: 18px; bottom: auto; }
+
+/* ---------- Botica: the old town pharmacy ---------- */
+.brand-cover-botica { background: #13432F; --brand-accent: #13432F; }
+.brand-botica-frame { inset: 10px !important; border: 1.5px solid #C9A45C; border-radius: 6px; }
+.brand-botica-frame i { position: absolute; width: 18px; height: 18px; border: 1.5px solid #C9A45C; border-radius: 50%; background: #13432F; }
+.brand-botica-frame i:nth-child(1) { left: -9px; top: -9px; } .brand-botica-frame i:nth-child(2) { right: -9px; top: -9px; }
+.brand-botica-frame i:nth-child(3) { left: -9px; bottom: -9px; } .brand-botica-frame i:nth-child(4) { right: -9px; bottom: -9px; }
+.brand-cover-botica .brand-cover-sign { left: 28px; right: 28px; top: 78px; }
+.brand-logo-botica { width: 60px; height: 60px; border-radius: 50%; background: #F3EAD3; color: #1E7A4E; box-shadow: 0 0 0 3px #13432F, 0 0 0 4.5px #C9A45C; }
+.brand-cover-botica .brand-kicker { font: 600 12px/1.2 var(--font-body); letter-spacing: 3.5px; text-transform: uppercase; color: #C9A45C; }
+.brand-cover-botica .brand-wordmark { font: 400 44px/1.05 "DM Serif Display", Georgia, serif; color: #F3EAD3; }
+.brand-cover-botica .brand-tagline { font-size: 13.5px; color: #CFE0D3; margin-top: 4px; font-style: italic; }
+.brand-cover-botica .brand-status { top: 24px; right: 24px; background: #F3EAD3; color: #13432F; border-radius: 4px; }
+.brand-cover-botica .brand-cover-back { top: 22px; left: 24px; }
+
+/* ---------- Clínica: the modern drugstore ---------- */
+.brand-cover-clinica { background: #EAF2FF; --brand-accent: #2B4A96; }
+.brand-clinica-circles i { position: absolute; border-radius: 50%; background: #CFE0FA; }
+.brand-clinica-circles i:nth-child(1) { width: 220px; height: 220px; right: -60px; top: -70px; }
+.brand-clinica-circles i:nth-child(2) { width: 120px; height: 120px; right: 90px; bottom: -50px; background: #DCE8FB; }
+.brand-clinica-circles i:nth-child(3) { width: 40px; height: 40px; right: 40px; bottom: 50px; background: #B9D1F6; }
+.brand-clinica-line { top: auto !important; height: 6px; background: linear-gradient(90deg, #2B4A96 0 60%, #7FB0F0 60% 100%); }
+.brand-cover-clinica .brand-cover-sign { left: 18px; right: 18px; top: 78px; }
+.brand-logo-clinica { width: 60px; height: 60px; border-radius: 18px; background: #2B4A96; }
+.brand-logo-clinica svg { width: 76%; height: 76%; }
+.brand-cover-clinica .brand-kicker { font: 600 13px/1.2 "Outfit", var(--font-body); letter-spacing: 1px; color: #2B4A96; }
+.brand-cover-clinica .brand-wordmark { font: 800 40px/1.05 "Outfit", var(--font-display); color: #1D3577; letter-spacing: -0.5px; }
+.brand-cover-clinica .brand-tagline { font-size: 13.5px; color: #3B4F7E; margin-top: 2px; }
+.brand-cover-clinica .brand-status { background: #FFFFFF; color: #1D3577; box-shadow: 0 2px 8px rgba(29, 53, 119, 0.15); border-radius: 12px; }
+
+/* ---------- Praça: the shop on the square ---------- */
+.brand-cover-praca { background: #F1E6F6; --brand-accent: #5E3480; }
+.brand-praca-blossom { position: absolute; width: 26px; height: 26px; color: #A574C8; opacity: 0.9; }
+.brand-praca-blossom svg { width: 100%; height: 100%; display: block; }
+.brand-praca-blossom-0 { right: 22px; top: 70px; width: 34px; height: 34px; } .brand-praca-blossom-1 { right: 70px; top: 112px; }
+.brand-praca-blossom-2 { right: 30px; top: 140px; width: 20px; height: 20px; } .brand-praca-blossom-3 { right: 110px; top: 66px; width: 18px; height: 18px; }
+.brand-praca-blossom-4 { left: 60%; top: 160px; width: 16px; height: 16px; } .brand-praca-blossom-5 { right: 130px; top: 150px; width: 22px; height: 22px; color: #C59BDF; }
+.brand-praca-blossom-6 { right: 8px; top: 108px; width: 16px; height: 16px; color: #C59BDF; }
+.brand-praca-ground { top: auto !important; height: 18px; background: #5E3480; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.brand-cover-praca .brand-cover-sign { left: 18px; right: 18px; top: 78px; }
+.brand-logo-praca { width: 58px; height: 58px; border-radius: 50%; background: #5E3480; color: #E2C6F2; }
+.brand-logo-praca svg { width: 70%; height: 70%; }
+.brand-cover-praca .brand-kicker { font: 700 12px/1.2 var(--font-body); letter-spacing: 3px; text-transform: uppercase; color: #5E3480; }
+.brand-cover-praca .brand-wordmark { font: italic 700 40px/1.05 "Fraunces", Georgia, serif; color: #3F1F5A; }
+.brand-cover-praca .brand-tagline { font-size: 13.5px; color: #5B4468; margin-top: 2px; }
+.brand-cover-praca .brand-status { background: #FFFFFF; color: #3F1F5A; border-radius: 999px; flex-direction: row; gap: 6px; align-items: baseline; }
+
+/* ---------- Simples: a shop that did not choose a theme ---------- */
+.brand-cover-simples { background: linear-gradient(135deg, var(--cover-a), var(--cover-b)); --brand-accent: var(--paint); }
+.brand-cover-simples .brand-cover-sign { left: 18px; right: 18px; top: 78px; }
+.brand-logo-simples { width: 62px; height: 62px; border-radius: 16px; background: #FFFFFF; font-size: 32px; box-shadow: 0 2px 0 rgba(20, 33, 26, 0.12); }
+.brand-cover-simples .brand-wordmark { font: 800 34px/1.05 var(--font-display); color: #14211A; }
+.brand-cover-simples .brand-tagline { font-size: 13.5px; color: #2A3A31; margin-top: 2px; }
+.brand-cover-simples .brand-status { background: #FFFFFF; color: #14211A; }
+
+/* Status colours that read on every white or cream tag; on duty is always red. */
+.brand-status-open .brand-status-title { color: #136B38; }
+.brand-status-closed .brand-status-title { color: #8A1C12; }
+.brand-status-duty .brand-status-title { color: #B3261E; }
+.brand-cover-doceria .brand-status-title { color: #FFFFFF !important; }
+.brand-cover-chapa .brand-status-open .brand-status-title { color: #7EE29B; }
+.brand-cover-chapa .brand-status-closed .brand-status-title { color: #FFC527; }
+
+/* ---------- Light cover (Grátis): the theme's colours, letters and signature, without the extras ---------- */
+.brand-cover-light { height: 196px; }
+.brand-cover-light .brand-art-rich { display: none !important; }
+.brand-cover-light .brand-cover-sign { top: auto !important; bottom: 40px !important; }
+.brand-cover-light.brand-cover-noren .brand-cover-sign { bottom: 22px !important; }
+.brand-cover-light.brand-cover-doceria .brand-cover-sign { top: 55% !important; bottom: auto !important; }
+.brand-cover-light .brand-tagline { display: none; }
+
+/* ---------- Store cards (home, categories): a brand strip instead of the awning ---------- */
+.brand-strip { display: block; height: 14px; }
+.brand-strip-chapa { background: conic-gradient(#F4EBDD 25%, #1C1815 0 50%, #F4EBDD 0 75%, #1C1815 0) 0 0 / 14px 14px; border-bottom: 3px solid #C8281E; }
+.brand-strip-noren { height: 18px; background: repeating-linear-gradient(90deg, #1F2A44 0 calc(25% - 3px), #F7F1E6 calc(25% - 3px) 25%); border-top: 4px solid #5B3A22; }
+.brand-strip-doceria { background-color: #FFF6F4; background-image: linear-gradient(90deg, rgba(232, 120, 150, 0.4) 50%, transparent 50%), linear-gradient(rgba(232, 120, 150, 0.4) 50%, transparent 50%); background-size: 14px 14px; }
+.brand-strip-gelato { height: 16px; background: radial-gradient(circle at 10px 6px, #F7A8C4 6px, transparent 6.5px) 0 0 / 36px 16px repeat-x, linear-gradient(#F7A8C4, #F7A8C4) 0 0 / 100% 6px no-repeat, #CFF0E4; }
+.brand-strip-botica { background: #13432F; box-shadow: inset 0 -3px 0 #C9A45C; }
+.brand-strip-clinica { background: linear-gradient(90deg, #2B4A96 0 60%, #7FB0F0 60% 100%); height: 8px; }
+.brand-strip-praca { background: radial-gradient(circle at 8px 7px, #A574C8 4px, transparent 4.5px) 0 0 / 22px 14px, #F1E6F6; border-bottom: 3px solid #5E3480; }
+.brand-strip-simples { background: linear-gradient(90deg, var(--cover-a), var(--cover-b)); }
+.storefront .storefront-body { padding-top: 14px; }
+
+/* The card's name and emoji box wear the brand too. */
+.storefront:has(> .brand-strip-chapa) .business-row-name { font-family: "Anton", var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.6px; }
+.storefront:has(> .brand-strip-chapa) .business-row-emoji { background: #1C1815; border-color: #FFC527; }
+.storefront:has(> .brand-strip-noren) .business-row-name { font-family: "Shippori Mincho", Georgia, serif; }
+.storefront:has(> .brand-strip-noren) .business-row-emoji { background: #F7F1E6; border-color: #1F2A44; }
+.storefront:has(> .brand-strip-doceria) .business-row-name { font-family: "Pacifico", var(--font-display); font-weight: 400; }
+.storefront:has(> .brand-strip-doceria) .business-row-emoji { background: #FFF6F4; border-color: #E8789A; }
+.storefront:has(> .brand-strip-gelato) .business-row-name { font-family: "Fredoka", var(--font-display); font-weight: 700; }
+.storefront:has(> .brand-strip-gelato) .business-row-emoji { background: #CFF0E4; border-color: #F7A8C4; }
+.storefront:has(> .brand-strip-botica) .business-row-name { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
+.storefront:has(> .brand-strip-botica) .business-row-emoji { background: #13432F; border-color: #C9A45C; }
+.storefront:has(> .brand-strip-clinica) .business-row-name { font-family: "Outfit", var(--font-display); }
+.storefront:has(> .brand-strip-clinica) .business-row-emoji { background: #EAF2FF; border-color: #2B4A96; border-radius: 16px; }
+.storefront:has(> .brand-strip-praca) .business-row-name { font-family: "Fraunces", Georgia, serif; font-style: italic; }
+.storefront:has(> .brand-strip-praca) .business-row-emoji { background: #F1E6F6; border-color: #5E3480; border-radius: 50%; }
+
+/* ---------- The store page wears the brand ---------- */
+.store-brand .menu-section-tabs-pill { background: var(--brand-accent, var(--awning)); }
+.store-brand-chapa { --brand-accent: #C8281E; }
+.store-brand-noren { --brand-accent: #1F2A44; }
+.store-brand-doceria { --brand-accent: #8C2447; }
+.store-brand-gelato { --brand-accent: #0E6B57; }
+.store-brand-botica { --brand-accent: #13432F; }
+.store-brand-clinica { --brand-accent: #2B4A96; }
+.store-brand-praca { --brand-accent: #5E3480; }
+.store-brand-simples .menu-section-tabs-pill { background: var(--awning); }
+.store-brand-gelato .business-head .screen-title, .store-brand-gelato .menu-section .section-heading { font-family: "Fredoka", var(--font-display); font-weight: 700; }
+.store-brand-botica .business-head .screen-title, .store-brand-botica .section-heading { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
+.store-brand-clinica .business-head .screen-title, .store-brand-clinica .section-heading { font-family: "Outfit", var(--font-display); font-weight: 800; }
+.store-brand-praca .business-head .screen-title, .store-brand-praca .section-heading { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 700; }
+.store-brand-chapa .business-head .screen-title, .store-brand-chapa .menu-section .section-heading {
+  font-family: "Anton", var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.6px;
+}
+.store-brand-noren .business-head .screen-title, .store-brand-noren .menu-section .section-heading { font-family: "Shippori Mincho", Georgia, serif; font-weight: 800; }
+.store-brand-noren .menu-section .section-heading { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.store-brand-doceria .business-head .screen-title, .store-brand-doceria .menu-section .section-heading { font-family: "Pacifico", var(--font-display); font-weight: 400; }
+.store-brand-doceria .menu-section .section-heading { color: #8C2447; }
+:root[data-theme="dark"] .store-brand-doceria .menu-section .section-heading { color: #F3A8BF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .store-brand-doceria .menu-section .section-heading { color: #F3A8BF; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-cover *, .brand-cover *::before { animation: none !important; }
+  .brand-chapa-steam { display: none; }
+}
+
+/* Computer: a wide banner over the store head (and over the photos, when the shop has them). */
+@media (min-width: 960px) {
+  .brand-cover { height: 280px; border-radius: 20px; margin-top: var(--space-4); }
+  .store-hero-has-photos > .brand-cover { grid-column: 1 / -1; grid-row: 1; }
+  .store-hero-has-photos > .brand-cover ~ .store-hero-media { grid-row: 2 / span 3; }
+  .store-hero-has-photos > .brand-cover ~ .business-head { grid-row: 2; }
+  .brand-cover-chapa .brand-cover-sign { left: 40px; bottom: 44px; right: 45%; }
+  .brand-cover-chapa .brand-wordmark { font-size: 52px; }
+  .brand-logo-chapa { width: 78px; height: 78px; }
+  .brand-chapa-photo { width: 52%; right: 0; }
+  .brand-cover-noren .brand-cover-sign { left: 40px; right: 40px; top: 120px; }
+  .brand-cover-noren .brand-wordmark { font-size: 52px; }
+  .brand-logo-noren { width: 70px; height: 70px; font-size: 40px; margin-left: 12px; }
+  .brand-cover-noren .brand-cover-sign { top: 134px; }
+  .brand-cover-noren .brand-status { top: 84px; }
+  .store-hero-has-photos:has(> .brand-cover) { grid-template-rows: auto auto auto 1fr; }
+  .store-hero-has-photos > .brand-cover ~ .store-hero-media .store-hero-back,
+  .store-hero-has-photos > .brand-cover ~ .store-hero-media .door-sign { display: none; }
+  .store-brand .business-head .screen-title { font-size: 36px !important; }
+  .brand-cover-doceria .brand-cover-sign { width: 300px; height: 190px; }
+  .brand-cover-doceria .brand-wordmark { font-size: 44px; }
+  .brand-cover-back { top: 20px; left: 20px; }
+  .brand-cover-noren .brand-cover-back { top: 80px; }
+  .brand-status { right: 24px; }
+  .brand-cover-light { height: 220px; }
+  .brand-cover-gelato .brand-cover-sign, .brand-cover-clinica .brand-cover-sign, .brand-cover-praca .brand-cover-sign, .brand-cover-simples .brand-cover-sign { left: 40px; top: 96px; }
+  .brand-cover-botica .brand-cover-sign { left: 48px; top: 96px; }
+  .brand-cover-gelato .brand-wordmark, .brand-cover-clinica .brand-wordmark, .brand-cover-praca .brand-wordmark { font-size: 52px; }
+  .brand-cover-botica .brand-wordmark { font-size: 58px; }
+}
