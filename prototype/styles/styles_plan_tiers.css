@@ -93,10 +93,10 @@
   .store-hero-has-photos .store-hero-price { font-size: 15px; font-weight: 600; }
   .store-hero-has-photos .store-hero-badge {
     font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; padding: 3px 8px; margin-bottom: 6px;
-    border-radius: 999px; background: rgba(255, 255, 255, .92); color: #14211A;
+    border-radius: 999px; background: rgba(255, 255, 255, .92); color: #1B1838;
   }
   .store-hero-has-photos .store-hero-order {
-    flex: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #FFFFFF; color: #14211A;
+    flex: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #FFFFFF; color: #1B1838;
     font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
   }
   .store-hero-has-photos .store-hero-back { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px; z-index: 2; }

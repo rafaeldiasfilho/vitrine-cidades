@@ -409,7 +409,7 @@ function drawStoryImage(canvasElement, storyLayout) {
   drawContext.rotate(-0.04);
   drawContext.fillStyle = "#FFF4D4";
   drawContext.fillRect(-230, -62, 460, 124);
-  drawContext.fillStyle = "#14211A";
+  drawContext.fillStyle = "#1B1838";
   drawContext.font = "800 84px 'Bricolage Grotesque', system-ui, sans-serif";
   drawContext.fillText(storyLayout.priceText, 0, 4);
   drawContext.restore();

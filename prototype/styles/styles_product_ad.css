@@ -5,7 +5,7 @@
 .ad-picture {
   --ad-tone: #F4D9B0;
   position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden;
-  border-radius: inherit; isolation: isolate; color: #14211A;
+  border-radius: inherit; isolation: isolate; color: #1B1838;
 }
 .ad-bg-dark { background: radial-gradient(70% 60% at 50% 34%, color-mix(in srgb, var(--ad-tone) 55%, #6b5640), color-mix(in srgb, var(--ad-tone) 70%, #000) 62%, #0d0a08); }
 .ad-bg-wood { background: linear-gradient(#0000 60%, #3b2a1d 60%, #1e150f), radial-gradient(60% 70% at 60% 28%, color-mix(in srgb, var(--ad-tone) 35%, #6a5238), #15100c); }
@@ -27,11 +27,11 @@
   font-size: 11px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; line-height: 1;
   padding: 5px 8px; border-radius: 999px; background: #F0B35A; color: #2A1A0A;
 }
-.ad-tone-dark .ad-badge { background: #fff; color: #14211A; }
+.ad-tone-dark .ad-badge { background: #fff; color: #1B1838; }
 .ad-caption {
   position: absolute; right: 8px; bottom: 8px; z-index: 2; max-width: calc(100% - 16px);
   font-size: 12px; font-weight: 700; font-style: italic; line-height: 1.2; padding: 4px 8px; border-radius: 6px;
-  background: rgba(255, 255, 255, .92); color: #14211A;
+  background: rgba(255, 255, 255, .92); color: #1B1838;
 }
 .ad-bg-dark .ad-caption, .ad-bg-wood .ad-caption, .ad-bg-photo .ad-caption { background: rgba(0, 0, 0, .62); color: #FFE6BF; }
 
@@ -48,7 +48,7 @@
 .ad-frame-tall .business-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ad-frame-wide .menu-product-item, .ad-frame-tall .menu-product-item,
 .ad-frame-wide .menu-product-item + .menu-product-item, .ad-frame-tall .menu-product-item + .menu-product-item {
-  flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px rgba(20, 33, 26, .08);
+  flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px rgba(27, 24, 56, .08);
 }
 .ad-frame-wide .menu-product-ad, .ad-frame-tall .menu-product-ad { width: 100%; height: auto; margin: 0; border-radius: 0; font-size: 150px; }
 .ad-frame-wide .menu-product-ad { aspect-ratio: 4 / 3; }
@@ -84,7 +84,7 @@
 .ad-editor { margin-bottom: var(--space-4); }
 .ad-editor-intro { margin: 0 16px 10px; }
 .ad-editor-body { display: grid; gap: 14px; padding: 0 16px; }
-.ad-editor-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 0 6px 18px rgba(20, 33, 26, .08); }
+.ad-editor-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 0 6px 18px rgba(27, 24, 56, .08); }
 .ad-editor-picture { aspect-ratio: 1 / 1; font-size: 160px; max-height: 340px; margin: 0 auto; }
 .ad-editor-card.ad-frame-wide .ad-editor-picture { aspect-ratio: 4 / 3; }
 .ad-editor-card.ad-frame-tall .ad-editor-picture { aspect-ratio: 4 / 5; max-width: 272px; }
