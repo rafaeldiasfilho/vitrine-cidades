@@ -25,7 +25,7 @@
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tape-tooth) * 2) var(--tape-tooth) repeat-x,
     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--tape-tooth) * 2) var(--tape-tooth) repeat-x,
     linear-gradient(#000 0 0) center / 100% calc(100% - var(--tape-tooth) * 2) no-repeat;
-  filter: drop-shadow(0 2px 3px rgba(20, 33, 26, 0.12));
+  filter: drop-shadow(0 2px 3px rgba(27, 24, 56, 0.12));
 }
 .tape-head { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--space-3); border-bottom: 2px dashed currentColor; font-size: var(--text-small); }
 .tape-store { font-weight: 700; }
@@ -103,7 +103,7 @@
 .chart-tooltip {
   position: absolute; top: 0; display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: var(--radius-control);
   background: var(--toast-bg); color: var(--toast-ink); font-size: 13px; pointer-events: none; white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(20, 33, 26, 0.2); font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px rgba(27, 24, 56, 0.2); font-variant-numeric: tabular-nums;
 }
 .chart-tooltip[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .chart-bar { transition: none; } }

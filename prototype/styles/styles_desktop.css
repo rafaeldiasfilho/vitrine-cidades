@@ -36,7 +36,7 @@
   .bottom-navigation {
     order: -1; position: sticky; top: 0; bottom: auto; z-index: 40; align-items: center; gap: var(--space-2);
     padding: 22px max(var(--desktop-gutter), (100% - var(--desktop-content-width)) / 2) 12px;
-    border-top: 0; border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px rgba(20, 33, 26, 0.06);
+    border-top: 0; border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px rgba(27, 24, 56, 0.06);
     /* Frosted bar (adapted from the progressive-blur prompt, one layer: the menu blurs as it passes under it). */
     background: color-mix(in srgb, var(--card) 84%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
@@ -141,7 +141,7 @@
   .open-now-line { margin: 0 calc(-1 * var(--space-4)); }
   .storefront-street { margin: 0; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-5); }
   .storefront { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-  .storefront:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20, 33, 26, 0.12); }
+  .storefront:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(27, 24, 56, 0.12); }
   .merchant-links { margin: 0; }
   /* The footer carries the merchant links on a computer, so the home list does not repeat them. */
   .home-content > .section-heading:has(+ .merchant-links), .home-content > .merchant-links { display: none; }
@@ -187,8 +187,8 @@
   .desktop-cart-panel { display: block; position: sticky; top: calc(var(--nav-height) + var(--space-4)); }
   .side-cart-slip {
     position: relative; padding: 22px 20px 20px; color: var(--tag-paper-ink); background-color: var(--tag-paper);
-    background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(20, 33, 26, 0.10) 27px 28px);
-    border-radius: 0 0 var(--radius-card) var(--radius-card); box-shadow: 0 10px 28px rgba(20, 33, 26, 0.14);
+    background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(27, 24, 56, 0.10) 27px 28px);
+    border-radius: 0 0 var(--radius-card) var(--radius-card); box-shadow: 0 10px 28px rgba(27, 24, 56, 0.14);
     max-height: calc(100vh - var(--nav-height) - 48px); overflow-y: auto;
   }
   .side-cart-slip::before {
@@ -199,7 +199,7 @@
   .side-cart-title:focus { outline: none; }
   .side-cart-empty { margin: 0 0 var(--space-3); line-height: 1.55; }
   .side-cart-lines { list-style: none; margin: 0; padding: 0; }
-  .side-cart-line { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-3); padding: var(--space-3) 0; border-bottom: 1px dashed rgba(20, 33, 26, 0.25); }
+  .side-cart-line { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-3); padding: var(--space-3) 0; border-bottom: 1px dashed rgba(27, 24, 56, 0.25); }
   .side-cart-line .muted-text { color: inherit; opacity: 0.75; font-size: var(--text-small); }
   .side-cart-line-total { white-space: nowrap; }
   .side-cart-stepper { grid-column: 1 / -1; justify-self: start; background: var(--card); color: var(--ink); }
@@ -219,7 +219,7 @@
   .checkout-side { display: block; position: sticky; top: calc(var(--nav-height) + var(--space-5)); }
   .checkout-side .totals-box { margin: var(--space-4) 0 0; border-radius: 0; }
   .checkout-side .totals-box .totals-grand { display: none; } /* the footer right below already shows the total */
-  .checkout-footer { position: static; margin: 0; padding: 16px 14px; background: var(--tag-paper); color: var(--tag-paper-ink); border-top: 1px dashed rgba(20, 33, 26, 0.25); box-shadow: 0 10px 28px rgba(20, 33, 26, 0.14); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+  .checkout-footer { position: static; margin: 0; padding: 16px 14px; background: var(--tag-paper); color: var(--tag-paper-ink); border-top: 1px dashed rgba(27, 24, 56, 0.25); box-shadow: 0 10px 28px rgba(27, 24, 56, 0.14); border-radius: 0 0 var(--radius-card) var(--radius-card); }
   .checkout-side .demo-footer-note { order: 3; }
   .checkout-side { display: flex; flex-direction: column; }
 
