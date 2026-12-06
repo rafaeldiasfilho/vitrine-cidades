@@ -49,11 +49,11 @@ function buildStoreColorStyle(business) {
   return "--cover-a:" + firstColor + ";--cover-b:" + secondColor + ";--paint:" + pickFacadePaintColor(business);
 }
 
-/* A shop as a little storefront: its own striped awning, a window with its emoji, name and status. */
+/* A shop card: a strip in its brand's colours (no more striped awning), its emoji, name and status. */
 function buildBusinessRowHtml(business) {
   var deliveryText = business.deliveryAvailable ? "entrega " + describeDeliveryFee(business.deliveryFeeCents).feeText : "só retirada";
   return '<a class="storefront" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
-    '<span class="storefront-awning" aria-hidden="true"></span><span class="storefront-body">' +
+    buildStoreBrandStripHtml(business) + '<span class="storefront-body">' +
     '<span class="business-row-emoji store-color-fill" aria-hidden="true">' + business.coverEmoji + "</span>" +
     "<span><span class=\"business-row-name\">" + escapeHtmlText(business.businessName) + "</span>" +
     '<span class="business-row-meta">' + escapeHtmlText(business.shortDescription) + "</span>" +

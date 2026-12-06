@@ -224,20 +224,9 @@
   background: radial-gradient(circle at 9px 0, var(--awning) 6.5px, transparent 7px) 0 0 / 36px 7px repeat-x;
 }
 
-/* Storefront card: striped awning in the shop's own paint over its window and name. */
+/* Storefront card: a strip in the shop's brand (styles_store_brand.css) over its emoji and name. */
 .storefront-street { display: grid; gap: var(--space-4); margin: 0 var(--space-4); }
 .storefront { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; color: var(--ink); }
-.storefront-awning {
-  display: block; position: relative; height: 22px; --stripe-tint: var(--stripe-light);
-  --stripe-tint: color-mix(in srgb, var(--paint) 16%, var(--stripe-light));
-  background: repeating-linear-gradient(90deg, var(--paint) 0 18px, var(--stripe-tint) 18px 36px);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
-}
-.storefront-awning::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px;
-  background: radial-gradient(circle at 9px 0, var(--paint) 7.5px, transparent 8px) 0 0 / 36px 8px repeat-x,
-    radial-gradient(circle at 27px 0, var(--stripe-tint) 7.5px, transparent 8px) 0 0 / 36px 8px repeat-x;
-}
 .storefront-body { display: flex; gap: var(--space-3); align-items: center; padding: 18px 14px 14px; }
 .storefront .business-row-emoji { width: 58px; height: 58px; border-radius: 10px; font-size: 30px; border: 2px solid var(--paint); }
 .storefront .business-row-name { font-size: 19px; font-stretch: var(--sign-stretch); font-weight: 800; letter-spacing: 0.1px; }

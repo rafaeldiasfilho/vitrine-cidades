@@ -29,10 +29,14 @@ function buildBusinessHeadHtml(business, openStatus) {
   if (business.avgPrepMinutes > 0) { deliveryText += ". Fica pronto em ~" + business.avgPrepMinutes + " min"; }
   var factRows = [["hours", buildTodayHoursText(business)], ["delivery", deliveryText], ["address", business.addressLine]];
   /* The facade, head, chips and share button sit in .store-hero: on a computer a shop with photos shows them instead of the facade. */
-  return buildStoreHeroHtml(business, openStatus, '<div class="business-cover store-color-fill" style="' + coverStyle + '"><span class="facade-awning" aria-hidden="true"></span>' +
+  /* Every shop opens with its own brand cover (light on Grátis, full on Plus/Pro); the painted facade is only a safety net. */
+  var brandView = typeof resolveStoreBrand === "function" ? resolveStoreBrand(business) : { code: "ERROR_NO_BUSINESS" };
+  var coverHtml = brandView.code === "SUCCESS_BRAND_RESOLVED" ? buildStoreBrandCoverHtml(business, openStatus, brandView)
+    : '<div class="business-cover store-color-fill" style="' + coverStyle + '"><span class="facade-awning" aria-hidden="true"></span>' +
     '<a class="back-button" href="#/categoria/' + business.categorySlug + '" aria-label="Voltar">←</a>' +
     '<span class="facade-signboard" aria-hidden="true">' + escapeHtmlText(business.businessName) + "</span>" +
-    '<span class="facade-window" aria-hidden="true">' + business.coverEmoji + "</span>" + buildDoorSignHtml(openStatus) + "</div>" +
+    '<span class="facade-window" aria-hidden="true">' + business.coverEmoji + "</span>" + buildDoorSignHtml(openStatus) + "</div>";
+  return buildStoreHeroHtml(business, openStatus, coverHtml +
     '<div class="business-head"><h1 class="screen-title">' + escapeHtmlText(business.businessName) + "</h1>" +
     '<ul class="store-facts">' + factRows.map(function (factRow) {
       return '<li class="store-fact">' + STORE_FACT_ICONS[factRow[0]] + "<span>" + escapeHtmlText(factRow[1]) + "</span></li>";
@@ -158,6 +162,13 @@ function findMenuProductBySlug(business, productSlug) {
   return foundProduct;
 }
 
+/* " store-brand-<theme>" lets the whole store page (titles, tabs, price tags) wear the brand's letters and colours. */
+function buildStoreBrandScopeClassName(business) {
+  if (typeof resolveStoreBrand !== "function") { return ""; }
+  var brandView = resolveStoreBrand(business);
+  return brandView.code === "SUCCESS_BRAND_RESOLVED" ? " store-brand store-brand-" + brandView.theme : "";
+}
+
 function renderBusinessScreen(screenRootElement, businessSlug) {
   var business = findDemoBusinessBySlug(businessSlug);
   if (!business) {
@@ -170,7 +181,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   var isPharmacyBusiness = Array.isArray(business.pharmacyProducts);
   var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
   /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
-  screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
+  screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + buildStoreBrandScopeClassName(business) + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
     (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) +
       '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + "</div>" +
     (isPharmacyBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
