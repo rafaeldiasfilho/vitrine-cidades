@@ -22,7 +22,10 @@
   --plate-color: #2E7D4F;
   position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer;
   transform-origin: 50% 72%; -webkit-tap-highlight-color: transparent;
+  pointer-events: none; /* only the plate and its food take the tap (::after below), not the square corners */
 }
+.kaiten-plate-lift::after { content: ""; position: absolute; left: 12%; right: 12%; top: 20%; bottom: 10%; border-radius: 50%; pointer-events: auto; }
+.kaiten-plate-dish, .kaiten-plate-food { pointer-events: none; }
 .kaiten-plate:focus-visible { outline: none; }
 .kaiten-plate:focus-visible .kaiten-plate-dish { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .kaiten-plate-lift { position: absolute; inset: 0; display: block; }

@@ -139,11 +139,41 @@ function buildKaitenEdgePath(geometry, edgeOffset) {
   return pathText + "Z";
 }
 
+/* Tap area of a plate, in % of its square box (same numbers as .kaiten-plate-lift::after in styles_showcases.css):
+   the plate and the food on it, not the square corners, which used to cover the plate behind on a stopped belt. */
+var KAITEN_PLATE_HIT_AREA = { left: 12, right: 12, top: 20, bottom: 10 };
+var KAITEN_PLATE_TRANSFORM_ORIGIN_Y = 0.72; /* transform-origin 50% 72% and the translate in placePlates */
+
+function readKaitenPlateBox(geometry, platePose) {
+  var boxSize = geometry.plateDiameter * platePose.scale;
+  return { left: platePose.x - boxSize / 2, top: platePose.y - KAITEN_PLATE_TRANSFORM_ORIGIN_Y * boxSize, size: boxSize };
+}
+
+/* Where a finger (or a test) taps a plate: the middle of its box. */
+function findKaitenPlateTapPoint(geometry, platePose) {
+  var plateBox = readKaitenPlateBox(geometry, platePose);
+  return { x: plateBox.left + plateBox.size / 2, y: plateBox.top + plateBox.size / 2 };
+}
+
+function isPointInKaitenPlateHitArea(geometry, platePose, pointX, pointY) {
+  var plateBox = readKaitenPlateBox(geometry, platePose);
+  var leftEdge = plateBox.left + plateBox.size * KAITEN_PLATE_HIT_AREA.left / 100;
+  var rightEdge = plateBox.left + plateBox.size * (1 - KAITEN_PLATE_HIT_AREA.right / 100);
+  var topEdge = plateBox.top + plateBox.size * KAITEN_PLATE_HIT_AREA.top / 100;
+  var bottomEdge = plateBox.top + plateBox.size * (1 - KAITEN_PLATE_HIT_AREA.bottom / 100);
+  var radiusX = (rightEdge - leftEdge) / 2;
+  var radiusY = (bottomEdge - topEdge) / 2;
+  var normalizedX = (pointX - (leftEdge + radiusX)) / radiusX;
+  var normalizedY = (pointY - (topEdge + radiusY)) / radiusY;
+  return normalizedX * normalizedX + normalizedY * normalizedY <= 1;
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     KAITEN_PLATE_TIERS: KAITEN_PLATE_TIERS, pickKaitenPlateTier: pickKaitenPlateTier, listKaitenBeltDishes: listKaitenBeltDishes,
     buildKaitenLegend: buildKaitenLegend, walkKaitenLoop: walkKaitenLoop, computeKaitenBeltGeometry: computeKaitenBeltGeometry,
     poseKaitenPlate: poseKaitenPlate, buildKaitenOffsetForPlate: buildKaitenOffsetForPlate,
-    pickKaitenFrontPlateIndex: pickKaitenFrontPlateIndex, buildKaitenEdgePath: buildKaitenEdgePath
+    pickKaitenFrontPlateIndex: pickKaitenFrontPlateIndex, buildKaitenEdgePath: buildKaitenEdgePath,
+    KAITEN_PLATE_HIT_AREA: KAITEN_PLATE_HIT_AREA, findKaitenPlateTapPoint: findKaitenPlateTapPoint, isPointInKaitenPlateHitArea: isPointInKaitenPlateHitArea
   };
 }
