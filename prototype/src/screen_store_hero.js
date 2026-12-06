@@ -28,7 +28,7 @@ function buildStoreHeroMediaHtml(business, openStatus, slides) {
 
 /* Wraps the facade and the store head; with enough photos the computer layout swaps the facade for the photos. */
 function buildStoreHeroHtml(business, openStatus, headHtml) {
-  var slides = Array.isArray(business.menuSections) ? listStoreHeroSlides(business) : [];
+  var slides = Array.isArray(business.menuSections) && isStoreHeroPlan(resolveMerchantPlan(business).planName) ? listStoreHeroSlides(business) : [];
   if (!shouldShowStoreHero(slides)) { return '<div class="store-hero">' + headHtml + "</div>"; }
   return '<div class="store-hero store-hero-has-photos">' + headHtml + buildStoreHeroMediaHtml(business, openStatus, slides) + "</div>";
 }
