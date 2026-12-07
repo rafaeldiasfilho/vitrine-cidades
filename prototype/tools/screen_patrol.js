@@ -30,6 +30,45 @@ const PATROL_SETUP_SCRIPTS = {
     addProductToCurrentCart(trevo.businessSlug, products[0], 2, [products[0].addons[0]], "sem cebola");
     addProductToCurrentCart(trevo.businessSlug, products[2], 1, [], "");
   },
+  cartWithTwoStores: function () {
+    var trevo = findDemoBusinessBySlug("lanchonete-do-trevo-demo");
+    var geladinho = findDemoBusinessBySlug("sorveteria-geladinho-demo");
+    var donaCida = findDemoBusinessBySlug("doces-da-dona-cida-demo"); /* fechada às 20h: fica guardada na sacola */
+    addProductToCurrentCart(trevo.businessSlug, trevo.menuSections[0].products[0], 1, [], "");
+    addProductToCurrentCart(geladinho.businessSlug, geladinho.menuSections[0].products[0], 2, [], "");
+    addProductToCurrentCart(donaCida.businessSlug, donaCida.menuSections[0].products[0], 1, [], "");
+  },
+  sendBatch: function () {
+    var trevo = findDemoBusinessBySlug("lanchonete-do-trevo-demo");
+    var farmacia = DEMO_PHARMACIES[0];
+    addProductToCurrentCart(trevo.businessSlug, trevo.menuSections[0].products[0], 1, [], "");
+    addProductToCurrentCart(farmacia.businessSlug, listPublicPharmacyProducts(farmacia)[0], 1, [], "");
+    var choices = {};
+    choices[trevo.businessSlug] = { deliveryMode: "delivery", paymentMethodName: trevo.paymentMethods[0] };
+    choices[farmacia.businessSlug] = { deliveryMode: "pickup", paymentMethodName: farmacia.paymentMethods[0] };
+    var accepts = {};
+    accepts[trevo.businessSlug] = { accepts: true };
+    accepts[farmacia.businessSlug] = { accepts: true };
+    var customer = { customerName: "Ana", deliveryAddressLine: "Rua A, 10", orderWhenText: "", orderNoteText: "" };
+    var batchResult = buildOrderSendBatch({ cartState: CURRENT_CART_STATE, businesses: [trevo, farmacia], acceptsNowBySlug: accepts, customer: customer, storeChoices: choices, cityName: DEMO_CITY.cityName });
+    startOrderSendBatch(batchResult.batch, customer);
+  },
+  appOrders: function () {
+    /* Dois pedidos pelo app no Trevo: um novo e um aceito (a caixa do dono e "Meus pedidos" mostram os dois). */
+    var trevo = findDemoBusinessBySlug("lanchonete-do-trevo-demo");
+    var customer = { customerName: "Ana", deliveryAddressLine: "Rua A, 10", orderWhenText: "agora", orderNoteText: "sem troco" };
+    ["ANAA", "ANAB"].forEach(function (orderCode, orderIndex) {
+      var cartState = addItemToCartState(createEmptyCartState(), trevo.businessSlug, trevo.menuSections[0].products[orderIndex], 1, [], "").cartState;
+      var choices = {};
+      choices[trevo.businessSlug] = { deliveryMode: "delivery", paymentMethodName: trevo.paymentMethods[0] };
+      var accepts = {};
+      accepts[trevo.businessSlug] = { accepts: true };
+      var sendStep = buildOrderSendBatch({ cartState: cartState, businesses: [trevo], acceptsNowBySlug: accepts, customer: customer, storeChoices: choices, cityName: DEMO_CITY.cityName }).batch.steps[0];
+      var appOrder = buildAppOrderFromStep(sendStep, customer, Date.now() - orderIndex * 60000, orderCode).appOrder;
+      if (orderIndex === 1) { appOrder = applyAppOrderAction(appOrder, "accept", Date.now(), 30).appOrder; }
+      saveAppOrder(appOrder);
+    });
+  },
   generatedOrder: function () {
     LAST_GENERATED_ORDER = { messageText: "Olá! Pedido de teste do revisor.\nNome: Ana\n1x X-salada", businessName: "Lanchonete do Trevo", whatsappNumber: "5517990000001" };
   }

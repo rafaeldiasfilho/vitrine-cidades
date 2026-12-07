@@ -37,16 +37,55 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   check("continua na loja depois de fechar a janela", (await page.evaluate(() => location.hash)).startsWith("#/loja/"));
 
   await page.waitForTimeout(800); /* the sheet's own history step finishes first, as it does for a person */
+  /* Sacola com duas lojas: lanche no Trevo e sorvete na Geladinho, sem esvaziar nada. */
+  await page.goto(indexUrl + "#/loja/sorveteria-geladinho-demo");
+  await page.waitForSelector(".menu-product-row");
+  await page.locator('.menu-product-row[data-product-slug="casquinha-mista"]').first().click();
+  await page.waitForSelector(".product-sheet");
+  await page.locator(".product-sheet .primary-button").click();
+  await page.waitForFunction(() => !document.querySelector(".product-sheet"), null, { timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(800);
   await page.evaluate(() => { location.hash = "#/carrinho"; });
   await page.waitForSelector("#checkout-name-input");
+  check("sacola separa as duas lojas", await page.locator(".cart-store").count() === 2 &&
+    /Revisar e enviar \(2 lojas\)/.test(await page.locator("#generate-order-button").innerText()));
   await page.fill("#checkout-name-input", "Ana");
   await page.fill("#checkout-address-input", "Rua A, 10");
-  await page.selectOption("#checkout-payment-select", { index: 1 });
   await page.fill("#checkout-when-input", "agora");
   await page.click("#generate-order-button");
-  await page.waitForFunction(() => location.hash === "#/pedido-gerado", null, { timeout: 3000 }).catch(() => {});
-  const messageText = await page.evaluate(() => location.hash + "\n" + (typeof LAST_GENERATED_ORDER === "object" && LAST_GENERATED_ORDER ? LAST_GENERATED_ORDER.messageText : ""));
-  check("pedido gerado com nome, item e 'para quando'", /^#\/pedido-gerado\n/.test(messageText) && /Nome: Ana/.test(messageText) && /X-salada/.test(messageText) && /Para quando: agora/.test(messageText));
+  check("sem pagamento, o erro aparece na loja certa", (await page.evaluate(() => document.activeElement && document.activeElement.id)) === "checkout-payment-select-lanchonete-do-trevo-demo");
+  await page.selectOption("#checkout-payment-select-lanchonete-do-trevo-demo", { index: 1 });
+  await page.selectOption("#checkout-payment-select-sorveteria-geladinho-demo", { index: 1 });
+  await page.click("#generate-order-button");
+  await page.waitForFunction(() => location.hash === "#/enviar", null, { timeout: 3000 }).catch(() => {});
+  await page.waitForSelector(".send-step");
+  check("abre a tela de envio com 2 lojas", await page.locator(".send-step").count() === 2 && /0 de 2/.test(await page.locator(".send-progress-text").innerText()));
+  await page.dblclick('[data-send-app="lanchonete-do-trevo-demo"]'); /* dois toques rápidos: só um pedido */
+  check("botão mostra 'Enviando…' e trava", /Enviando/.test(await page.locator('[data-send-app="lanchonete-do-trevo-demo"]').innerText()) &&
+    await page.locator('[data-send-app="lanchonete-do-trevo-demo"]').isDisabled());
+  await page.waitForFunction(() => /1 de 2/.test(document.querySelector(".send-progress-text").textContent), null, { timeout: 5000 }).catch(() => {});
+  check("dois toques no 'Pedir pelo app' viram um pedido só", await page.evaluate(() => loadAppOrders().length === 1));
+  check("pedido pelo app marca a loja e tira da sacola", /1 de 2/.test(await page.locator(".send-progress-text").innerText()) &&
+    await page.evaluate(() => CURRENT_CART_STATE.items.every((cartItem) => cartItem.businessSlug === "sorveteria-geladinho-demo")));
+  check("cada loja tem a sua comanda 'N de 2'", (await page.locator(".receipt-number").allTextContents()).join("|") === "Comanda 1 de 2|Comanda 2 de 2");
+  await page.click('.send-step.is-next a[href="#/pedido-gerado/sorveteria-geladinho-demo"]');
+  await page.waitForFunction(() => location.hash === "#/pedido-gerado/sorveteria-geladinho-demo", null, { timeout: 3000 }).catch(() => {});
+  await page.waitForSelector(".whatsapp-bubble");
+  const messageText = await page.evaluate(() => (typeof LAST_GENERATED_ORDER === "object" && LAST_GENERATED_ORDER ? LAST_GENERATED_ORDER.messageText : ""));
+  check("mensagem de WhatsApp só da sorveteria, com nome e 'para quando'", /Nome: Ana/.test(messageText) && /Casquinha/.test(messageText) &&
+    !/X-salada/.test(messageText) && /Para quando: agora/.test(messageText));
+  await page.click("#mark-sent-button");
+  await page.waitForFunction(() => location.hash === "#/enviar", null, { timeout: 3000 }).catch(() => {});
+  check("as duas lojas enviadas e a sacola vazia", /2 de 2/.test(await page.locator(".send-progress-text").innerText()) && await page.evaluate(() => CURRENT_CART_STATE.items.length === 0));
+
+  await page.goto(indexUrl + "#/dono/lanchonete-do-trevo-demo");
+  await page.waitForSelector("#owner-inbox");
+  check("painel do dono recebe o pedido pelo app", await page.locator('#owner-inbox .inbox-order[data-status="received"]').count() === 1);
+  await page.locator('#owner-inbox [data-inbox-action="accept"][data-ready-minutes="30"]').click();
+  check("aceitar muda o pedido para aceito", await page.locator('#owner-inbox .inbox-order[data-status="accepted"]').count() === 1);
+  await page.goto(indexUrl + "#/meus-pedidos");
+  await page.waitForSelector(".my-order");
+  check("cliente vê 'Aceito' em Meus pedidos", /Aceito/.test(await page.locator(".my-order").first().innerText()));
 
   await page.goto(indexUrl + "#/dono/lanchonete-do-trevo-demo");
   await page.waitForSelector(".cash-tape");
@@ -106,7 +145,7 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   check("computador: busca do topo leva para os resultados", (await desktopPage.evaluate(() => location.hash)) === "#/buscar/sushi");
   await desktopPage.evaluate(() => { location.hash = "#/carrinho"; });
   await desktopPage.waitForSelector("#checkout-footer");
-  check("computador: carrinho em duas colunas com o total ao lado", await desktopPage.evaluate(() =>
+  check("computador: sacola em duas colunas com o total ao lado", await desktopPage.evaluate(() =>
     document.querySelector(".checkout-side").getBoundingClientRect().left > document.querySelector(".checkout-main").getBoundingClientRect().right));
   await desktopContext.close();
 

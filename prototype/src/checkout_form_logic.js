@@ -27,9 +27,14 @@ function resolveDeliveryModeForBusiness(selectedDeliveryMode, business) {
 
 /* Minimal LGPD notice for the order form (not legal advice). The app has no backend: name and address
    only go inside the WhatsApp message the customer chooses to send. */
-function buildOrderPrivacyNoticeText(businessName) {
+function buildOrderPrivacyNoticeText(businessName, includesAppOrders) {
   var trimmedName = typeof businessName === "string" ? businessName.trim() : "";
   var receiverName = trimmedName || "o comércio";
+  /* With app orders (prototype: kept in this browser only, gone in 2 days), "o app não guarda" would be false. */
+  if (includesAppOrders === true) {
+    return "Seu nome e endereço servem só para este pedido: vão para " + receiverName + ", pelo app ou na mensagem de WhatsApp, " +
+      "para preparar e entregar. Pelo app, nesta demonstração, ficam só neste aparelho e somem sozinhos em 2 dias. Ninguém mais recebe (LGPD).";
+  }
   return "Seu nome e endereço servem só para este pedido: vão na mensagem de WhatsApp para " + receiverName +
     ", que os usa para preparar e entregar. O app não guarda esses dados nem repassa a mais ninguém (LGPD).";
 }

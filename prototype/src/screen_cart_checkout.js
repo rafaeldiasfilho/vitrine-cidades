@@ -1,55 +1,118 @@
 "use strict";
-/* Cart with checkout form. The generated message screen is in screen_order_message.js. */
+/* The bag (sacola): items from several stores, split by store. Name and address are typed once; delivery and payment
+   are chosen per store, because each store has its own. "Revisar e enviar" builds one order per store
+   (order_send_batch_logic.js) and opens the send screen (screen_order_send.js). */
 
-var SELECTED_DELIVERY_MODE = "delivery";
-/* In memory only (gone on reload): what was typed survives quantity changes and leaving the cart. */
+/* In memory only (gone on reload): what was typed survives quantity changes and leaving the bag. */
 var CHECKOUT_DRAFT = createEmptyCheckoutDraft();
+var CHECKOUT_STORE_CHOICES = {}; /* { businessSlug: { deliveryMode, paymentMethodName } } */
 var CHECKOUT_DRAFT_KEYS_BY_FIELD_ID = {
   "checkout-name-input": "customerName", "checkout-address-input": "deliveryAddressLine",
-  "checkout-payment-select": "paymentMethodName", "checkout-when-input": "orderWhenText", "checkout-note-input": "orderNoteText"
+  "checkout-when-input": "orderWhenText", "checkout-note-input": "orderNoteText"
 };
 var ORDER_AVAILABILITY_TIMER_ID = null;
 
 function buildClosedNoticeText(cartBusiness, orderAcceptance) {
   return cartBusiness.businessName + " está fechado agora" +
     (orderAcceptance.nextOpeningLabel ? " (" + orderAcceptance.nextOpeningLabel + ")" : "") +
-    ". Você pode deixar o pedido montado e gerar a mensagem quando o comércio abrir.";
-}
-
-/* Re-checks open/closed while the cart stays on screen, without redrawing the form. */
-function applyOrderAvailability(cartBusiness) {
-  var generateButton = document.getElementById("generate-order-button");
-  var closedNotice = document.getElementById("checkout-closed-notice");
-  if (!generateButton || !closedNotice) { window.clearInterval(ORDER_AVAILABILITY_TIMER_ID); return; }
-  var orderAcceptance = checkBusinessAcceptsOrderNow(cartBusiness.weeklyHours, new Date());
-  var isOrderBlocked = orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
-  generateButton.disabled = isOrderBlocked;
-  closedNotice.hidden = !isOrderBlocked;
-  closedNotice.textContent = isOrderBlocked ? buildClosedNoticeText(cartBusiness, orderAcceptance) : "";
+    ". O pedido dessa loja fica guardado na sacola e vai quando ela abrir; as outras seguem.";
 }
 
 var CHECKOUT_ERROR_MESSAGES_BY_CODE = {
-  ERROR_MISSING_CUSTOMER_NAME: "Escreva seu nome para o comércio saber de quem é o pedido.",
+  ERROR_MISSING_CUSTOMER_NAME: "Escreva seu nome para as lojas saberem de quem é o pedido.",
   ERROR_MISSING_DELIVERY_ADDRESS: "Para entrega, precisamos do endereço.",
-  ERROR_MISSING_PAYMENT_METHOD: "Escolha como vai pagar.",
-  ERROR_EMPTY_CART: "Seu carrinho está vazio.",
-  ERROR_BUSINESS_CLOSED: "Este comércio está fechado agora. O pedido fica liberado quando ele abrir."
+  ERROR_MISSING_PAYMENT_METHOD: "Escolha como vai pagar nesta loja.",
+  ERROR_EMPTY_CART: "Sua sacola está vazia.",
+  ERROR_ALL_STORES_CLOSED: "As lojas da sacola estão fechadas agora. O pedido fica liberado quando elas abrirem."
 };
 
-function buildCartItemsHtml(cartBusiness) {
-  var itemRows = CURRENT_CART_STATE.items.map(function (cartItem, itemIndex) {
+function readCartBusinesses() {
+  return groupCartItemsByBusiness(CURRENT_CART_STATE).map(function (cartGroup) {
+    return { cartGroup: cartGroup, business: findDemoBusinessBySlug(cartGroup.businessSlug) };
+  }).filter(function (cartEntry) { return Boolean(cartEntry.business); });
+}
+
+function readOrderAcceptance(business) {
+  return checkBusinessAcceptsOrderNow(business.weeklyHours, new Date());
+}
+
+function readStoreChoice(business) {
+  var savedChoice = CHECKOUT_STORE_CHOICES[business.businessSlug] || {};
+  var resolvedMode = resolveDeliveryModeForBusiness(savedChoice.deliveryMode || "delivery", business).deliveryMode || "pickup";
+  var savedPayment = pickDraftPaymentMethod({ paymentMethodName: savedChoice.paymentMethodName || "" }, business.paymentMethods);
+  return { deliveryMode: resolvedMode, paymentMethodName: savedPayment };
+}
+
+function updateStoreChoice(businessSlug, choiceKey, choiceValue) {
+  var nextChoice = Object.assign({}, CHECKOUT_STORE_CHOICES[businessSlug] || {});
+  nextChoice[choiceKey] = choiceValue;
+  CHECKOUT_STORE_CHOICES[businessSlug] = nextChoice;
+}
+
+function calculateStoreTotalCents(cartEntry) {
+  return calculateCartTotalCents(cartEntry.cartGroup, readStoreChoice(cartEntry.business).deliveryMode, cartEntry.business.deliveryFeeCents);
+}
+
+function isStoreFeeToAgree(cartEntry) {
+  return readStoreChoice(cartEntry.business).deliveryMode === "delivery" && describeDeliveryFee(cartEntry.business.deliveryFeeCents).feeKind === "to-agree";
+}
+
+function buildCartItemRowsHtml(cartGroup) {
+  return cartGroup.items.map(function (cartItem, positionInGroup) {
+    var itemIndex = cartGroup.itemIndexes[positionInGroup];
     var addonsText = (cartItem.selectedAddons || []).map(function (addon) { return "com " + addon.addonName; }).join(", ");
     return '<div class="cart-item-row"><div class="cart-item-top"><span><strong>' + escapeHtmlText(cartItem.productName) + "</strong>" +
       (addonsText ? '<span class="muted-text block-text">' + escapeHtmlText(addonsText) + "</span>" : "") +
       (cartItem.noteText ? '<span class="muted-text block-text">obs: ' + escapeHtmlText(cartItem.noteText) + "</span>" : "") +
       "</span><strong>" + formatPriceCentsAsBRL(calculateItemTotalCents(cartItem)) + "</strong></div>" +
       '<div style="margin-top:8px"><span class="quantity-stepper">' +
-      '<button type="button" data-cart-step="-1" data-item-index="' + itemIndex + '" aria-label="Menos um">−</button>' +
+      '<button type="button" data-cart-step="-1" data-item-index="' + itemIndex + '" aria-label="Menos um ' + escapeHtmlText(cartItem.productName) + '">−</button>' +
       "<strong>" + escapeHtmlText(String(cartItem.quantity)) + "</strong>" +
-      '<button type="button" data-cart-step="1" data-item-index="' + itemIndex + '" aria-label="Mais um">+</button></span></div></div>';
+      '<button type="button" data-cart-step="1" data-item-index="' + itemIndex + '" aria-label="Mais um ' + escapeHtmlText(cartItem.productName) + '">+</button></span></div></div>';
   }).join("");
-  return '<h2 class="section-heading" style="margin-top:14px">Pedido em ' + escapeHtmlText(cartBusiness.businessName) + "</h2>" +
-    '<div class="business-list" style="margin-bottom:14px">' + itemRows + "</div>";
+}
+
+/* Delivery/pickup and payment of one store, plus its own closed notice and made-to-order hint. */
+function buildStoreOptionsHtml(cartEntry) {
+  var business = cartEntry.business;
+  var businessSlug = escapeHtmlText(business.businessSlug);
+  var storeChoice = readStoreChoice(business);
+  var modeButtons = "";
+  if (business.deliveryAvailable) { modeButtons += '<button type="button" data-store-mode="delivery" data-business-slug="' + businessSlug + '" aria-pressed="' + (storeChoice.deliveryMode === "delivery") + '"' + (storeChoice.deliveryMode === "delivery" ? ' class="segment-active"' : "") + ">Entrega</button>"; }
+  if (business.pickupAvailable) { modeButtons += '<button type="button" data-store-mode="pickup" data-business-slug="' + businessSlug + '" aria-pressed="' + (storeChoice.deliveryMode === "pickup") + '"' + (storeChoice.deliveryMode === "pickup" ? ' class="segment-active"' : "") + ">Retirada</button>"; }
+  var paymentOptions = buildPaymentOptionList(business.paymentMethods).options.map(function (paymentOption) {
+    return '<option value="' + escapeHtmlText(paymentOption.optionValue) + '"' + (paymentOption.optionValue === storeChoice.paymentMethodName ? " selected" : "") + ">" +
+      escapeHtmlText(paymentOption.optionLabel) + "</option>";
+  }).join("");
+  var earliestOrder = buildEarliestOrderDateText(cartEntry.cartGroup.items, new Date(), business.weeklyHours);
+  var paymentFieldId = "checkout-payment-select-" + businessSlug;
+  return '<div class="cart-store-options"><div class="segmented-control" role="group" aria-label="Entrega ou retirada em ' + escapeHtmlText(business.businessName) + '">' + modeButtons + "</div>" +
+    '<div class="field-group"><label class="field-label" for="' + paymentFieldId + '">Pagamento nesta loja</label>' +
+    '<select id="' + paymentFieldId + '" class="field-select" data-store-payment="' + businessSlug + '" aria-describedby="error-payment-' + businessSlug + '">' + paymentOptions + "</select>" +
+    '<div class="field-error-text" id="error-payment-' + businessSlug + '" role="alert"></div></div>' +
+    (earliestOrder.earliestDateText ? '<p class="field-hint-text">Encomenda: fica pronta a partir de ' + escapeHtmlText(earliestOrder.earliestDateText) +
+      " (" + earliestOrder.noticeDays + " dias de antecedência). Diga o dia em “Para quando?”.</p>" : "") + "</div>";
+}
+
+function buildStoreTotalsHtml(cartEntry) {
+  var storeChoice = readStoreChoice(cartEntry.business);
+  var feeDescription = describeDeliveryFee(cartEntry.business.deliveryFeeCents);
+  return '<div class="cart-store-subtotal" data-store-subtotal="' + escapeHtmlText(cartEntry.business.businessSlug) + '"><span>' +
+    (storeChoice.deliveryMode === "delivery" ? "Entrega " + escapeHtmlText(feeDescription.feeText) : "Retirada no balcão") + "</span><strong>" +
+    formatPriceCentsAsBRL(calculateStoreTotalCents(cartEntry)) + (isStoreFeeToAgree(cartEntry) ? " + entrega" : "") + "</strong></div>";
+}
+
+function buildCartStoreCardHtml(cartEntry) {
+  var business = cartEntry.business;
+  var orderAcceptance = readOrderAcceptance(business);
+  var isOrderBlocked = orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
+  return '<section class="cart-store" style="' + buildStoreColorStyle(business) + '" aria-labelledby="cart-store-title-' + escapeHtmlText(business.businessSlug) + '">' +
+    '<div class="cart-store-head store-color-fill"><h2 class="cart-store-title" id="cart-store-title-' + escapeHtmlText(business.businessSlug) + '">' +
+    '<a href="#/loja/' + escapeHtmlText(business.businessSlug) + '">' + escapeHtmlText(business.businessName) + "</a></h2>" + buildOpenStatusChipHtml(business) + "</div>" +
+    '<div class="closed-notice cart-store-closed" data-closed-notice="' + escapeHtmlText(business.businessSlug) + '" role="status"' + (isOrderBlocked ? "" : " hidden") + ">" +
+    (isOrderBlocked ? escapeHtmlText(buildClosedNoticeText(business, orderAcceptance)) : "") + "</div>" +
+    '<div class="cart-store-items">' + buildCartItemRowsHtml(cartEntry.cartGroup) + "</div>" +
+    buildStoreOptionsHtml(cartEntry) + buildStoreTotalsHtml(cartEntry) + "</section>";
 }
 
 /* Made-to-order items (bolos etc.) need a date: the placeholder asks for one. */
@@ -57,51 +120,41 @@ function cartHasOrderOnlyItem() {
   return CURRENT_CART_STATE.items.some(function (cartItem) { return Boolean(cartItem.orderOnlyMinDays); });
 }
 
-function buildCheckoutFormHtml(cartBusiness) {
-  var deliveryModeButtons = "";
-  if (cartBusiness.deliveryAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="delivery" aria-pressed="false">Entrega</button>'; }
-  if (cartBusiness.pickupAvailable) { deliveryModeButtons += '<button type="button" data-delivery-mode="pickup" aria-pressed="false">Retirada</button>'; }
-  var draftPaymentMethod = pickDraftPaymentMethod(CHECKOUT_DRAFT, cartBusiness.paymentMethods);
-  var earliestOrder = buildEarliestOrderDateText(CURRENT_CART_STATE.items, new Date(), cartBusiness.weeklyHours);
-  var paymentOptions = buildPaymentOptionList(cartBusiness.paymentMethods).options.map(function (paymentOption) {
-    return '<option value="' + escapeHtmlText(paymentOption.optionValue) + '"' + (paymentOption.optionValue === draftPaymentMethod ? " selected" : "") + ">" +
-      escapeHtmlText(paymentOption.optionLabel) + "</option>";
-  }).join("");
-  return '<div class="segmented-control">' + deliveryModeButtons + "</div>" +
+function anyStoreUsesDelivery(cartEntries) {
+  return cartEntries.some(function (cartEntry) { return readStoreChoice(cartEntry.business).deliveryMode === "delivery"; });
+}
+
+function buildCustomerFieldsHtml(cartEntries) {
+  var receiverNames = cartEntries.map(function (cartEntry) { return cartEntry.business.businessName; });
+  var appStoresCount = cartEntries.filter(function (cartEntry) { return canBusinessReceiveAppOrders(cartEntry.business); }).length;
+  return '<h2 class="section-heading cart-customer-heading">Seus dados <span class="muted-text">(uma vez só, para todas as lojas)</span></h2>' +
     '<div class="field-group"><label class="field-label" for="checkout-name-input">Seu nome</label>' +
     '<input id="checkout-name-input" class="field-input" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="error-customer-name" value="' + escapeHtmlText(CHECKOUT_DRAFT.customerName) + '">' +
     '<div class="field-error-text" id="error-customer-name" role="alert"></div></div>' +
-    '<div class="field-group" id="address-field-group"><label class="field-label" for="checkout-address-input">Endereço de entrega</label>' +
+    '<div class="field-group" id="address-field-group"' + (anyStoreUsesDelivery(cartEntries) ? "" : ' style="display:none"') + '><label class="field-label" for="checkout-address-input">Endereço de entrega</label>' +
     '<input id="checkout-address-input" class="field-input" placeholder="Rua, número e referência" autocomplete="street-address" enterkeyhint="next" aria-describedby="error-delivery-address" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryAddressLine) + '">' +
     '<div class="field-error-text" id="error-delivery-address" role="alert"></div></div>' +
-    '<div class="field-group"><label class="field-label" for="checkout-payment-select">Pagamento</label>' +
-    '<select id="checkout-payment-select" class="field-select" aria-describedby="error-payment-method">' + paymentOptions + "</select>" +
-    '<div class="field-error-text" id="error-payment-method" role="alert"></div></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-when-input">Para quando?</label>' +
-    '<input id="checkout-when-input" class="field-input" placeholder="' + (cartHasOrderOnlyItem() ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") + '" autocomplete="off" enterkeyhint="next"' +
-    (earliestOrder.earliestDateText ? ' aria-describedby="checkout-when-hint"' : "") + ' value="' + escapeHtmlText(CHECKOUT_DRAFT.orderWhenText) + '">' +
-    (earliestOrder.earliestDateText ? '<span class="field-hint-text" id="checkout-when-hint">Encomenda: fica pronta a partir de ' + escapeHtmlText(earliestOrder.earliestDateText) +
-      " (" + earliestOrder.noticeDays + " dias de antecedência).</span>" : "") + "</div>" +
+    '<input id="checkout-when-input" class="field-input" placeholder="' + (cartHasOrderOnlyItem() ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") + '" autocomplete="off" enterkeyhint="next" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderWhenText) + '"></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
     '<input id="checkout-note-input" class="field-input" placeholder="Opcional" autocomplete="off" enterkeyhint="done" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>' +
-    '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(cartBusiness.businessName)) + "</p>";
+    '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(receiverNames.join(" e "), appStoresCount > 0)) + "</p>";
 }
 
-function isDeliveryFeeToAgree(cartBusiness) {
-  return SELECTED_DELIVERY_MODE === "delivery" && describeDeliveryFee(cartBusiness.deliveryFeeCents).feeKind === "to-agree";
+function calculateBagGrandTotalCents(cartEntries) {
+  return cartEntries.reduce(function (sum, cartEntry) { return sum + calculateStoreTotalCents(cartEntry); }, 0);
 }
 
-function buildCartTotalsHtml(cartBusiness) {
-  var subtotalCents = calculateCartSubtotalCents(CURRENT_CART_STATE);
-  var feeDescription = describeDeliveryFee(cartBusiness.deliveryFeeCents);
-  return '<div class="totals-box"><div class="totals-line"><span>Itens</span><span>' + formatPriceCentsAsBRL(subtotalCents) + "</span></div>" +
-    (SELECTED_DELIVERY_MODE === "delivery" ? '<div class="totals-line"><span>Taxa de entrega</span><span>' + escapeHtmlText(feeDescription.feeLongText) + "</span></div>" : "") +
-    '<div class="totals-line totals-grand"><span>Total</span><span>' + formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness)) +
-    (isDeliveryFeeToAgree(cartBusiness) ? " + entrega" : "") + "</span></div></div>";
-}
-
-function calculateCheckoutGrandTotalCents(cartBusiness) {
-  return calculateCartTotalCents(CURRENT_CART_STATE, SELECTED_DELIVERY_MODE, cartBusiness.deliveryFeeCents);
+function buildCartTotalsHtml(cartEntries) {
+  var storeLines = cartEntries.map(function (cartEntry) {
+    var isClosedNow = readOrderAcceptance(cartEntry.business).code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
+    return '<div class="totals-line"><span>' + escapeHtmlText(cartEntry.business.businessName) + (isClosedNow ? " (vai quando abrir)" : "") + "</span><span>" + formatPriceCentsAsBRL(calculateStoreTotalCents(cartEntry)) +
+      (isStoreFeeToAgree(cartEntry) ? " + entrega" : "") + "</span></div>";
+  }).join("");
+  return '<div class="totals-box">' + storeLines +
+    '<div class="totals-line totals-grand"><span>' + (cartEntries.length > 1 ? "Total das " + cartEntries.length + " lojas" : "Total") + "</span><span>" +
+    formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries)) + "</span></div>" +
+    (cartEntries.length > 1 ? '<p class="totals-split-note">Cada loja cobra a parte dela, na entrega ou no Pix dela.</p>' : "") + "</div>";
 }
 
 /* The footer sits just above the bottom navigation while the form scrolls, so the total and the button are always in
@@ -116,59 +169,94 @@ function placeCheckoutFooterAboveNavigation() {
 
 window.addEventListener("resize", placeCheckoutFooterAboveNavigation);
 
+function countOpenCartStores(cartEntries) {
+  return cartEntries.filter(function (cartEntry) { return readOrderAcceptance(cartEntry.business).code === "SUCCESS_BUSINESS_ACCEPTS_ORDER"; }).length;
+}
+
+function buildSendButtonLabel(cartEntries) {
+  var openCount = countOpenCartStores(cartEntries);
+  if (openCount === 0) { return "Lojas fechadas agora"; }
+  return openCount > 1 ? "Revisar e enviar (" + openCount + " lojas)" : "Revisar e enviar";
+}
+
+/* Re-checks open/closed while the bag stays on screen, without redrawing the form. */
+function applyOrderAvailability(cartEntries) {
+  var generateButton = document.getElementById("generate-order-button");
+  if (!generateButton) { window.clearInterval(ORDER_AVAILABILITY_TIMER_ID); return; }
+  cartEntries.forEach(function (cartEntry) {
+    var noticeElement = document.querySelector('[data-closed-notice="' + cartEntry.business.businessSlug + '"]');
+    if (!noticeElement) { return; }
+    var orderAcceptance = readOrderAcceptance(cartEntry.business);
+    var isOrderBlocked = orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
+    noticeElement.hidden = !isOrderBlocked;
+    noticeElement.textContent = isOrderBlocked ? buildClosedNoticeText(cartEntry.business, orderAcceptance) : "";
+  });
+  generateButton.disabled = countOpenCartStores(cartEntries) === 0;
+  generateButton.textContent = buildSendButtonLabel(cartEntries);
+}
+
+function buildEmptyBagHtml() {
+  var hasAppOrders = loadAppOrders().length > 0;
+  return '<div class="screen-header"><h1 class="screen-title">Sacola</h1></div>' +
+    '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🛍️</div>Sua sacola está vazia.<br>Escolha um ou mais comércios no início e monte seu pedido.</div>' +
+    '<a class="primary-button empty-state-action" href="#/">Ver comércios</a>' +
+    (hasAppOrders ? '<a class="ghost-button empty-state-action" href="#/meus-pedidos">Acompanhar meus pedidos</a>' : "");
+}
+
 function renderCartScreen(screenRootElement) {
-  var cartBusiness = CURRENT_CART_STATE.businessSlug ? findDemoBusinessBySlug(CURRENT_CART_STATE.businessSlug) : null;
-  if (!cartBusiness || CURRENT_CART_STATE.items.length === 0) {
-    screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' +
-      '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🛒</div>Seu carrinho está vazio.<br>Escolha um comércio no início e monte seu pedido.</div>' +
-      '<a class="primary-button empty-state-action" href="#/">Ver comércios</a>';
-    return;
-  }
-  SELECTED_DELIVERY_MODE = resolveDeliveryModeForBusiness(SELECTED_DELIVERY_MODE, cartBusiness).deliveryMode || "pickup";
-  var orderAcceptance = checkBusinessAcceptsOrderNow(cartBusiness.weeklyHours, new Date());
-  var isOrderBlocked = orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
-  var closedNoticeHtml = '<div class="closed-notice" id="checkout-closed-notice" role="status"' + (isOrderBlocked ? "" : " hidden") + ">" +
-    (isOrderBlocked ? escapeHtmlText(buildClosedNoticeText(cartBusiness, orderAcceptance)) : "") + "</div>";
+  var cartEntries = readCartBusinesses();
+  if (cartEntries.length === 0) { screenRootElement.innerHTML = buildEmptyBagHtml(); return; }
+  var openStoresCount = countOpenCartStores(cartEntries);
   /* checkout-main / checkout-side are two columns on a computer; on a phone they are display: contents, so the
      footer still sticks above the bottom bar. */
-  screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Carrinho</h1></div>' + closedNoticeHtml +
-    '<div class="checkout-layout"><div class="checkout-main">' + buildCartItemsHtml(cartBusiness) + buildCheckoutFormHtml(cartBusiness) + "</div>" +
-    '<div class="checkout-side">' + buildCartTotalsHtml(cartBusiness) +
-    '<div class="demo-footer-note">Na demonstração, a mensagem pode ir para um número de teste seu. No app real, ela abre direto no WhatsApp do comércio.</div>' +
-    '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>Total</span>' +
-    '<strong id="checkout-footer-total-value">' + buildRollingNumberHtml(formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness))) + "</strong></div>" +
-    '<p class="checkout-footer-fee-note" id="checkout-footer-fee-note" hidden>+ entrega a combinar no WhatsApp</p>' +
-    '<button class="primary-button" id="generate-order-button"' + (isOrderBlocked ? " disabled" : "") + ">Gerar mensagem do pedido</button></div></div></div>";
+  screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Sacola' +
+    (cartEntries.length > 1 ? ' <span class="screen-title-count">· ' + cartEntries.length + " lojas</span>" : "") + "</h1></div>" +
+    '<div class="checkout-layout"><div class="checkout-main">' +
+    cartEntries.map(buildCartStoreCardHtml).join("") +
+    '<a class="cart-add-store" href="#/">+ Pedir em mais uma loja</a>' +
+    buildCustomerFieldsHtml(cartEntries) + "</div>" +
+    '<div class="checkout-side">' + buildCartTotalsHtml(cartEntries) +
+    '<div class="demo-footer-note">Na demonstração, o pedido pelo app fica neste aparelho (veja no Painel do dono) e o de WhatsApp vai para um número de teste seu.</div>' +
+    '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>' + (cartEntries.length > 1 ? "Total das " + cartEntries.length + " lojas" : "Total") + "</span>" +
+    '<strong id="checkout-footer-total-value">' + buildRollingNumberHtml(formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries))) + "</strong></div>" +
+    '<p class="checkout-footer-fee-note" id="checkout-footer-fee-note"' + (cartEntries.some(isStoreFeeToAgree) ? "" : " hidden") + ">+ entrega a combinar com a loja</p>" +
+    '<button class="primary-button" id="generate-order-button"' + (openStoresCount === 0 ? " disabled" : "") + ">" + escapeHtmlText(buildSendButtonLabel(cartEntries)) + "</button></div></div></div>";
   placeCheckoutFooterAboveNavigation();
 
-  function refreshDeliveryModeView() {
-    screenRootElement.querySelectorAll("[data-delivery-mode]").forEach(function (modeButton) {
-      var isSelectedMode = modeButton.getAttribute("data-delivery-mode") === SELECTED_DELIVERY_MODE;
-      modeButton.classList.toggle("segment-active", isSelectedMode);
-      modeButton.setAttribute("aria-pressed", isSelectedMode ? "true" : "false");
+  function refreshTotalsView() {
+    cartEntries.forEach(function (cartEntry) {
+      var subtotalElement = screenRootElement.querySelector('[data-store-subtotal="' + cartEntry.business.businessSlug + '"]');
+      if (subtotalElement) { subtotalElement.outerHTML = buildStoreTotalsHtml(cartEntry); }
     });
-    document.getElementById("address-field-group").style.display = SELECTED_DELIVERY_MODE === "delivery" ? "" : "none";
-    var totalsBoxElement = screenRootElement.querySelector(".totals-box");
-    totalsBoxElement.outerHTML = buildCartTotalsHtml(cartBusiness);
-    updateRollingNumber(document.getElementById("checkout-footer-total-value"), formatPriceCentsAsBRL(calculateCheckoutGrandTotalCents(cartBusiness)));
-    document.getElementById("checkout-footer-fee-note").hidden = !isDeliveryFeeToAgree(cartBusiness);
+    screenRootElement.querySelector(".totals-box").outerHTML = buildCartTotalsHtml(cartEntries);
+    updateRollingNumber(document.getElementById("checkout-footer-total-value"), formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries)));
+    document.getElementById("checkout-footer-fee-note").hidden = !cartEntries.some(isStoreFeeToAgree);
+    document.getElementById("address-field-group").style.display = anyStoreUsesDelivery(cartEntries) ? "" : "none";
     placeCheckoutFooterAboveNavigation();
   }
-  refreshDeliveryModeView();
   window.clearInterval(ORDER_AVAILABILITY_TIMER_ID);
-  ORDER_AVAILABILITY_TIMER_ID = window.setInterval(function () { applyOrderAvailability(cartBusiness); }, 30000);
+  ORDER_AVAILABILITY_TIMER_ID = window.setInterval(function () { applyOrderAvailability(cartEntries); }, 30000);
   registerRouteCleanup(function () { window.clearInterval(ORDER_AVAILABILITY_TIMER_ID); ORDER_AVAILABILITY_TIMER_ID = null; });
 
   Object.keys(CHECKOUT_DRAFT_KEYS_BY_FIELD_ID).forEach(function (fieldId) {
     var fieldElement = document.getElementById(fieldId);
-    fieldElement.addEventListener(fieldElement.tagName === "SELECT" ? "change" : "input", function () {
+    fieldElement.addEventListener("input", function () {
       CHECKOUT_DRAFT = updateCheckoutDraft(CHECKOUT_DRAFT, CHECKOUT_DRAFT_KEYS_BY_FIELD_ID[fieldId], fieldElement.value).checkoutDraft;
     });
   });
-  screenRootElement.querySelectorAll("[data-delivery-mode]").forEach(function (modeButton) {
+  screenRootElement.querySelectorAll("[data-store-payment]").forEach(function (paymentSelect) {
+    paymentSelect.addEventListener("change", function () { updateStoreChoice(paymentSelect.getAttribute("data-store-payment"), "paymentMethodName", paymentSelect.value); });
+  });
+  screenRootElement.querySelectorAll("[data-store-mode]").forEach(function (modeButton) {
     modeButton.addEventListener("click", function () {
-      SELECTED_DELIVERY_MODE = modeButton.getAttribute("data-delivery-mode");
-      refreshDeliveryModeView();
+      var businessSlug = modeButton.getAttribute("data-business-slug");
+      updateStoreChoice(businessSlug, "deliveryMode", modeButton.getAttribute("data-store-mode"));
+      screenRootElement.querySelectorAll('[data-store-mode][data-business-slug="' + businessSlug + '"]').forEach(function (sameStoreButton) {
+        var isSelectedMode = sameStoreButton === modeButton;
+        sameStoreButton.classList.toggle("segment-active", isSelectedMode);
+        sameStoreButton.setAttribute("aria-pressed", isSelectedMode ? "true" : "false");
+      });
+      refreshTotalsView();
     });
   });
   screenRootElement.querySelectorAll("[data-cart-step]").forEach(function (stepButton) {
@@ -182,52 +270,51 @@ function renderCartScreen(screenRootElement) {
       if (sameStepButton) { sameStepButton.focus(); } else { focusScreenHeading(screenRootElement); }
     });
   });
-  document.getElementById("generate-order-button").addEventListener("click", function () {
-    handleGenerateOrderClick(cartBusiness);
-  });
+  document.getElementById("generate-order-button").addEventListener("click", function () { handleGenerateOrderClick(cartEntries); });
 }
 
-function handleGenerateOrderClick(cartBusiness) {
+function clearCheckoutErrors() {
   document.querySelectorAll(".field-error-text").forEach(function (errorElement) { errorElement.classList.remove("error-visible"); errorElement.textContent = ""; });
   document.querySelectorAll("[aria-invalid]").forEach(function (fieldElement) { fieldElement.removeAttribute("aria-invalid"); });
-  var orderAcceptance = checkBusinessAcceptsOrderNow(cartBusiness.weeklyHours, new Date());
-  if (orderAcceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER") { showToastMessage(CHECKOUT_ERROR_MESSAGES_BY_CODE.ERROR_BUSINESS_CLOSED); return; }
-  var messageResult = buildOrderWhatsappMessage({
-    cityName: DEMO_CITY.cityName,
-    businessName: cartBusiness.businessName,
-    deliveryMode: SELECTED_DELIVERY_MODE,
-    deliveryAddressLine: document.getElementById("checkout-address-input").value,
-    paymentMethodName: document.getElementById("checkout-payment-select").value,
-    customerName: document.getElementById("checkout-name-input").value,
-    deliveryFeeCents: cartBusiness.deliveryFeeCents,
-    orderWhenText: document.getElementById("checkout-when-input").value.trim(),
-    orderNoteText: document.getElementById("checkout-note-input").value.trim(),
-    items: CURRENT_CART_STATE.items
-  });
-  if (messageResult.code !== "SUCCESS_MESSAGE_BUILT") {
-    var errorElementIdsByCode = { ERROR_MISSING_CUSTOMER_NAME: "error-customer-name", ERROR_MISSING_DELIVERY_ADDRESS: "error-delivery-address",
-      ERROR_MISSING_PAYMENT_METHOD: "error-payment-method" };
-    var errorElement = document.getElementById(errorElementIdsByCode[messageResult.code] || "");
-    if (errorElement) {
-      errorElement.textContent = CHECKOUT_ERROR_MESSAGES_BY_CODE[messageResult.code];
-      errorElement.classList.add("error-visible");
-      var invalidField = document.querySelector('[aria-describedby="' + errorElement.id + '"]');
-      if (invalidField) { invalidField.setAttribute("aria-invalid", "true"); invalidField.focus(); }
-      errorElement.scrollIntoView({ block: "center" });
-    }
-    if (!errorElement) { showToastMessage(CHECKOUT_ERROR_MESSAGES_BY_CODE[messageResult.code] || "Confira os dados do pedido."); }
-    return;
-  }
-  recordGeneratedOrderActivity(cartBusiness);
-  LAST_GENERATED_ORDER = { messageText: messageResult.messageText, businessName: cartBusiness.businessName, whatsappNumber: cartBusiness.whatsappNumber };
-  window.location.hash = "#/pedido-gerado";
 }
 
-/* The owner dashboard shows this order as "seu teste": products, total, delivery and payment only (no name or address). */
-function recordGeneratedOrderActivity(cartBusiness) {
-  var eventResult = buildOrderActivityEvent(cartBusiness, CURRENT_CART_STATE.items.map(function (cartItem) {
-    return { productSlug: cartItem.productSlug, productName: cartItem.productName, quantity: cartItem.quantity,
-      unitPriceCents: Math.round(calculateItemTotalCents(cartItem) / cartItem.quantity) };
-  }), SELECTED_DELIVERY_MODE, document.getElementById("checkout-payment-select").value, calculateCheckoutGrandTotalCents(cartBusiness), new Date());
-  if (eventResult.code === "SUCCESS_EVENT_BUILT") { recordMerchantActivityEvent(eventResult.activityEvent); }
+function showCheckoutFieldError(errorElementId, messageText) {
+  var errorElement = document.getElementById(errorElementId);
+  if (!errorElement) { showToastMessage(messageText); return; }
+  errorElement.textContent = messageText;
+  errorElement.classList.add("error-visible");
+  var invalidField = document.querySelector('[aria-describedby="' + errorElement.id + '"]');
+  if (invalidField) { invalidField.setAttribute("aria-invalid", "true"); invalidField.focus(); }
+  errorElement.scrollIntoView({ block: "center" });
+}
+
+function readCheckoutCustomer() {
+  return {
+    customerName: document.getElementById("checkout-name-input").value,
+    deliveryAddressLine: document.getElementById("checkout-address-input").value,
+    orderWhenText: document.getElementById("checkout-when-input").value.trim(),
+    orderNoteText: document.getElementById("checkout-note-input").value.trim()
+  };
+}
+
+function handleGenerateOrderClick(cartEntries) {
+  clearCheckoutErrors();
+  var acceptsNowBySlug = {};
+  var storeChoices = {};
+  cartEntries.forEach(function (cartEntry) {
+    var orderAcceptance = readOrderAcceptance(cartEntry.business);
+    acceptsNowBySlug[cartEntry.business.businessSlug] = { accepts: orderAcceptance.code === "SUCCESS_BUSINESS_ACCEPTS_ORDER", nextOpeningLabel: orderAcceptance.nextOpeningLabel };
+    storeChoices[cartEntry.business.businessSlug] = readStoreChoice(cartEntry.business);
+  });
+  var customer = readCheckoutCustomer();
+  var batchResult = buildOrderSendBatch({
+    cartState: CURRENT_CART_STATE, businesses: cartEntries.map(function (cartEntry) { return cartEntry.business; }),
+    acceptsNowBySlug: acceptsNowBySlug, customer: customer, storeChoices: storeChoices, cityName: DEMO_CITY.cityName
+  });
+  if (batchResult.code === "ERROR_MISSING_CUSTOMER_NAME") { showCheckoutFieldError("error-customer-name", CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code]); return; }
+  if (batchResult.code === "ERROR_MISSING_DELIVERY_ADDRESS") { showCheckoutFieldError("error-delivery-address", CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code]); return; }
+  if (batchResult.code === "ERROR_MISSING_PAYMENT_METHOD") { showCheckoutFieldError("error-payment-" + batchResult.businessSlug, CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code]); return; }
+  if (batchResult.code !== "SUCCESS_BATCH_BUILT") { showToastMessage(CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code] || "Confira os dados do pedido."); return; }
+  startOrderSendBatch(batchResult.batch, customer);
+  window.location.hash = "#/enviar";
 }

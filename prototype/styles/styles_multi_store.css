@@ -1,0 +1,127 @@
+/* Bag with several stores, send screen ("1 de 2"), "Meus pedidos" and the store's app-order inbox (2026-12-07).
+   Store cards reuse the store colours (.store-color-fill, toned down in the dark theme). */
+
+.screen-title-count { font-size: var(--text-body); font-weight: 600; color: var(--ink-soft); font-family: var(--font-body, inherit); }
+
+/* One card per store in the bag */
+.cart-store { margin: 0 var(--space-4) var(--space-4); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+.cart-store-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) 14px; color: var(--ink); }
+.cart-store-title { margin: 0; font-size: 18px; font-weight: 800; font-family: var(--font-display); }
+.cart-store-title a { color: inherit; text-decoration: none; }
+.cart-store-title a:hover, .cart-store-title a:focus-visible { text-decoration: underline; }
+.cart-store-closed { margin: var(--space-3) 14px 0; }
+.cart-store-items .cart-item-row + .cart-item-row { border-top: 1px dashed var(--line); }
+.cart-store-options { padding: var(--space-3) 14px 0; border-top: 1px solid var(--line); }
+.cart-store-options .segmented-control, .cart-store-options .field-group { margin-left: 0; margin-right: 0; }
+.cart-store-options .field-hint-text { margin: 0 0 var(--space-3); }
+.cart-store-subtotal { display: flex; justify-content: space-between; gap: var(--space-2); padding: 10px 14px; background: var(--paper); border-top: 1px solid var(--line); font-size: var(--text-meta); color: var(--ink-soft); }
+.cart-store-subtotal strong { color: var(--ink); white-space: nowrap; }
+.cart-add-store {
+  display: block; margin: 0 var(--space-4) var(--space-4); padding: var(--space-3); text-align: center; border: 2px dashed var(--line); border-radius: var(--radius-card);
+  color: var(--accent-text); font-weight: 700; text-decoration: none; min-height: 48px;
+}
+.cart-add-store:hover, .cart-add-store:focus-visible { border-color: var(--accent-text); }
+.cart-customer-heading { margin: var(--space-4) var(--space-4) var(--space-3); }
+.cart-customer-heading .muted-text { font-size: var(--text-small); font-weight: 500; }
+.totals-split-note { margin: 6px 0 0; font-size: var(--text-small); }
+
+/* Send screen and "Meus pedidos" */
+.send-progress { margin: 0 var(--space-4) var(--space-3); }
+.send-progress-text { margin: 0 0 6px; font-size: var(--text-meta); color: var(--ink-soft); }
+.send-progress-bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.send-progress-bar span { display: block; height: 100%; background: var(--wa-green); border-radius: 99px; transition: width 0.4s ease; }
+.send-steps { list-style: none; margin: 0; padding: 0; }
+.send-step, .my-order { margin: 0 var(--space-4) var(--space-3); padding: var(--space-3) 14px; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-card); }
+.send-step.is-next { border-color: var(--wa-green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wa-green) 18%, transparent); }
+.send-step.is-sent { background: color-mix(in srgb, var(--chip-open-bg) 45%, var(--card)); }
+.send-step-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.send-step-title { margin: 0; font-size: 17px; font-weight: 800; font-family: var(--font-display); }
+.send-step-meta { margin: 4px 0 var(--space-3); font-size: var(--text-meta); color: var(--ink-soft); }
+.send-step-status { margin: 0 0 4px; font-size: var(--text-meta); }
+.send-step-button, .send-step-again { display: flex; width: 100%; margin: 0; justify-content: center; }
+.send-step-alt { margin: 8px 0 0; text-align: center; font-size: var(--text-meta); color: var(--ink-soft); }
+.send-step-alt a { color: var(--accent-text); font-weight: 700; }
+.send-chip { flex: none; padding: 3px 10px; border-radius: 99px; font-size: var(--text-small); font-weight: 700; background: var(--sun-soft); color: var(--tag-ink); }
+.send-chip-done, .my-order[data-status-kind="done"] .my-order-chip, .my-order[data-status-kind="accepted"] .my-order-chip, .my-order[data-status-kind="moving"] .my-order-chip { background: var(--chip-open-bg); color: var(--open-green); }
+.send-chip-next { background: transparent; color: var(--open-green); padding-right: 0; }
+.my-order[data-status-kind="refused"] .my-order-chip { background: var(--tag-rx-bg); color: var(--tag-rx-ink); }
+.send-held { margin: 0 var(--space-4) var(--space-3); }
+.send-hint, .my-orders-lead { margin: 0 var(--space-4) var(--space-3); font-size: var(--text-meta); color: var(--ink-soft); }
+.send-actions { display: flex; flex-direction: column; gap: var(--space-2); margin: 0 var(--space-4) var(--space-3); }
+.send-actions .primary-button, .send-actions .ghost-button { margin: 0; text-align: center; }
+.send-done { margin: 0 var(--space-4) var(--space-3); padding: var(--space-3) 14px; border-radius: var(--radius-card); background: var(--chip-open-bg); color: var(--ink); }
+.send-done p { margin: 0; }
+.send-done-title { font-family: var(--font-display); font-size: 19px; font-weight: 800; margin-bottom: 4px !important; }
+.send-mark-hint { margin: 0 16px 10px; text-align: center; font-size: var(--text-meta); }
+.my-order-items { margin: 0 0 var(--space-2); font-size: var(--text-meta); }
+.my-order-owner-link { font-size: var(--text-small); }
+.order-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; list-style: none; margin: 0 0 var(--space-2); padding: 0; }
+.order-track-step { padding-top: 8px; border-top: 4px solid var(--line); font-size: 13px; color: var(--ink-soft); }
+.order-track-step.is-reached { border-top-color: var(--wa-green); color: var(--ink); font-weight: 600; }
+
+/* Store inbox on the owner dashboard */
+.owner-inbox { margin-bottom: var(--space-4); border-width: 2px; }
+.inbox-new-badge { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 99px; background: var(--badge-bg); color: var(--on-call); font-size: var(--text-small); vertical-align: middle; }
+.inbox-list { list-style: none; margin: 0; padding: 0; }
+.inbox-order { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.inbox-order[data-status="received"] { margin: 0 calc(-1 * var(--space-3)); padding: var(--space-3); background: var(--sun-soft); border-radius: var(--radius-control); border-top: 0; }
+.inbox-order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); flex-wrap: wrap; font-size: var(--text-meta); }
+.inbox-status-chip { padding: 2px 10px; border-radius: 99px; background: var(--chip-open-bg); color: var(--open-green); font-size: var(--text-small); font-weight: 700; }
+.inbox-order[data-status="received"] .inbox-status-chip { background: var(--badge-bg); color: var(--on-call); }
+.inbox-order[data-status="refused"] .inbox-status-chip { background: var(--tag-rx-bg); color: var(--tag-rx-ink); }
+.inbox-items { list-style: none; margin: var(--space-2) 0; padding: 0; }
+.inbox-item { display: flex; justify-content: space-between; gap: var(--space-2); padding: 4px 0; font-size: var(--text-meta); }
+.inbox-item span:last-child { white-space: nowrap; }
+.inbox-order-meta { margin: 0 0 4px; font-size: var(--text-meta); color: var(--ink-soft); }
+.inbox-order-total { margin: 0 0 var(--space-2); font-size: var(--text-body); }
+.inbox-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.inbox-actions .primary-button, .inbox-actions .ghost-button { flex: 1 1 auto; width: auto; margin: 0; min-height: 48px; }
+.inbox-closed summary { cursor: pointer; padding: var(--space-2) 0; font-weight: 600; color: var(--ink-soft); min-height: 44px; display: flex; align-items: center; }
+
+/* Desktop order slip: the other stores in the bag */
+.side-cart-others { margin: var(--space-2) 0; font-size: var(--text-small); color: var(--ink-soft); }
+
+@media (min-width: 960px) {
+  .checkout-main .cart-store, .checkout-main .cart-add-store, .checkout-main .cart-customer-heading { margin-left: 0; margin-right: 0; }
+  .send-steps, .send-progress, .send-actions, .send-done, .send-hint { max-width: 640px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .send-progress-bar span { transition: none; }
+}
+
+/* Comandas on the send screen (2026-12-07, vault prompt "receipt coming out of the printer"): one paper slip per store
+   under a counter printer, ruled like the cart comanda, torn at the bottom. No paid stamp: the app takes no payment. */
+.receipt-printer { position: relative; z-index: 2; margin: 0 var(--space-3) -6px; height: 20px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 82%, transparent); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15); }
+.receipt-printer-slot { position: absolute; left: 14px; right: 14px; top: 8px; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.55); }
+.receipt-stack { padding-top: 2px; }
+.send-step.receipt {
+  position: relative; margin-bottom: calc(var(--space-4) + 8px); border: 0; border-radius: 0; padding: 14px 16px 12px;
+  background-color: var(--tag-paper); color: var(--tag-paper-ink); box-shadow: 0 2px 6px rgba(27, 24, 56, 0.10);
+  background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(27, 24, 56, 0.07) 27px 28px);
+  font-variant-numeric: tabular-nums;
+}
+.send-step.receipt::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px;
+  background: linear-gradient(-135deg, var(--tag-paper) 5px, transparent 0) 0 0 / 12px 8px repeat-x, linear-gradient(135deg, var(--tag-paper) 5px, transparent 0) 0 0 / 12px 8px repeat-x;
+}
+.send-step.receipt.is-next { box-shadow: inset 5px 0 0 var(--wa-green), 0 4px 12px rgba(27, 24, 56, 0.16); }
+.send-step.receipt.is-sent { background-color: var(--tag-paper); }
+.send-step.receipt.is-sent .receipt-lines, .send-step.receipt.is-sent .receipt-row { opacity: 0.78; }
+.receipt-flag { position: absolute; top: 12px; right: 14px; }
+.receipt-number { margin: 0 0 2px; font-size: var(--text-small); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--tag-paper-ink) 72%, transparent); }
+.send-step.receipt .send-step-title { margin-bottom: var(--space-2); padding-bottom: var(--space-2); border-bottom: 2px dashed color-mix(in srgb, var(--tag-paper-ink) 30%, transparent); }
+.receipt-lines { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
+.receipt-line { display: flex; align-items: baseline; gap: 6px; padding: 3px 0; font-size: var(--text-meta); }
+.receipt-line-name { min-width: 0; }
+.receipt-line-detail { display: block; font-size: var(--text-small); color: color-mix(in srgb, var(--tag-paper-ink) 70%, transparent); }
+.receipt-leader { flex: 1 1 12px; min-width: 12px; border-bottom: 2px dotted color-mix(in srgb, var(--tag-paper-ink) 35%, transparent); transform: translateY(-4px); }
+.receipt-line-price { white-space: nowrap; font-weight: 600; }
+.receipt-row { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; padding: 2px 0; font-size: var(--text-meta); }
+.receipt-row span:last-child { white-space: nowrap; text-align: right; }
+.receipt-total { margin-top: 4px; padding-top: 6px; border-top: 2px dashed color-mix(in srgb, var(--tag-paper-ink) 30%, transparent); font-family: var(--font-display); font-size: 18px; font-weight: 800; }
+.receipt-footer { margin-top: var(--space-3); }
+.receipt-footer .send-step-head { margin-bottom: 4px; }
+.receipt-code { font-size: var(--text-small); font-weight: 700; }
+.send-step.receipt .send-step-alt a { color: var(--accent-text); }
+.send-step-button[aria-busy="true"], .send-step-button[aria-busy="true"]:disabled { cursor: progress; opacity: 1; background: var(--awning); border-color: var(--awning); color: var(--on-awning); }
+.send-step-button.is-sent { background: var(--wa-green); border-color: var(--wa-green); color: #FFFFFF; }

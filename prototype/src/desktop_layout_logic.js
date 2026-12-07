@@ -13,29 +13,41 @@ function isDesktopLayoutWidth(viewportWidthPx) {
   return typeof viewportWidthPx === "number" && isFinite(viewportWidthPx) && viewportWidthPx >= DESKTOP_LAYOUT_MIN_WIDTH_PX;
 }
 
-/* What the order slip beside the menu shows while a person looks at one store.
-   EMPTY: nothing yet. SAME_BUSINESS: the items of this store. OTHER_BUSINESS: the cart belongs to another store,
-   so the slip says which one instead of mixing two orders. */
+/* What the order slip beside the menu shows while a person looks at one store. The bag can hold several stores:
+   the slip lists this store's items and names the other stores in the bag (never mixes their items in).
+   EMPTY: nothing yet. SAME_BUSINESS: this store has items. OTHER_BUSINESS: only other stores have items. */
 function buildSideCartSummary(cartState, viewedBusinessSlug) {
   var cartItems = cartState && Array.isArray(cartState.items) ? cartState.items : [];
-  if (cartItems.length === 0 || !cartState.businessSlug) { return { code: "SUCCESS_SIDE_CART_EMPTY", itemsCount: 0, subtotalCents: 0, lines: [] }; }
-  var summaryLines = cartItems.map(function (cartItem, itemIndex) {
+  if (cartItems.length === 0) { return { code: "SUCCESS_SIDE_CART_EMPTY", itemsCount: 0, subtotalCents: 0, lines: [], otherStores: [] }; }
+  var summaryLines = [];
+  var otherStores = [];
+  cartItems.forEach(function (cartItem, itemIndex) {
+    if (cartItem.businessSlug !== viewedBusinessSlug) {
+      var otherStore = otherStores.find(function (storeEntry) { return storeEntry.businessSlug === cartItem.businessSlug; });
+      if (!otherStore) { otherStore = { businessSlug: cartItem.businessSlug, itemsCount: 0 }; otherStores.push(otherStore); }
+      otherStore.itemsCount += cartItem.quantity || 0;
+      return;
+    }
     var addonNames = (cartItem.selectedAddons || []).map(function (addon) { return addon.addonName; });
-    return {
+    summaryLines.push({
       itemIndex: itemIndex, productName: cartItem.productName, quantity: cartItem.quantity,
       detailText: addonNames.length ? "com " + addonNames.join(", ") : "", totalCents: desktopCartApi.calculateItemTotalCents(cartItem)
-    };
+    });
   });
-  var summaryCode = cartState.businessSlug === viewedBusinessSlug ? "SUCCESS_SIDE_CART_SAME_BUSINESS" : "SUCCESS_SIDE_CART_OTHER_BUSINESS";
+  if (summaryLines.length === 0) {
+    return { code: "SUCCESS_SIDE_CART_OTHER_BUSINESS", cartBusinessSlug: otherStores[0].businessSlug, itemsCount: desktopCartApi.countCartItems(cartState),
+      subtotalCents: 0, lines: [], otherStores: otherStores };
+  }
+  var thisStoreCart = { items: cartItems.filter(function (cartItem) { return cartItem.businessSlug === viewedBusinessSlug; }) };
   return {
-    code: summaryCode, cartBusinessSlug: cartState.businessSlug, itemsCount: desktopCartApi.countCartItems(cartState),
-    subtotalCents: desktopCartApi.calculateCartSubtotalCents(cartState), lines: summaryLines
+    code: "SUCCESS_SIDE_CART_SAME_BUSINESS", cartBusinessSlug: viewedBusinessSlug, itemsCount: desktopCartApi.countCartItems(thisStoreCart),
+    subtotalCents: desktopCartApi.calculateCartSubtotalCents(thisStoreCart), lines: summaryLines, otherStores: otherStores
   };
 }
 
 /* After "Adicionar": on a phone the cart is the bottom tab; on a computer it is the slip beside the menu. */
 function buildItemAddedToastText(isDesktopLayout) {
-  return isDesktopLayout ? "Adicionado. Seu pedido está ao lado do cardápio." : "Adicionado. O carrinho está na aba de baixo.";
+  return isDesktopLayout ? "Adicionado. Seu pedido está ao lado do cardápio." : "Adicionado. A sacola está na aba de baixo.";
 }
 
 /* Screens for shop owners: the top bar marks "Para comerciantes" on them (dono/administrador/admin: owner dashboard). */

@@ -260,7 +260,9 @@ function renderRouteScreen(screenRootElement, routeName, routeParam) {
   else if (routeName === "planos") { renderPlansScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (OWNER_DASHBOARD_ROUTE_NAMES.indexOf(routeName) !== -1) { renderOwnerDashboardScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
-  else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement); markActiveNavigationTab("cart"); }
+  else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement, routeParam); markActiveNavigationTab("cart"); }
+  else if (routeName === "enviar") { renderOrderSendScreen(screenRootElement); markActiveNavigationTab("cart"); }
+  else if (routeName === "meus-pedidos") { renderMyOrdersScreen(screenRootElement); markActiveNavigationTab("cart"); }
   else { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
 }
 
