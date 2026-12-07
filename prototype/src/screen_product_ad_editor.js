@@ -30,6 +30,7 @@ function buildAdEditorPreviewHtml(business, menuProduct) {
 
 function buildAdPhotoRowHtml(business, menuProduct) {
   if (!isMerchantFeatureEnabled(business, "product_photos")) {
+    if (arePlanScreensArchived()) { return '<p class="ad-photo-row muted-text">O emoji aparece no fundo que você escolher.</p>'; }
     return '<p class="ad-photo-row plan-feature-locked">🔒 Foto do produto no plano Plus. No Grátis o emoji aparece no fundo que você escolher.</p>';
   }
   var hasPhoto = Boolean(menuProduct.productPhoto && menuProduct.productPhoto.src);

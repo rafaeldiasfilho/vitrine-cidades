@@ -33,3 +33,19 @@ test("archived: links to #/planos, the plan band and both 'ver como plano' switc
 test("archived: the computer top bar sends merchants to 'Veja sua loja', not to the hidden plans screen", () => {
   assert.match(readProjectFile("index.html"), /<a class="nav-merchant-link desktop-only" href="#\/seu-comercio">/);
 });
+
+test("bug Dona Lurdes PR 28: no half-empty picker row, no plan upsell text pointing to the hidden screen", () => {
+  const css = readProjectFile("styles/styles_plan_tiers.css");
+  assert.match(css, /\.plans-archived \.owner-pickers \{ grid-template-columns: 1fr; \}/);
+  const dashboard = readProjectFile("src/screen_owner_dashboard.js");
+  assert.match(dashboard, /function buildLockedSectionHtml\(titleText, bodyText, planLabel\) \{\n  if \(arePlanScreensArchived\(\)\) \{ return ""; \}/);
+  assert.match(dashboard, /arePlanScreensArchived\(\) \? '<p class="owner-lock-note">Aqui aparecem os 5 últimos pedidos\.<\/p>'/);
+  assert.match(dashboard, /if \(!access\.canSeeTrends && !arePlanScreensArchived\(\)\) \{/);
+  assert.equal((dashboard.match(/: arePlanScreensArchived\(\) \? "" : '<section class="owner-card">' \+ buildLockedSectionHtml\(/g) || []).length, 2, "no empty locked cards");
+  assert.match(dashboard, /label: arePlanScreensArchived\(\) \? "Cardápio" : "Cardápio e plano"/);
+  assert.match(readProjectFile("src/screen_product_ad_editor.js"), /if \(arePlanScreensArchived\(\)\) \{ return '<p class="ad-photo-row muted-text">O emoji aparece/);
+});
+
+test("bug Dona Lurdes PR 28: on #/planos the computer top bar does not mark 'Para comerciantes' with 'Início'", () => {
+  assert.match(readProjectFile("src/app_router.js"), /if \(currentRouteName === "planos" && arePlanScreensArchived\(\)\) \{ currentRouteName = ""; \}/);
+});

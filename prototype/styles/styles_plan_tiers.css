@@ -126,3 +126,5 @@
 .plans-archived a[href="#/planos"],
 .plans-archived .plan-demo-band,
 .plans-archived .plan-view-switch { display: none !important; }
+.plans-archived .owner-pickers { grid-template-columns: 1fr; }
+.plans-archived .owner-pickers .field-group:first-child { margin-right: 0; }

@@ -172,6 +172,7 @@ function markActiveNavigationTab(routeName) {
   /* Computer top bar: "Para comerciantes" is the current page on the merchant screens. */
   var merchantLinkElement = document.querySelector(".nav-merchant-link");
   var currentRouteName = parseRouteFromHash(window.location.hash).routeName;
+  if (currentRouteName === "planos" && arePlanScreensArchived()) { currentRouteName = ""; } /* archived: #/planos shows the home screen */
   if (merchantLinkElement && isMerchantRouteName(currentRouteName)) { merchantLinkElement.setAttribute("aria-current", "page"); }
   if (merchantLinkElement && !isMerchantRouteName(currentRouteName)) { merchantLinkElement.removeAttribute("aria-current"); }
   placeNavigationPill();
