@@ -30,7 +30,9 @@ function buildStoreHeroMediaHtml(business, openStatus, slides) {
 function buildStoreHeroHtml(business, openStatus, headHtml) {
   var slides = Array.isArray(business.menuSections) && isStoreHeroPlan(resolveMerchantPlan(business).planName) ? listStoreHeroSlides(business) : [];
   if (!shouldShowStoreHero(slides)) { return '<div class="store-hero">' + headHtml + "</div>"; }
-  return '<div class="store-hero store-hero-has-photos">' + headHtml + buildStoreHeroMediaHtml(business, openStatus, slides) + "</div>";
+  /* The effect is the merchant's pick from the gallery (store_effect_logic.js); "suave" is the cross-fade. */
+  var effectName = typeof resolveStoreEffect === "function" ? resolveStoreEffect(business).effectName : "suave";
+  return '<div class="store-hero store-hero-has-photos" data-store-effect="' + escapeHtmlText(effectName) + '">' + headHtml + buildStoreHeroMediaHtml(business, openStatus, slides) + "</div>";
 }
 
 function wireStoreHero(screenRootElement) {

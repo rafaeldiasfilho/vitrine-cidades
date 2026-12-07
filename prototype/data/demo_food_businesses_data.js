@@ -4,6 +4,7 @@
 var DEMO_FOOD_BUSINESSES = [
   {
     businessSlug: "lanchonete-do-trevo-demo",
+    storeEffect: "cortina", /* the merchant's pick in the effects gallery (store_effect_logic.js) */
     productAdStyle: { backdrop: "wood", tone: "carvao", frame: "wide", badge: "none" },
     merchantPlan: "pro",
     businessName: "Lanchonete do Trevo",
