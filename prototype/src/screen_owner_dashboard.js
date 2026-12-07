@@ -457,7 +457,7 @@ function buildOwnerHeaderHtml(business) {
     buildOwnerAreaTabsHtml("sales", business.businessSlug) +
     '<div class="owner-pickers"><div class="field-group"><label class="field-label" for="owner-business-select">Loja (exemplo)</label>' +
     '<select id="owner-business-select" class="field-select">' + businessOptions + "</select></div>" +
-    '<div class="field-group"><label class="field-label" for="owner-plan-select">Ver como plano</label>' +
+    '<div class="field-group plan-view-switch"><label class="field-label" for="owner-plan-select">Ver como plano</label>' +
     '<select id="owner-plan-select" class="field-select">' + planOptions + "</select></div></div>";
 }
 

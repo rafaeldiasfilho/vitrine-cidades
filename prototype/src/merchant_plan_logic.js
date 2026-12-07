@@ -2,6 +2,13 @@
 /* Merchant plans (Grátis / Plus / Pro): which features a business gets. Pure, no DOM.
    Demo only: in the prototype the plan is a field in the fictitious data, so the lock is visual, not a real paywall. */
 
+/* 2026-12-07, owner's call: plan screens are archived while the app concept is reworked (docs/CONTEXT.md).
+   true hides the #/planos screen, links to it, the plan band on store pages and the "ver como plano" switches.
+   The code stays; set false to bring them back. The state before archiving is main commit 5c0bd6a. */
+var PLAN_SCREENS_ARCHIVED = true;
+
+function arePlanScreensArchived() { return PLAN_SCREENS_ARCHIVED === true; }
+
 var MERCHANT_PLAN_ORDER = ["free", "plus", "pro"];
 var MERCHANT_PLAN_LABELS = { free: "Grátis", plus: "Plus", pro: "Pro" };
 /* Each plan lists only what it adds; a plan also gets everything from the plans before it. */
@@ -79,6 +86,6 @@ if (typeof module !== "undefined" && module.exports) {
     resolveMerchantPlan: resolveMerchantPlan, listMerchantPlanFeatures: listMerchantPlanFeatures,
     isMerchantFeatureEnabled: isMerchantFeatureEnabled, countMerchantProducts: countMerchantProducts,
     checkMerchantProductLimit: checkMerchantProductLimit, buildMerchantPlanClassNames: buildMerchantPlanClassNames,
-    setMerchantPlanInBusiness: setMerchantPlanInBusiness
+    setMerchantPlanInBusiness: setMerchantPlanInBusiness, arePlanScreensArchived: arePlanScreensArchived
   };
 }

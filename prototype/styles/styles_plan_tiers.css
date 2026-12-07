@@ -121,3 +121,8 @@
 @media (prefers-reduced-motion: reduce) {
   .spotlight-addon-chip, .store-hero-has-photos .store-hero-slide, .store-hero-has-photos .store-hero-slide.is-current { transition: none; }
 }
+
+/* Plan screens archived (PLAN_SCREENS_ARCHIVED in merchant_plan_logic.js): hide every way in, keep the code. */
+.plans-archived a[href="#/planos"],
+.plans-archived .plan-demo-band,
+.plans-archived .plan-view-switch { display: none !important; }

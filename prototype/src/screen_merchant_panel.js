@@ -65,12 +65,12 @@ function buildPlanSwitchHtml(business) {
   var planOptions = MERCHANT_PLAN_ORDER.map(function (planName) {
     return '<option value="' + planName + '"' + (planName === currentPlan ? " selected" : "") + ">" + MERCHANT_PLAN_LABELS[planName] + "</option>";
   }).join("");
-  return '<h2 class="section-heading">Plano da loja (simulação)</h2>' +
+  return '<div class="plan-view-switch"><h2 class="section-heading">Plano da loja (simulação)</h2>' +
     '<div class="field-group"><label class="field-label" for="panel-plan-select">Ver como plano</label>' +
     '<select id="panel-plan-select" class="field-select">' + planOptions + "</select></div>" +
     '<p class="muted-text" style="margin:0 16px">' + limitResult.productCount + " produtos" +
     (limitResult.productLimit === null ? ", sem limite neste plano." : " de até " + limitResult.productLimit + " neste plano.") + "</p>" +
-    '<ul class="plan-feature-list">' + buildPlanFeaturesHtml(business) + "</ul>";
+    '<ul class="plan-feature-list">' + buildPlanFeaturesHtml(business) + "</ul></div>";
 }
 
 function renderMerchantPanelScreen(screenRootElement) {
