@@ -127,3 +127,11 @@ test("bug 07/12 (Dona Lurdes): quick clicks on the cortina keep only the photo t
 test("bug 07/12 (Dona Lurdes): the close button of the free product view is readable in the dark", () => {
   assert.match(readFile("styles/styles_plan_tiers.css"), /\.spotlight-tier-free \.spotlight-close \{[^}]*background: var\(--paper\); color: var\(--ink\);/);
 });
+
+test("every route in the router has its own tab title (home falls back only for the home)", () => {
+  const routeNames = [...readFile("src/app_router.js").matchAll(/routeName === "([a-z-]+)"/g)].map((match) => match[1]);
+  const homeTitle = buildPageMeta("", { cityName: "Ibirá" }).title;
+  routeNames.filter((name) => name !== "loja" && name !== "categoria").forEach((name) => {
+    assert.notEqual(buildPageMeta(name, { cityName: "Ibirá" }).title, homeTitle, name);
+  });
+});

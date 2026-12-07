@@ -80,7 +80,26 @@
   .rolling-number { transition: transform 300ms cubic-bezier(0.165, 0.84, 0.44, 1); }
   .rolling-number[data-roll="up"] { transform: translateY(-2px); }
   .rolling-number[data-roll="down"] { transform: translateY(2px); }
-  @keyframes comanda-print { from { clip-path: inset(0 0 100% 0); transform: translateY(-14px); } to { clip-path: inset(0 0 0 0); transform: none; } }
-  .whatsapp-preview-backdrop .whatsapp-bubble { animation: comanda-print 900ms cubic-bezier(0.25, 0.8, 0.3, 1) 150ms backwards; }
+  /* The comanda feeds out of the printer slot in short pushes, like a real counter printer, then settles with a tiny
+     sway (2026-12-07, vault prompt "receipt coming out of the printer"). Used by the WhatsApp message and the send screen. */
+  @keyframes comanda-print {
+    0% { clip-path: inset(0 0 100% 0); transform: translateY(-18px); }
+    28% { clip-path: inset(0 0 64% 0); transform: translateY(-12px); }
+    36% { clip-path: inset(0 0 60% 0); transform: translateY(-11px); }
+    64% { clip-path: inset(0 0 22% 0); transform: translateY(-5px); }
+    72% { clip-path: inset(0 0 18% 0); transform: translateY(-4px); }
+    92% { clip-path: inset(0 0 -12px 0); transform: translateY(1px) rotate(-0.4deg); }
+    100% { clip-path: inset(0 0 -12px 0); transform: none; }
+  }
+  @keyframes printer-busy { 0%, 100% { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15); } 50% { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15), 0 0 0 3px color-mix(in srgb, var(--wa-green) 35%, transparent); } }
+  .whatsapp-preview-backdrop .whatsapp-bubble { animation: comanda-print 1100ms cubic-bezier(0.25, 0.8, 0.3, 1) 150ms backwards; }
+  .receipt-stack.is-printing .send-step.receipt { animation: comanda-print 1100ms cubic-bezier(0.25, 0.8, 0.3, 1) backwards; }
+  .receipt-stack.is-printing .send-step.receipt:nth-child(2) { animation-delay: 450ms; }
+  .receipt-stack.is-printing .send-step.receipt:nth-child(n+3) { animation-delay: 900ms; }
+  .receipt-printer:has(+ .receipt-stack.is-printing) { animation: printer-busy 700ms ease-in-out 2; }
+  @keyframes sending-dots { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  .send-step-button[aria-busy="true"] { animation: sending-dots 700ms ease-in-out infinite; }
+  @keyframes sent-pop { 0% { transform: scale(0.96); } 60% { transform: scale(1.03); } 100% { transform: none; } }
+  .send-step-button.is-sent { animation: sent-pop 320ms ease-out; }
   .confirm-button { transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
 }

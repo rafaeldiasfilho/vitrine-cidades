@@ -13,7 +13,7 @@ test("bug cart erased the form on quantity change: checkout fields are refilled 
   for (const draftKey of ["customerName", "deliveryAddressLine", "orderNoteText"]) {
     assert.match(checkoutSource, new RegExp("escapeHtmlText\\(CHECKOUT_DRAFT\\." + draftKey + "\\)"), draftKey);
   }
-  assert.match(checkoutSource, /pickDraftPaymentMethod\(CHECKOUT_DRAFT, cartBusiness\.paymentMethods\)/);
+  assert.match(checkoutSource, /pickDraftPaymentMethod\(\{ paymentMethodName: savedChoice\.paymentMethodName \|\| "" \}, business\.paymentMethods\)/);
   assert.match(checkoutSource, /CHECKOUT_DRAFT = updateCheckoutDraft\(/);
   const indexSource = readProjectFile("index.html");
   const draftLogicAt = indexSource.indexOf('src="src/checkout_draft_logic.js"');
@@ -50,9 +50,9 @@ test("bug R$ broke onto its own line in the price comparison: the price column n
   assert.match(readProjectFile("styles/styles_screens.css"), /\.pharmacy-price-row > span:last-child \{[^}]*white-space: nowrap/);
 });
 
-test("cart: closed notice sits under the title, total and button live in the fixed footer", () => {
+test("cart: each store shows its closed notice at the top of its card, total and button live in the fixed footer", () => {
   const checkoutSource = readProjectFile("src/screen_cart_checkout.js");
-  assert.match(checkoutSource, /Carrinho<\/h1><\/div>' \+ closedNoticeHtml \+/);
+  assert.ok(checkoutSource.indexOf('data-closed-notice="') < checkoutSource.indexOf('<div class="cart-store-items">'));
   const footerAt = checkoutSource.indexOf('class="checkout-footer"');
   assert.ok(footerAt > 0 && checkoutSource.indexOf('id="generate-order-button"', footerAt) > footerAt);
   assert.match(readProjectFile("styles/styles_screens.css"), /\.checkout-footer \{\s*position: sticky;/);

@@ -319,12 +319,6 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     if (addButtonElement.classList.contains("is-confirmed")) { return; }
     var noteText = document.getElementById("sheet-note-input").value.trim();
     var addResult = addProductToCurrentCart(business.businessSlug, menuProduct, selectedQuantity, readSelectedAddons(), noteText);
-    if (addResult.code === "ERROR_CART_HAS_OTHER_BUSINESS") {
-      var confirmSwitch = window.confirm("Seu carrinho tem itens de outro comércio. Esvaziar e começar um pedido aqui?");
-      if (!confirmSwitch) { return; }
-      clearCurrentCartState();
-      addResult = addProductToCurrentCart(business.businessSlug, menuProduct, selectedQuantity, readSelectedAddons(), noteText);
-    }
     if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage("Não deu para adicionar esse item."); return; }
     updateCartBadgeCount();
     confirmButtonThenRun(addButtonElement, function () {

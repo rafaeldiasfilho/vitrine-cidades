@@ -10,8 +10,12 @@ function readProjectFile(relativePath) { return fs.readFileSync(path.join(__dirn
 
 test("bug closed business accepted orders: checkout screen asks the hours helper on render and on click", () => {
   const checkoutSource = readProjectFile("src/screen_cart_checkout.js");
-  assert.ok((checkoutSource.match(/checkBusinessAcceptsOrderNow\(/g) || []).length >= 2);
-  assert.match(checkoutSource, /isOrderBlocked \? " disabled" : ""/);
+  assert.match(checkoutSource, /function readOrderAcceptance\(business\) \{\s*return checkBusinessAcceptsOrderNow\(/);
+  const clickSource = checkoutSource.slice(checkoutSource.indexOf("function handleGenerateOrderClick"));
+  assert.match(clickSource, /readOrderAcceptance\(cartEntry\.business\)/);
+  assert.match(checkoutSource.slice(checkoutSource.indexOf("function buildCartStoreCardHtml")), /readOrderAcceptance\(business\)/);
+  assert.match(checkoutSource, /openStoresCount === 0 \? " disabled" : ""/);
+  assert.match(checkoutSource, /acceptsNowBySlug\[cartEntry\.business\.businessSlug\] = \{ accepts: orderAcceptance\.code === "SUCCESS_BUSINESS_ACCEPTS_ORDER"/);
 });
 
 test("bug copy toast lied: copy button uses the promise-aware helper, not a bare writeText", () => {
@@ -22,7 +26,7 @@ test("bug copy toast lied: copy button uses the promise-aware helper, not a bare
 });
 
 test("bug payment preselected: checkout builds payment options from the placeholder helper", () => {
-  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildPaymentOptionList\(cartBusiness\.paymentMethods\)/);
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildPaymentOptionList\(business\.paymentMethods\)/);
 });
 
 test("bug focus left the sheet on Shift+Tab: product sheet uses the focus-trap helper", () => {
@@ -59,7 +63,7 @@ test("bug malformed hash left a blank screen: router parses the hash with parseR
 });
 
 test("bug delivery mode carried over: checkout resolves the mode for the current business", () => {
-  assert.match(readProjectFile("src/screen_cart_checkout.js"), /resolveDeliveryModeForBusiness\(SELECTED_DELIVERY_MODE, cartBusiness\)/);
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /resolveDeliveryModeForBusiness\(savedChoice\.deliveryMode \|\| "delivery", business\)/);
 });
 
 test("bug business page crashed on a malformed turn: business page uses buildTodayHoursLabel", () => {
@@ -69,7 +73,7 @@ test("bug business page crashed on a malformed turn: business page uses buildTod
 });
 
 test("cart screen re-checks open/closed every 30 s without redrawing", () => {
-  assert.match(readProjectFile("src/screen_cart_checkout.js"), /setInterval\(function \(\) \{ applyOrderAvailability\(cartBusiness\); \}, 30000\)/);
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /setInterval\(function \(\) \{ applyOrderAvailability\(cartEntries\); \}, 30000\)/);
 });
 
 test("route change moves focus to the new heading; main has no aria-live", () => {
@@ -112,7 +116,8 @@ test("demo number lives in sessionStorage only (next merchant never sees it) and
   const orderMessageSource = readProjectFile("src/screen_order_message.js");
   assert.doesNotMatch(orderMessageSource, /localStorage/);
   assert.match(orderMessageSource, /sessionStorage\.setItem\(DEMO_WHATSAPP_STORAGE_KEY/);
-  assert.match(orderMessageSource, /clearCurrentCartState\(\); storeDemoWhatsappNumber\(""\);/);
+  /* With a bag of several stores the number is cleared when the person starts another order after sending them all. */
+  assert.match(readProjectFile("src/screen_order_send.js"), /function resetCheckoutAfterSending\(\) \{[\s\S]*?storeDemoWhatsappNumber\(""\);/);
   assert.match(orderMessageSource, /maskDemoWhatsappNumber\(demoWhatsappNumber\)/);
 });
 
@@ -154,5 +159,5 @@ test("bug prescription photo request: no screen asks the customer to send a pres
 
 // 2026-12-04, gap (review, LGPD): the order form collected name and address with no notice of where they go.
 test("bug order form without privacy notice: checkout shows the notice from the checkout helper", () => {
-  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildOrderPrivacyNoticeText\(cartBusiness\.businessName\)/);
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildOrderPrivacyNoticeText\(joinNamesInPortuguese\(receiverNames\), appStoresCount > 0\)/);
 });

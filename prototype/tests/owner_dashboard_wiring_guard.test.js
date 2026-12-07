@@ -36,10 +36,11 @@ test("product clicks and generated orders are recorded for the dashboard, withou
   const businessPageSource = readProjectFile("src/screen_business_page.js");
   const sheetStart = businessPageSource.indexOf("function openProductSheet(");
   assert.match(businessPageSource.slice(sheetStart, sheetStart + 200), /recordProductClickActivity\(business, menuProduct\)/);
-  const checkoutSource = readProjectFile("src/screen_cart_checkout.js");
-  assert.ok(checkoutSource.indexOf("recordGeneratedOrderActivity(cartBusiness)") < checkoutSource.indexOf("LAST_GENERATED_ORDER = {"));
-  const recorderSource = checkoutSource.slice(checkoutSource.indexOf("function recordGeneratedOrderActivity"));
-  assert.doesNotMatch(recorderSource, /checkout-name-input|checkout-address-input|customerName/);
+  const sendSource = readProjectFile("src/screen_order_send.js");
+  assert.match(sendSource, /if \(business\) \{ recordGeneratedOrderActivity\(business, findSendStep\(businessSlug\)\); \}/);
+  const recorderStart = sendSource.indexOf("function recordGeneratedOrderActivity");
+  const recorderSource = sendSource.slice(recorderStart, sendSource.indexOf("\n}\n", recorderStart));
+  assert.doesNotMatch(recorderSource, /checkout-name-input|checkout-address-input|customerName|deliveryAddressLine/);
 });
 
 test("the period numbers stop at yesterday, so a half-finished today never reads as a drop", () => {
