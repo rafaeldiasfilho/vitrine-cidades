@@ -42,6 +42,7 @@ function buildPatrolScenarios(demoData) {
     { scenarioId: "seu-comercio", hash: "#/seu-comercio", title: "Seu comércio" },
     { scenarioId: "divulgar", hash: "#/divulgar", title: "Divulgar (folheto)" },
     { scenarioId: "planos", hash: "#/planos", title: "Planos" },
+    { scenarioId: "o-que-a-loja-paga", hash: "#/o-que-voce-paga", title: "O que a loja paga" },
     { scenarioId: "painel", hash: "#/painel", title: "Painel do comerciante" },
     { scenarioId: "administrador", hash: "#/administrador", title: "Administrador" },
     { scenarioId: "loja-inexistente", hash: "#/loja/nao-existe", title: "Loja que não existe" },

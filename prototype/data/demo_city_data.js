@@ -22,6 +22,14 @@ var DEMO_PHARMACY_DUTY_ROTATION = {
   pharmacySlugsInOrder: ["farmacia-central-demo", "farmacia-sao-bento-demo", "drogaria-da-praca-demo"]
 };
 
+/* "Escolhas da cidade": picked by hand, never paid; a pick whose shop leaves the app is dropped. */
+var DEMO_CITY_PICKS = [
+  { pickTitle: "Bolo de cenoura da Dona Cida", pickNote: "sai do forno no meio da manhã", businessSlug: "doces-da-dona-cida-demo" },
+  { pickTitle: "Casquinha na praça, depois da missa", pickNote: "a Geladinho abre às 13h", businessSlug: "sorveteria-geladinho-demo" },
+  { pickTitle: "Combinado de sábado no Sushi Hana", pickNote: "dá para duas pessoas", businessSlug: "sushi-hana-demo" },
+  { pickTitle: "X-salada do Trevo", pickNote: "na chapa desde 2009", businessSlug: "lanchonete-do-trevo-demo" }
+];
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { DEMO_CITY: DEMO_CITY, DEMO_CATEGORIES: DEMO_CATEGORIES, DEMO_PHARMACY_DUTY_ROTATION: DEMO_PHARMACY_DUTY_ROTATION };
+  module.exports = { DEMO_CITY: DEMO_CITY, DEMO_CATEGORIES: DEMO_CATEGORIES, DEMO_PHARMACY_DUTY_ROTATION: DEMO_PHARMACY_DUTY_ROTATION, DEMO_CITY_PICKS: DEMO_CITY_PICKS };
 }
