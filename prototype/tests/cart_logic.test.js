@@ -24,11 +24,35 @@ test("sold out product is rejected and cart stays unchanged", () => {
   assert.equal(addResult.cartState.items.length, 0);
 });
 
-test("mixing two businesses in one cart is rejected", () => {
+// 2026-12-07, pedido do Rafael: o cliente tinha de esvaziar o carrinho para pedir em outra loja.
+test("bug one store per cart: items from two stores live in the same bag, grouped by store", () => {
+  const { groupCartItemsByBusiness } = require("../src/cart_logic.js");
   const firstAdd = addItemToCartState(createEmptyCartState(), "lanchonete-demo", SAMPLE_PRODUCT, 1, [], "");
-  const secondAdd = addItemToCartState(firstAdd.cartState, "sorveteria-demo", SAMPLE_PRODUCT, 1, [], "");
-  assert.equal(secondAdd.code, "ERROR_CART_HAS_OTHER_BUSINESS");
-  assert.equal(secondAdd.cartState.items.length, 1);
+  const secondAdd = addItemToCartState(firstAdd.cartState, "sorveteria-demo", { productSlug: "casquinha", productName: "Casquinha", priceCents: 700 }, 2, [], "");
+  const thirdAdd = addItemToCartState(secondAdd.cartState, "lanchonete-demo", { productSlug: "refri", productName: "Refri", priceCents: 600 }, 1, [], "");
+  assert.equal(secondAdd.code, "SUCCESS_ITEM_ADDED");
+  assert.equal(thirdAdd.cartState.items.length, 3);
+  const cartGroups = groupCartItemsByBusiness(thirdAdd.cartState);
+  assert.deepEqual(cartGroups.map((cartGroup) => cartGroup.businessSlug), ["lanchonete-demo", "sorveteria-demo"]);
+  assert.deepEqual(cartGroups[0].itemIndexes, [0, 2]);
+  assert.equal(cartGroups[0].subtotalCents, 2400);
+  assert.equal(cartGroups[1].subtotalCents, 1400);
+  assert.equal(cartGroups[1].itemsCount, 2);
+});
+
+test("a store leaves the bag after its order goes, the others stay", () => {
+  const { removeBusinessFromCartState, pickBusinessCartState } = require("../src/cart_logic.js");
+  const firstAdd = addItemToCartState(createEmptyCartState(), "trevo", SAMPLE_PRODUCT, 1, [], "");
+  const bothStores = addItemToCartState(firstAdd.cartState, "geladinho", SAMPLE_PRODUCT, 1, [], "").cartState;
+  assert.equal(pickBusinessCartState(bothStores, "geladinho").items.length, 1);
+  const removeResult = removeBusinessFromCartState(bothStores, "trevo");
+  assert.equal(removeResult.code, "SUCCESS_BUSINESS_REMOVED");
+  assert.deepEqual(removeResult.cartState.items.map((cartItem) => cartItem.businessSlug), ["geladinho"]);
+  assert.equal(removeBusinessFromCartState(removeResult.cartState, "trevo").code, "ERROR_BUSINESS_NOT_IN_CART");
+});
+
+test("adding without a store is rejected", () => {
+  assert.equal(addItemToCartState(createEmptyCartState(), "", SAMPLE_PRODUCT, 1, [], "").code, "ERROR_MISSING_BUSINESS");
 });
 
 test("invalid quantity is rejected", () => {
@@ -36,12 +60,11 @@ test("invalid quantity is rejected", () => {
   assert.equal(addItemToCartState(createEmptyCartState(), "x", SAMPLE_PRODUCT, 1.5, [], "").code, "ERROR_INVALID_QUANTITY");
 });
 
-test("quantity change to zero removes the item and frees the cart for another business", () => {
+test("quantity change to zero removes the item", () => {
   const addResult = addItemToCartState(createEmptyCartState(), "lanchonete-demo", SAMPLE_PRODUCT, 1, [], "");
   const changeResult = changeItemQuantityInCartState(addResult.cartState, 0, 0);
   assert.equal(changeResult.code, "SUCCESS_QUANTITY_CHANGED");
   assert.equal(changeResult.cartState.items.length, 0);
-  assert.equal(changeResult.cartState.businessSlug, null);
 });
 
 test("price formatting uses Brazilian format", () => {
@@ -73,6 +96,9 @@ test("bug stored cart trusted without checks: validateStoredCartState keeps only
     assert.deepEqual(invalidResult.cartState, createEmptyCartState());
   });
   assert.equal(validateStoredCartState({ businessSlug: null, items: [] }, knownSlugs).code, "SUCCESS_CART_VALID");
+  assert.equal(goodResult.cartState.items[0].businessSlug, "trevo", "old one-store carts get the store stamped on each item");
+  assert.equal(validateStoredCartState({ items: [Object.assign({}, goodItem, { businessSlug: "trevo" })] }, knownSlugs).code, "SUCCESS_CART_VALID");
+  assert.equal(validateStoredCartState({ items: [Object.assign({}, goodItem, { businessSlug: "nope" })] }, knownSlugs).code, "ERROR_INVALID_STORED_CART");
 });
 
 // 2026-12-02, bug: addItemToCartState accepted a non-integer price, which later broke money math.

@@ -511,7 +511,7 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
 
   screenRootElement.innerHTML = '<div class="owner-dashboard">' + buildOwnerHeaderHtml(business) +
     '<div class="owner-grid">' +
-    '<div class="owner-col-today">' + buildCashTapeHtml(business, history, referenceDate) + (access.canSeeTrends ? buildMonthGoalHtml(business, history, referenceDate) : "") +
+    '<div class="owner-col-today">' + buildOwnerInboxHtml(business) + buildCashTapeHtml(business, history, referenceDate) + (access.canSeeTrends ? buildMonthGoalHtml(business, history, referenceDate) : "") +
     (access.canSeeReports ? buildOwnerTipsHtml(history) : "") + "</div>" +
     '<div class="owner-col-period"><div class="owner-period-head"><div><h2 class="owner-section-title">Últimos ' + OWNER_DASHBOARD_PERIOD_DAYS + ' dias</h2><p class="owner-period-hint">até ontem, dia fechado</p></div>' + buildPeriodSwitchHtml(access) + "</div>" +
     buildPeriodTilesHtml(history, access) + trendsHtml + "</div>" +
@@ -520,7 +520,7 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
     searchHtml + '<div id="owner-history-list">' + buildHistoryListHtml(history, access) + "</div></section></div>" +
     "</div>" +
     '<div class="demo-footer-note">Demonstração: os números são inventados para esta loja fictícia, sempre os mesmos para cada dia. ' +
-    "Os produtos que você abrir e os pedidos que gerar neste aparelho entram marcados como “seu teste”, sem nome, telefone ou endereço." +
+    "Os produtos que você abrir e os pedidos que gerar neste aparelho entram marcados como “seu teste”, sem nome, telefone ou endereço. Os pedidos pelo app ficam só neste aparelho e somem em 2 dias." +
     '<br><button type="button" class="link-button" id="owner-clear-tests">Apagar meus testes desta loja</button></div></div>';
   if (!access.canSeeTrends && !arePlanScreensArchived()) {
     screenRootElement.querySelector(".owner-col-period").insertAdjacentHTML("beforeend", '<p class="owner-lock-note">Seu plano: ' + MERCHANT_PLAN_LABELS[access.planName] +
@@ -545,6 +545,8 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
     registerRouteCleanup(function () { window.removeEventListener("resize", resizeHandler); });
   }
 
+  wireOwnerInbox(business);
+  if (!isRerender) { watchAppOrdersFromOtherTabs(function () { refreshOwnerInbox(business); }); }
   document.getElementById("owner-business-select").addEventListener("change", function (changeEvent) {
     MERCHANT_PANEL_BUSINESS_SLUG = changeEvent.target.value;
     OWNER_DASHBOARD_HISTORY_STATE = { searchText: "", shownCount: 15 };
@@ -634,6 +636,7 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
   if (csvButton) { csvButton.addEventListener("click", function () { downloadOrdersCsv(business, history); }); }
   document.getElementById("owner-clear-tests").addEventListener("click", function () {
     clearMerchantActivityForBusiness(business.businessSlug);
+    clearAppOrdersForBusiness(business.businessSlug);
     renderOwnerDashboardScreen(screenRootElement, business.businessSlug, true);
     showToastMessage("Pronto: seus testes desta loja foram apagados.");
   });

@@ -13,10 +13,9 @@ const {
 function readProjectFile(relativePath) { return fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8").replace(/\?v=[0-9a-f]+"/g, '"'); }
 
 const CART_WITH_TWO_ITEMS = {
-  businessSlug: "lanchonete-do-trevo-demo",
   items: [
-    { productName: "X-tudo", unitPriceCents: 2500, quantity: 2, selectedAddons: [{ addonName: "bacon extra", priceCents: 400 }] },
-    { productName: "Suco", unitPriceCents: 900, quantity: 1, selectedAddons: [] }
+    { businessSlug: "lanchonete-do-trevo-demo", productName: "X-tudo", unitPriceCents: 2500, quantity: 2, selectedAddons: [{ addonName: "bacon extra", priceCents: 400 }] },
+    { businessSlug: "lanchonete-do-trevo-demo", productName: "Suco", unitPriceCents: 900, quantity: 1, selectedAddons: [] }
   ]
 };
 
@@ -50,6 +49,18 @@ test("order slip: a cart from another store is named, never mixed into this one"
   const summary = buildSideCartSummary(CART_WITH_TWO_ITEMS, "sushi-hana-demo");
   assert.equal(summary.code, "SUCCESS_SIDE_CART_OTHER_BUSINESS");
   assert.equal(summary.cartBusinessSlug, "lanchonete-do-trevo-demo");
+  assert.deepEqual(summary.otherStores, [{ businessSlug: "lanchonete-do-trevo-demo", itemsCount: 3 }]);
+});
+
+// 2026-12-07: with one bag for several stores, the slip shows only this store's lines and names the others.
+test("order slip: bag with two stores lists this store's lines and names the other store", () => {
+  const mixedCart = { items: CART_WITH_TWO_ITEMS.items.concat([{ businessSlug: "sorveteria-geladinho-demo", productName: "Casquinha", unitPriceCents: 700, quantity: 2, selectedAddons: [] }]) };
+  const summary = buildSideCartSummary(mixedCart, "sorveteria-geladinho-demo");
+  assert.equal(summary.code, "SUCCESS_SIDE_CART_SAME_BUSINESS");
+  assert.deepEqual(summary.lines.map((line) => [line.productName, line.itemIndex]), [["Casquinha", 2]]);
+  assert.equal(summary.subtotalCents, 1400);
+  assert.equal(summary.itemsCount, 2);
+  assert.deepEqual(summary.otherStores, [{ businessSlug: "lanchonete-do-trevo-demo", itemsCount: 3 }]);
 });
 
 test("'Adicionado' toast points to the slip on a computer and to the bottom tab on a phone", () => {
