@@ -16,6 +16,7 @@ var DEMO_PHARMACIES = [
     facadePaint: "bandeira",
     storeBrand: { theme: "botica", kicker: "Farmácia", wordmark: "Central", tagline: "Manipulação e entrega em casa" },
     whatsappNumber: "5517990000011",
+    storeFacts: { sinceYear: 1988, neighborhoods: ["toda a cidade"], licenseText: "Farmacêutico responsável e alvará sanitário em dia (números fictícios)", hasGoogleReviews: true },
     addressLine: "Rua São João, 340 (fictício)",
     phoneLine: "(17) 3500-0001 (fictício)",
     paymentMethods: ["Pix", "Dinheiro", "Cartão na entrega"],

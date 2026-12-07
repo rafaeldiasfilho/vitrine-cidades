@@ -97,14 +97,17 @@ function renderHomeScreen(screenRootElement) {
     '<div class="home-content">' +
     buildDutyBannerHtml() +
     '<h2 class="section-heading">O que você procura?</h2>' + buildCategoryGridHtml() +
+    buildCityMomentsHtml() + buildCityLeftoversHtml() +
     '<h2 class="section-heading">Abertos agora</h2>' + buildOpenNowRailHtml() +
-    buildHighlightedBusinessesHtml() +
+    buildHighlightedBusinessesHtml() + buildCityPicksHtml() +
     '<h2 class="section-heading">Para comerciantes</h2>' +
     '<div class="merchant-links"><a class="ghost-button" href="#/planos">Planos e lojas de exemplo</a>' +
     '<a class="ghost-button" href="#/seu-comercio">Veja sua loja no app</a>' +
     '<a class="ghost-button" href="#/dono">Painel do dono: vendas e pedidos</a>' +
-    '<a class="ghost-button" href="#/divulgar">Folheto com QR code</a></div>' +
+    '<a class="ghost-button" href="#/divulgar">Folheto com QR code</a>' +
+    '<a class="ghost-button" href="#/o-que-voce-paga">O que a loja paga</a></div>' +
     '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';
   var railElement = screenRootElement.querySelector(".open-now-rail");
   if (railElement) { attachClotheslineSway(railElement); }
+  wireCityMoments(screenRootElement);
 }
