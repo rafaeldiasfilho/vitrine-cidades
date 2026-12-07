@@ -112,3 +112,18 @@ test("the demo stays out of Google while its shops are made up (Rafael, 07/12)",
     assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   });
 });
+
+test("bug 07/12 (Dona Lurdes): 'O que a loja paga' has its own tab title", () => {
+  assert.equal(buildPageMeta("o-que-voce-paga", { cityName: "Ibirá" }).title, "O que a loja paga · Vitrine de Ibirá");
+});
+
+test("bug 07/12 (Dona Lurdes): quick clicks on the cortina keep only the photo that just left under the wipe", () => {
+  const css = readFile("styles/styles_reference_videos.css");
+  assert.match(css, /\.store-hero\[data-store-effect="cortina"\] \.store-hero-slide \{[^}]*visibility: hidden; transition: none;/);
+  assert.match(css, /\.store-hero-slide\.is-leaving \{ visibility: visible; animation: store-cortina-leave/);
+  assert.match(readFile("src/screen_store_hero.js"), /classList\.toggle\("is-leaving", slideIndex === leavingIndex && leavingIndex !== heroState\.currentIndex\)/);
+});
+
+test("bug 07/12 (Dona Lurdes): the close button of the free product view is readable in the dark", () => {
+  assert.match(readFile("styles/styles_plan_tiers.css"), /\.spotlight-tier-free \.spotlight-close \{[^}]*background: var\(--paper\); color: var\(--ink\);/);
+});

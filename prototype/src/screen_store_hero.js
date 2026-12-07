@@ -44,7 +44,10 @@ function wireStoreHero(screenRootElement) {
   var autoplayTimerId = null;
 
   function showSlide(targetIndex) {
+    var leavingIndex = heroState.currentIndex;
     heroState.currentIndex = pickStoreHeroSlideIndex(targetIndex, heroState.slideCount, 0);
+    /* Only the photo that just left stays under the next wipe (bug 07/12: quick clicks showed an older photo). */
+    slideElements.forEach(function (slideElement, slideIndex) { slideElement.classList.toggle("is-leaving", slideIndex === leavingIndex && leavingIndex !== heroState.currentIndex); });
     slideElements.forEach(function (slideElement, slideIndex) {
       var isCurrent = slideIndex === heroState.currentIndex;
       slideElement.classList.toggle("is-current", isCurrent);
