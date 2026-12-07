@@ -84,6 +84,7 @@ function renderMerchantPanelScreen(screenRootElement) {
     '<h1 class="screen-title">Painel do dono</h1></div>' + buildOwnerAreaTabsHtml("menu", business.businessSlug) +
     '<div class="field-group"><label class="field-label" for="panel-business-select">Comércio (exemplo)</label>' +
     '<select id="panel-business-select" class="field-select">' + businessOptions + "</select></div>" +
+    buildOwnerDailyHtml(business) +
     buildPlanSwitchHtml(business) +
     buildProductAdEditorHtml(business) +
     '<h2 class="section-heading">Acabou algum produto? Marque e pronto</h2>' +
@@ -94,6 +95,11 @@ function renderMerchantPanelScreen(screenRootElement) {
     '<div class="whatsapp-preview-backdrop" id="panel-sample-orders">' + buildSampleOrdersHtml(business) + "</div>" +
     '<div class="demo-footer-note">Simulação: as mudanças valem só até recarregar a página.</div>';
 
+  wireOwnerDaily(screenRootElement, business, function () {
+    var keptScrollY = window.scrollY;
+    renderMerchantPanelScreen(screenRootElement);
+    window.scrollTo(0, keptScrollY);
+  });
   wireProductAdEditor(screenRootElement, function () {
     var keptScrollY = window.scrollY;
     renderMerchantPanelScreen(screenRootElement);

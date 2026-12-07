@@ -1,0 +1,95 @@
+/* Research of 07/12: price seal, "Quem está por trás", owner tags, "Sobrou hoje", moments of the day,
+   city picks, the owner's "Hoje na loja" and "O que a loja paga". Only existing tokens, so both themes follow. */
+
+/* Price seal under the payment chips: a quiet line, not a badge. */
+.price-promise { margin: var(--space-2) var(--space-4) 0; }
+.price-promise-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--text-meta); font-weight: 700; color: var(--open-green); }
+.price-promise-mark { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--chip-open-bg); font-size: 13px; }
+.price-promise-more { font-size: var(--text-small); font-weight: 600; min-height: 44px; }
+.price-promise-detail { margin: 0 0 var(--space-2); font-size: var(--text-small); color: var(--ink-soft); line-height: 1.45; }
+.price-promise-detail a { color: var(--accent-text); font-weight: 600; }
+
+/* "Quem está por trás": facts in a soft card, two columns when there is room. */
+.store-trust-list { list-style: none; margin: 0 var(--space-4); padding: var(--space-2); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-1);
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.store-trust-fact { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2); min-height: 44px; }
+button.store-trust-fact { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; border-radius: var(--radius-control); cursor: pointer; }
+button.store-trust-fact:hover { background: var(--paper); }
+.store-trust-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.store-trust-text { display: flex; flex-direction: column; }
+.store-trust-label { font-size: var(--text-meta); font-weight: 600; color: var(--ink); }
+.store-trust-reviews .store-trust-label { color: var(--accent-text); text-decoration: underline; }
+.store-trust-detail { font-size: var(--text-small); color: var(--ink-soft); }
+
+/* Owner tags sit beside "esgotado hoje"; "feito hoje" gets the green of "aberto". */
+.owner-tag { background: var(--chip-closed-bg); color: var(--ink-soft); font-weight: 600; font-size: 13px; padding: 1px 7px; }
+.owner-tag-allergens { background: none; padding-left: 0; font-weight: 500; }
+.owner-tag-made-today { background: var(--chip-open-bg); color: var(--open-green); }
+.owner-tags-note { margin-top: var(--space-3); }
+
+/* "Sobrou hoje": a paper ticket with a dashed edge, honest about quantity and pickup time. */
+.leftover-card { margin: var(--space-4); padding: var(--space-4); background: var(--card); border: 2px dashed var(--field-line); border-radius: var(--radius-card); }
+.leftover-kicker { margin: 0; font-size: var(--text-small); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+.leftover-title { margin: var(--space-1) 0; font-size: 19px; line-height: 1.3; }
+.leftover-content { margin: 0 0 var(--space-1); font-size: var(--text-body); }
+.leftover-meta { margin: 0 0 var(--space-3); font-size: var(--text-meta); color: var(--ink-soft); }
+.leftover-card .primary-button { width: 100%; margin: 0; }
+.leftover-card-out { border-style: solid; border-color: var(--line); }
+.leftover-card-out .leftover-title { font-size: var(--text-body); color: var(--ink-soft); font-weight: 600; }
+.leftover-message { margin-top: var(--space-3); }
+.leftover-message .whatsapp-bubble { margin: var(--space-2) 0; }
+.leftover-message .ghost-button { width: 100%; }
+.leftover-demo-note { text-align: center; margin: var(--space-2) 0 0; }
+
+/* Home: moments of the day. */
+.moment-chips { display: flex; gap: var(--space-2); overflow-x: auto; padding: 2px var(--space-4) var(--space-2); scrollbar-width: none; }
+.moment-chip { flex: 0 0 auto; min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--field-line);
+  background: var(--card); color: var(--ink); font: inherit; font-size: var(--text-meta); font-weight: 600; cursor: pointer; }
+.moment-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.moment-count, .moment-empty { margin: var(--space-1) var(--space-4) var(--space-2); }
+
+/* Home: leftovers in the city. */
+.city-leftover-list { display: grid; gap: var(--space-2); margin: 0 var(--space-4); }
+.city-leftover-row { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border: 2px dashed var(--field-line); border-radius: var(--radius-card);
+  background: var(--card); color: var(--ink); text-decoration: none; }
+.city-leftover-name { font-weight: 700; }
+.city-leftover-content { font-size: var(--text-meta); }
+.city-leftover-meta { font-size: var(--text-small); color: var(--ink-soft); }
+
+/* Home: city picks, hand-written cards tinted by each shop's colour. */
+.city-picks-note { margin: calc(-1 * var(--space-2)) var(--space-4) var(--space-3); }
+.city-pick-list { display: flex; gap: var(--space-3); overflow-x: auto; padding: 0 var(--space-4) var(--space-2); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.city-pick { flex: 0 0 72%; max-width: 280px; scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4);
+  border-radius: var(--radius-card); border: 1px solid var(--line); background: color-mix(in srgb, var(--cover-a) 35%, var(--card)); color: var(--ink); text-decoration: none; }
+.city-pick-title { font-size: 17px; font-weight: 800; line-height: 1.25; }
+.city-pick-note { font-size: var(--text-meta); color: var(--ink-soft); }
+.city-pick-store { margin-top: auto; padding-top: var(--space-2); font-size: var(--text-small); font-weight: 700; color: var(--accent-text); }
+
+/* Owner panel: "Hoje na loja". */
+.owner-daily-card { margin: 0 var(--space-4) var(--space-3); padding: var(--space-3) var(--space-4); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.owner-daily-card-title { margin: 0 0 var(--space-2); }
+.owner-daily-switch { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 44px; cursor: pointer; }
+.owner-daily-switch input { width: 24px; height: 24px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--duty-red); }
+.owner-daily-card .field-group { margin-left: 0; margin-right: 0; }
+.leftover-form-row { display: grid; grid-template-columns: 1fr 1.3fr 1.2fr; gap: var(--space-2); }
+.leftover-form-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.leftover-form-actions .primary-button { width: auto; flex: 1 1 140px; margin: 0; }
+.leftover-form-actions .ghost-button { flex: 1 1 100px; }
+.leftover-status { margin: 0 0 var(--space-2); }
+
+/* "O que a loja paga". */
+.what-you-pay-lead { margin: 0 var(--space-4) var(--space-3); font-size: 18px; line-height: 1.4; font-weight: 600; }
+.what-you-pay-customer { font-size: var(--text-body); font-weight: 400; }
+.what-you-pay-price-box { margin: 0 var(--space-4); padding: var(--space-4); border-radius: var(--radius-card); background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.what-you-pay-price { font-size: 22px; font-weight: 800; }
+.what-you-pay-commission { color: var(--open-green); font-weight: 700; }
+.what-you-pay-rules { margin: 0 var(--space-4); padding: 0; list-style: none; counter-reset: pay-rule; display: grid; gap: var(--space-2); }
+.what-you-pay-rules li { counter-increment: pay-rule; display: grid; grid-template-columns: 32px 1fr; column-gap: var(--space-2); padding: var(--space-3); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.what-you-pay-rules li::before { content: counter(pay-rule); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--sun-soft); color: var(--tag-ink); font-weight: 800; }
+.what-you-pay-rule-title { font-size: var(--text-body); }
+.what-you-pay-rule-text { font-size: var(--text-meta); color: var(--ink-soft); line-height: 1.4; }
+
+@media (min-width: 960px) {
+  .city-pick { flex-basis: 260px; }
+  .what-you-pay-rules { grid-template-columns: 1fr 1fr; }
+}

@@ -16,6 +16,8 @@ var DEMO_FOOD_BUSINESSES = [
     storeBrand: { theme: "chapa", kicker: "Desde 2009", tagline: "Lanche na chapa, do jeito de sempre", coverPhoto: "assets/products/batata-frita.jpg" },
     showcaseStyle: "orbit",
     whatsappNumber: "5517990000001",
+    samePriceAsCounter: true,
+    storeFacts: { sinceYear: 2009, ownerConsented: true, ownerName: "Seu Valdir", ownerRole: "na chapa desde o primeiro dia", neighborhoods: ["Centro", "Vila Nova", "Jardim Primavera", "Bela Vista", "Santa Rita"], hasGoogleReviews: true },
     addressLine: "Av. Brasil, 210 (fictício)",
     paymentMethods: ["Pix", "Dinheiro", "Cartão na entrega"],
     deliveryAvailable: true,
@@ -29,14 +31,14 @@ var DEMO_FOOD_BUSINESSES = [
     },
     menuSections: [
       { sectionName: "Lanches", products: [
-        { productSlug: "x-salada", productPhoto: { src: "assets/products/x-salada.jpg", credit: "Anne Molina (CC BY-SA 4.0)" }, adStyle: { badge: "mais-pedido", caption: "Feito na chapa" }, inShowcase: true, productName: "X-salada", productDescription: "Pão, hambúrguer, queijo, alface e tomate", priceCents: 1800, productEmoji: "🍔",
+        { productSlug: "x-salada", ownerTags: { allergens: ["gluten", "leite", "ovo"] }, productPhoto: { src: "assets/products/x-salada.jpg", credit: "Anne Molina (CC BY-SA 4.0)" }, adStyle: { badge: "mais-pedido", caption: "Feito na chapa" }, inShowcase: true, productName: "X-salada", productDescription: "Pão, hambúrguer, queijo, alface e tomate", priceCents: 1800, productEmoji: "🍔",
           addons: [{ addonName: "Bacon", priceCents: 300 }, { addonName: "Ovo", priceCents: 200 }, { addonName: "Dobro de queijo", priceCents: 400 }] },
         { productSlug: "x-tudo", productPhoto: { src: "assets/products/x-tudo.jpg", credit: "Luca Nebuloni (CC BY 2.0)" }, inShowcase: true, productName: "X-tudo", productDescription: "Completo: bacon, ovo, presunto e milho", priceCents: 2500, productEmoji: "🍔",
           addons: [{ addonName: "Dobro de carne", priceCents: 600 }] },
         { productSlug: "cachorro-quente", productPhoto: { src: "assets/products/cachorro-quente.jpg", credit: "TheBusyBrain (CC BY 2.0)" }, inShowcase: true, productName: "Cachorro-quente", productDescription: "Duas salsichas, molho da casa e batata palha", priceCents: 1500, productEmoji: "🌭" }
       ] },
       { sectionName: "Porções", products: [
-        { productSlug: "batata-frita", productPhoto: { src: "assets/products/batata-frita.jpg", credit: "Silpa11 (CC BY-SA 4.0)" }, inShowcase: true, productName: "Batata frita", productDescription: "Porção grande, serve duas pessoas", priceCents: 2200, productEmoji: "🍟",
+        { productSlug: "batata-frita", ownerTags: { serves: 2, vegetarian: true }, productPhoto: { src: "assets/products/batata-frita.jpg", credit: "Silpa11 (CC BY-SA 4.0)" }, inShowcase: true, productName: "Batata frita", productDescription: "Porção grande, serve duas pessoas", priceCents: 2200, productEmoji: "🍟",
           addons: [{ addonName: "Cheddar e bacon", priceCents: 700 }] }
       ] },
       { sectionName: "Bebidas", adStyle: { frame: "square" }, products: [
@@ -57,6 +59,9 @@ var DEMO_FOOD_BUSINESSES = [
     facadePaint: "vinho",
     storeBrand: { theme: "doceria", kicker: "Doces da", wordmark: "Dona Cida", tagline: "Feito em casa, com carinho" },
     whatsappNumber: "5517990000002",
+    samePriceAsCounter: true,
+    storeFacts: { sinceYear: 2015, ownerConsented: true, ownerName: "Dona Cida", ownerRole: "faz tudo na cozinha de casa", ordersUntilClock: "15:00", hasGoogleReviews: true },
+    leftoverOfferSeed: { quantityLeft: 6, contentText: "bolos e doces do dia, uns 4 pedaços", priceCents: 1200, pickupUntil: "17:00" },
     addressLine: "Rua das Palmeiras, 87 (fictício)",
     paymentMethods: ["Pix", "Dinheiro"],
     deliveryAvailable: false,
@@ -70,11 +75,11 @@ var DEMO_FOOD_BUSINESSES = [
     },
     menuSections: [
       { sectionName: "Bolos", products: [
-        { productSlug: "bolo-cenoura", productPhoto: { src: "assets/products/bolo-cenoura.jpg", credit: "Sintegrity (CC BY-SA 4.0)" }, adStyle: { badge: "feito-hoje", caption: "receita da vó" }, inShowcase: true, productName: "Bolo de cenoura com chocolate", productDescription: "Inteiro, serve 12 fatias", priceCents: 4500, productEmoji: "🍰", orderOnlyMinDays: 2 },
-        { productSlug: "bolo-fuba", productName: "Bolo de fubá cremoso", productDescription: "Inteiro, com goiabada", priceCents: 4000, productEmoji: "🍞", orderOnlyMinDays: 2 }
+        { productSlug: "bolo-cenoura", ownerTags: { serves: 12, allergens: ["gluten", "leite", "ovo"] }, productPhoto: { src: "assets/products/bolo-cenoura.jpg", credit: "Sintegrity (CC BY-SA 4.0)" }, adStyle: { badge: "feito-hoje", caption: "receita da vó" }, inShowcase: true, productName: "Bolo de cenoura com chocolate", productDescription: "Inteiro, serve 12 fatias", priceCents: 4500, productEmoji: "🍰", orderOnlyMinDays: 2 },
+        { productSlug: "bolo-fuba", ownerTags: { serves: 12, allergens: ["gluten", "leite", "ovo"] }, productName: "Bolo de fubá cremoso", productDescription: "Inteiro, com goiabada", priceCents: 4000, productEmoji: "🍞", orderOnlyMinDays: 2 }
       ] },
       { sectionName: "Doces de festa", products: [
-        { productSlug: "cento-brigadeiro", inShowcase: true, productName: "Cento de brigadeiro", productDescription: "100 unidades enroladas na hora", priceCents: 9000, productEmoji: "🍫", orderOnlyMinDays: 3 }
+        { productSlug: "cento-brigadeiro", ownerTags: { allergens: ["leite"] }, inShowcase: true, productName: "Cento de brigadeiro", productDescription: "100 unidades enroladas na hora", priceCents: 9000, productEmoji: "🍫", orderOnlyMinDays: 3 }
       ] },
       { sectionName: "Marmitas", products: [
         { productSlug: "marmita-do-dia", inShowcase: true, productName: "Marmita do dia", productDescription: "Cardápio muda todo dia; retirar até 11h30", priceCents: 1800, productEmoji: "🍱" }
@@ -93,6 +98,8 @@ var DEMO_FOOD_BUSINESSES = [
     facadePaint: "turquesa",
     storeBrand: { theme: "gelato", kicker: "Sorveteria", wordmark: "Geladinho", tagline: "Sorvete artesanal e açaí na praça" },
     whatsappNumber: "5517990000003",
+    samePriceAsCounter: true,
+    storeFacts: { sinceYear: 2021, neighborhoods: ["Centro", "Vila Nova"] },
     addressLine: "Praça Central, 15 (fictício)",
     paymentMethods: ["Pix", "Dinheiro", "Cartão na loja"],
     deliveryAvailable: true,
@@ -106,11 +113,11 @@ var DEMO_FOOD_BUSINESSES = [
     },
     menuSections: [
       { sectionName: "Açaí", products: [
-        { productSlug: "acai-500", productName: "Açaí 500 ml", productDescription: "Com banana e granola", priceCents: 1600, productEmoji: "🫐",
+        { productSlug: "acai-500", ownerTags: { vegetarian: true }, productName: "Açaí 500 ml", productDescription: "Com banana e granola", priceCents: 1600, productEmoji: "🫐",
           addons: [{ addonName: "Leite em pó", priceCents: 300 }, { addonName: "Paçoca", priceCents: 300 }, { addonName: "Leite condensado", priceCents: 200 }] }
       ] },
       { sectionName: "Sorvetes", products: [
-        { productSlug: "milkshake-400", productName: "Milk-shake 400 ml", productDescription: "Chocolate, morango ou ovomaltine", priceCents: 1400, productEmoji: "🥤" },
+        { productSlug: "milkshake-400", ownerTags: { allergens: ["leite"] }, productName: "Milk-shake 400 ml", productDescription: "Chocolate, morango ou ovomaltine", priceCents: 1400, productEmoji: "🥤" },
         { productSlug: "sundae", productPhoto: { src: "assets/products/taca-sorvete.jpg", credit: "Renee Comet (domínio público)" }, adStyle: { badge: "promocao", caption: "2 bolas + calda" }, productName: "Sundae da casa", productDescription: "Duas bolas, calda e amendoim", priceCents: 1200, productEmoji: "🍨" },
         { productSlug: "casquinha-mista", productName: "Casquinha mista", productDescription: "Morango e creme na casquinha", priceCents: 700, productEmoji: "🍦", productPhoto: { src: "assets/products/casquinha.jpg", credit: "Doggo19292 (CC BY-SA 4.0)" } }
       ] },
@@ -136,6 +143,9 @@ var DEMO_FOOD_BUSINESSES = [
       productSlug: "combinado-hana", videoCaption: "Montagem do Combinado Hana (vídeo de exemplo, 8 s)",
       videoChapters: [{ startSeconds: 0, chapterTitle: "Niguiris e rolls" }, { startSeconds: 3, chapterTitle: "Tempurá e oniguiri" }, { startSeconds: 5.5, chapterTitle: "Pronto para sair" }] },
     whatsappNumber: "5517990000004",
+    samePriceAsCounter: true,
+    storeFacts: { sinceYear: 2019, ownerConsented: true, ownerName: "Kenji e Marta", ownerRole: "casal à frente do balcão", neighborhoods: ["Centro", "Jardim Primavera", "Vila Nova"], hasGoogleReviews: true },
+    leftoverOfferSeed: { quantityLeft: 4, contentText: "combinado do fim da noite, 12 peças", priceCents: 2500, pickupUntil: "23:00" },
     addressLine: "Rua XV de Novembro, 330 (fictício)",
     paymentMethods: ["Pix", "Cartão na entrega", "Dinheiro"],
     deliveryAvailable: true,
@@ -149,23 +159,23 @@ var DEMO_FOOD_BUSINESSES = [
     },
     menuSections: [
       { sectionName: "Sushis e rolls", products: [
-        { productSlug: "niguiri-salmao", productName: "Niguiri de salmão (2 un)", productDescription: "Arroz temperado e fatia de salmão fresco", priceCents: 1200, productEmoji: "🍣", inShowcase: true },
-        { productSlug: "hossomaki-pepino", productName: "Hossomaki de pepino (8 un)", productDescription: "Enrolado fino com pepino japonês", priceCents: 1400, productEmoji: "🥒", inShowcase: true },
+        { productSlug: "niguiri-salmao", ownerTags: { allergens: ["peixe", "soja"] }, productName: "Niguiri de salmão (2 un)", productDescription: "Arroz temperado e fatia de salmão fresco", priceCents: 1200, productEmoji: "🍣", inShowcase: true },
+        { productSlug: "hossomaki-pepino", ownerTags: { vegetarian: true, allergens: ["soja"] }, productName: "Hossomaki de pepino (8 un)", productDescription: "Enrolado fino com pepino japonês", priceCents: 1400, productEmoji: "🥒", inShowcase: true },
         { productSlug: "oniguiri-atum", productName: "Oniguiri de atum", productDescription: "Bolinho de arroz com atum e alga", priceCents: 1600, productEmoji: "🍙", inShowcase: true },
         { productSlug: "uramaki-filadelfia", productName: "Uramaki filadélfia (8 un)", productDescription: "Salmão, cream cheese e gergelim por fora", priceCents: 2800, productEmoji: "🍥", inShowcase: true,
           addons: [{ addonName: "Molho tarê extra", priceCents: 200 }] }
       ] },
       { sectionName: "Pratos quentes", products: [
         { productSlug: "gyoza", productName: "Guioza (6 un)", productDescription: "Pastelzinho de porco grelhado na chapa", priceCents: 2200, productEmoji: "🥟", inShowcase: true },
-        { productSlug: "ebi-tempura", productName: "Ebi tempurá (5 un)", productDescription: "Camarão empanado e crocante, molho tentsuyu", priceCents: 3400, productEmoji: "🍤", inShowcase: true },
+        { productSlug: "ebi-tempura", ownerTags: { allergens: ["crustaceos", "gluten", "ovo"] }, productName: "Ebi tempurá (5 un)", productDescription: "Camarão empanado e crocante, molho tentsuyu", priceCents: 3400, productEmoji: "🍤", inShowcase: true },
         { productSlug: "lamen-shoyu", productName: "Lámen shoyu", productDescription: "Caldo de shoyu, macarrão, ovo e chashu", priceCents: 4200, productEmoji: "🍜", inShowcase: true }
       ] },
       { sectionName: "Combinados", products: [
-        { productSlug: "combinado-hana", productName: "Combinado Hana (20 peças)", productDescription: "Niguiris, uramakis, hossomakis e sashimi do dia", priceCents: 6900, productEmoji: "🍱", inShowcase: true }
+        { productSlug: "combinado-hana", ownerTags: { serves: 2, allergens: ["peixe", "soja", "crustaceos"] }, productName: "Combinado Hana (20 peças)", productDescription: "Niguiris, uramakis, hossomakis e sashimi do dia", priceCents: 6900, productEmoji: "🍱", inShowcase: true }
       ] },
       { sectionName: "Sobremesas e bebidas", products: [
         { productSlug: "dango", productName: "Dango (3 espetinhos)", productDescription: "Bolinho de arroz com calda doce de shoyu", priceCents: 1200, productEmoji: "🍡" },
-        { productSlug: "cha-verde", productName: "Chá verde gelado 400 ml", productDescription: "Sem açúcar, feito na casa", priceCents: 800, productEmoji: "🍵" }
+        { productSlug: "cha-verde", ownerTags: { sugarFree: true }, productName: "Chá verde gelado 400 ml", productDescription: "Sem açúcar, feito na casa", priceCents: 800, productEmoji: "🍵" }
       ] }
     ]
   }

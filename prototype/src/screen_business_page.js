@@ -43,8 +43,9 @@ function buildBusinessHeadHtml(business, openStatus) {
     }).join("") + "</ul></div>" +
     '<div class="payment-chip-row">' + business.paymentMethods.map(function (paymentMethod) {
       return '<span class="payment-chip">' + escapeHtmlText(paymentMethod) + "</span>";
-    }).join("") + "</div>" + buildStoreShareButtonHtml(business)) +
-    (openStatus.isOpenNow ? "" : '<div class="closed-notice">Fechado agora. Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.</div>');
+    }).join("") + "</div>" + buildStorePromiseSealHtml(business) + buildStoreShareButtonHtml(business)) +
+    (openStatus.isOpenNow ? "" : '<div class="closed-notice">' + (business.closedTodayOn ? "A loja avisou que hoje não abre. " : "Fechado agora. ") +
+      "Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.</div>");
 }
 
 /* "Compartilhar loja": the phone's share menu where there is one, otherwise WhatsApp with the store link. */
@@ -76,6 +77,7 @@ function buildMenuSectionsHtml(business) {
       var productTags = "";
       if (menuProduct.orderOnlyMinDays) { productTags += ' <span class="info-tag">sob encomenda, ' + menuProduct.orderOnlyMinDays + " dias</span>"; }
       if (menuProduct.soldOut) { productTags += ' <span class="info-tag tag-soldout">esgotado hoje</span>'; }
+      productTags += buildOwnerTagsHtml(business, menuProduct); /* "feito hoje", serve N, allergens (screen_store_trust.js) */
       /* The picture is its own button: it opens the product big (spotlight); the rest of the row opens the order sheet. */
       return '<div class="menu-product-item' + (menuProduct.soldOut ? " product-sold-out" : "") + '">' +
         '<button type="button" class="menu-product-emoji menu-product-zoom menu-product-ad" data-zoom-product-slug="' + menuProduct.productSlug + '" aria-label="Ver ' + escapeHtmlText(menuProduct.productName) + ' em tamanho grande" style="' + buildStoreColorStyle(business) + '">' +
@@ -182,7 +184,8 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
   /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
   screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + buildStoreBrandScopeClassName(business) + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
-    (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) +
+    buildLeftoverCardHtml(business) + buildStoreTrustHtml(business) +
+    (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
       '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + "</div>" +
     (isPharmacyBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
   wireDesktopCartPanel(screenRootElement);
@@ -190,6 +193,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   wireMenuSectionTabs(screenRootElement);
   wireStoreHero(screenRootElement);
   wireStoreShareButton(screenRootElement, business);
+  wireStoreTrust(screenRootElement, business);
   wirePlanShowcases(screenRootElement, business);
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {
