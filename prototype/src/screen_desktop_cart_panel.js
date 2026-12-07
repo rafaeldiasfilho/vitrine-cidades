@@ -18,25 +18,31 @@ function buildSideCartLinesHtml(sideCartSummary) {
   }).join("") + "</ul>";
 }
 
+function buildOtherStoresInBagHtml(otherStores) {
+  if (!otherStores || otherStores.length === 0) { return ""; }
+  return '<p class="side-cart-others">Também na sacola: ' + otherStores.map(function (storeEntry) {
+    var otherBusiness = findDemoBusinessBySlug(storeEntry.businessSlug);
+    return escapeHtmlText(otherBusiness ? otherBusiness.businessName : "outra loja") + " (" + storeEntry.itemsCount + (storeEntry.itemsCount === 1 ? " item" : " itens") + ")";
+  }).join(", ") + ". Cada loja recebe o pedido dela.</p>";
+}
+
 function buildDesktopCartPanelInnerHtml(business) {
   var sideCartSummary = buildSideCartSummary(CURRENT_CART_STATE, business.businessSlug);
-  var titleHtml = '<h2 class="side-cart-title">Seu pedido</h2>';
+  var titleHtml = '<h2 class="side-cart-title">Seu pedido aqui</h2>';
   if (sideCartSummary.code === "SUCCESS_SIDE_CART_EMPTY") {
     return titleHtml + '<p class="side-cart-empty">Clique num produto para escolher. O que você pedir fica anotado aqui.</p>';
   }
   if (sideCartSummary.code === "SUCCESS_SIDE_CART_OTHER_BUSINESS") {
-    var cartBusiness = findDemoBusinessBySlug(sideCartSummary.cartBusinessSlug);
-    var cartBusinessName = cartBusiness ? cartBusiness.businessName : "outro comércio";
-    return titleHtml + '<p class="side-cart-empty">Seu carrinho tem ' + sideCartSummary.itemsCount + (sideCartSummary.itemsCount === 1 ? " item" : " itens") +
-      " de " + escapeHtmlText(cartBusinessName) + ". Cada pedido é de um comércio só.</p>" +
-      (cartBusiness ? '<a class="ghost-button side-cart-wide" href="#/loja/' + escapeHtmlText(cartBusiness.businessSlug) + '">Voltar para ' + escapeHtmlText(cartBusinessName) + "</a>" : "") +
-      '<a class="ghost-button side-cart-wide" href="#/carrinho">Ver carrinho</a>';
+    return titleHtml + '<p class="side-cart-empty">Nada desta loja ainda. Pode escolher à vontade: vai para a mesma sacola.</p>' +
+      buildOtherStoresInBagHtml(sideCartSummary.otherStores) +
+      '<a class="ghost-button side-cart-wide" href="#/carrinho">Ver sacola</a>';
   }
   var isOpenNow = getBusinessOpenStatusNow(business).isOpenNow;
   return titleHtml + buildSideCartLinesHtml(sideCartSummary) +
     '<div class="side-cart-subtotal"><span>Itens</span><strong>' + formatPriceCentsAsBRL(sideCartSummary.subtotalCents) + "</strong></div>" +
-    '<p class="side-cart-note">' + (isOpenNow ? "Entrega, pagamento e seu nome no próximo passo." : "Fechado agora: dá para montar, e o pedido vai quando abrir.") + "</p>" +
-    '<a class="primary-button side-cart-wide" href="#/carrinho">Continuar para entrega e pagamento</a>';
+    buildOtherStoresInBagHtml(sideCartSummary.otherStores) +
+    '<p class="side-cart-note">' + (isOpenNow ? "Entrega, pagamento e seu nome no próximo passo." : "Fechado agora: dá para montar e enviar quando abrir.") + "</p>" +
+    '<a class="primary-button side-cart-wide" href="#/carrinho">' + (sideCartSummary.otherStores.length ? "Ver sacola e enviar" : "Continuar para entrega e pagamento") + "</a>";
 }
 
 function buildDesktopCartPanelHtml(business) {

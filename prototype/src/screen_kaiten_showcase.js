@@ -309,11 +309,6 @@ function openKaitenDishDialog(business, beltDish, plateIndex, plateTotal, plateE
     if (isClosing || addButton.classList.contains("is-confirmed")) { return; }
     if (hasAddons) { dismissDialog(function () { openProductSheet(business, menuProduct); }); return; }
     var addResult = addProductToCurrentCart(business.businessSlug, menuProduct, 1, [], "");
-    if (addResult.code === "ERROR_CART_HAS_OTHER_BUSINESS") {
-      if (!window.confirm("Seu carrinho tem itens de outro comércio. Esvaziar e começar um pedido aqui?")) { return; }
-      clearCurrentCartState();
-      addResult = addProductToCurrentCart(business.businessSlug, menuProduct, 1, [], "");
-    }
     if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage("Não deu para adicionar esse item."); return; }
     updateCartBadgeCount();
     confirmButtonThenRun(addButton, function () {

@@ -92,7 +92,7 @@ test("screens wire the reference pack: menu leader, open light, comanda slot, en
   assert.match(pageSource, /door-sign-light/);
   assert.match(readProjectFile("src/screen_order_message.js"), /print-slot/);
   const cartSource = readProjectFile("src/screen_cart_checkout.js");
-  assert.match(cartSource, /buildEarliestOrderDateText\(CURRENT_CART_STATE\.items/);
+  assert.match(cartSource, /buildEarliestOrderDateText\(cartEntry\.cartGroup\.items/);
   assert.match(cartSource, /checkout-footer-fee-note/);
   assert.match(readProjectFile("src/app_router.js"), /data-roll/);
 });
