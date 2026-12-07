@@ -103,6 +103,21 @@ function markBatchStepSent(batch, businessSlug, channel, nowMs, appOrderId) {
   return { code: wasSent ? "SUCCESS_STEP_RESENT" : "SUCCESS_STEP_SENT", batch: Object.assign({}, batch, { steps: updatedSteps }) };
 }
 
+/* The bag can change after the batch was built (back to the bag, more of an item, a new store). A batch whose unsent
+   stores no longer match the bag is stale: it would send the old order and then empty the store from the bag. Stores
+   held because they were closed are left out, and a sent store has already left the bag. */
+function isBatchInSyncWithCart(batch, cartState) {
+  if (!batch || !Array.isArray(batch.steps)) { return false; }
+  var heldSlugs = (batch.heldStores || []).map(function (heldStore) { return heldStore.businessSlug; });
+  var cartGroups = sendBatchApi.groupCartItemsByBusiness(cartState).filter(function (cartGroup) { return heldSlugs.indexOf(cartGroup.businessSlug) === -1; });
+  var unsentSteps = batch.steps.filter(function (sendStep) { return sendStep.status !== "sent"; });
+  if (cartGroups.length !== unsentSteps.length) { return false; }
+  return unsentSteps.every(function (sendStep) {
+    var cartGroup = cartGroups.find(function (candidate) { return candidate.businessSlug === sendStep.businessSlug; });
+    return Boolean(cartGroup) && JSON.stringify(cartGroup.items) === JSON.stringify(sendStep.items);
+  });
+}
+
 function summarizeBatchProgress(batch) {
   var sendSteps = batch && Array.isArray(batch.steps) ? batch.steps : [];
   var sentCount = sendSteps.filter(function (sendStep) { return sendStep.status === "sent"; }).length;
@@ -118,6 +133,7 @@ if (typeof module !== "undefined" && module.exports) {
     markBatchStepSent: markBatchStepSent,
     beginBatchStepSending: beginBatchStepSending,
     cancelBatchStepSending: cancelBatchStepSending,
-    summarizeBatchProgress: summarizeBatchProgress
+    summarizeBatchProgress: summarizeBatchProgress,
+    isBatchInSyncWithCart: isBatchInSyncWithCart
   };
 }

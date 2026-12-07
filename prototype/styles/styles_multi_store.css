@@ -84,6 +84,7 @@
 @media (min-width: 960px) {
   .checkout-main .cart-store, .checkout-main .cart-add-store, .checkout-main .cart-customer-heading { margin-left: 0; margin-right: 0; }
   .send-steps, .send-progress, .send-actions, .send-done, .send-hint { max-width: 640px; }
+  .receipt-printer { max-width: 616px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .send-progress-bar span { transition: none; }
@@ -99,6 +100,9 @@
   background-color: var(--tag-paper); color: var(--tag-paper-ink); box-shadow: 0 2px 6px rgba(27, 24, 56, 0.10);
   background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(27, 24, 56, 0.07) 27px 28px);
   font-variant-numeric: tabular-nums;
+  /* The paper keeps its light color in the dark theme, so the text colors on it stay fixed too (contrast AA). */
+  --ink-soft: #4A4668; --accent-text: #8A2E0B; --open-green: #1E6B3A; --chip-open-bg: #D5EDD8; --sun-soft: #FFDF8A; --tag-ink: #1B1838;
+  --tag-rx-bg: #FBE1DC; --tag-rx-ink: #8A1F12;
 }
 .send-step.receipt::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px;

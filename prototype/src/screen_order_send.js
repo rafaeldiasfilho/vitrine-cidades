@@ -180,7 +180,20 @@ function resetCheckoutAfterSending() {
 /* The comandas print once when the screen opens; redraws after a send do not print them all again. */
 var ORDER_SEND_PRINTED_BATCH = null;
 
+/* A batch that no longer matches the bag is dropped (name, address and choices stay in the bag's form), so the
+   customer reviews the bag again instead of sending an old order. */
+function dropStaleOrderSendBatch() {
+  if (!ORDER_SEND_BATCH || isBatchInSyncWithCart(ORDER_SEND_BATCH, CURRENT_CART_STATE)) { return false; }
+  var wasStarted = ORDER_SEND_BATCH.steps.some(function (sendStep) { return sendStep.status === "sent"; });
+  ORDER_SEND_BATCH = null;
+  ORDER_SEND_CUSTOMER = null;
+  LAST_GENERATED_ORDER = null;
+  showToastMessage(wasStarted ? "A sacola mudou. Confira as lojas que faltam e envie de novo." : "A sacola mudou. Confira e envie de novo.");
+  return true;
+}
+
 function renderOrderSendScreen(screenRootElement) {
+  dropStaleOrderSendBatch();
   if (!ORDER_SEND_BATCH) { window.location.hash = "#/carrinho"; return; }
   var isFirstPrint = ORDER_SEND_PRINTED_BATCH !== ORDER_SEND_BATCH.steps[0].messageText;
   ORDER_SEND_PRINTED_BATCH = ORDER_SEND_BATCH.steps[0].messageText;
@@ -205,7 +218,7 @@ function renderOrderSendScreen(screenRootElement) {
     (progress.isComplete ? "" : '<p class="send-hint">Pelo app, você acompanha aqui se a loja aceitou e quando sai. Pelo WhatsApp, a conversa segue lá. A sacola só esvazia das lojas que já receberam.</p>') +
     '<div class="send-actions">' + (hasAppOrders ? '<a class="' + (progress.isComplete ? "primary-button" : "ghost-button") + '" href="#/meus-pedidos">Acompanhar meus pedidos</a>' : "") +
     (progress.isComplete ? '<a class="ghost-button" href="#/" id="send-new-order-link">Começar outro pedido</a>' : "") + "</div>" +
-    '<div class="demo-footer-note">Demonstração: o pedido pelo app chega no Painel do dono desta loja, neste mesmo aparelho. Abra em outra aba para aceitar e ver o status mudar aqui.</div>';
+    '<div class="demo-footer-note">Demonstração: o pedido pelo app chega no Painel do dono de cada loja, neste mesmo aparelho. Abra em outra aba para aceitar e ver o status mudar aqui.</div>';
 
   screenRootElement.querySelectorAll("[data-send-app]").forEach(function (sendButton) {
     sendButton.addEventListener("click", function () { handleSendByAppClick(screenRootElement, sendButton); });

@@ -12,6 +12,11 @@ var INBOX_STATUS_LABELS = {
   received: "Novo", accepted: "Aceito", on_the_way: "Saiu para entrega", ready_for_pickup: "Pronto para retirar", delivered: "Entregue", refused: "Recusado"
 };
 
+/* A pickup order that was finished was picked up, not delivered. */
+function describeInboxStatus(appOrder) {
+  return appOrder.status === "delivered" && appOrder.deliveryMode !== "delivery" ? "Retirado" : INBOX_STATUS_LABELS[appOrder.status];
+}
+
 function buildInboxOrderCardHtml(appOrder) {
   var orderCode = escapeHtmlText(appOrder.orderCode);
   var itemRows = appOrder.items.map(function (orderItem) {
@@ -27,7 +32,7 @@ function buildInboxOrderCardHtml(appOrder) {
   var deliveryText = appOrder.deliveryMode === "delivery" ? "Entrega em " + appOrder.deliveryAddressLine : "Retira no balcão";
   return '<li class="inbox-order" data-status="' + appOrder.status + '"><div class="inbox-order-head">' +
     '<span class="inbox-order-who"><strong>' + escapeHtmlText(appOrder.customerName) + "</strong> · pedido " + orderCode + " · " + formatInboxClock(appOrder.placedAtMs) + "</span>" +
-    '<span class="inbox-status-chip">' + escapeHtmlText(INBOX_STATUS_LABELS[appOrder.status]) + (appOrder.status === "accepted" ? " · " + appOrder.readyInMinutes + " min" : "") + "</span></div>" +
+    '<span class="inbox-status-chip">' + escapeHtmlText(describeInboxStatus(appOrder)) + (appOrder.status === "accepted" ? " · " + appOrder.readyInMinutes + " min" : "") + "</span></div>" +
     '<ul class="inbox-items">' + itemRows + "</ul>" +
     '<p class="inbox-order-meta">' + escapeHtmlText(deliveryText) + " · " + escapeHtmlText(appOrder.paymentMethodName) +
     (appOrder.orderWhenText ? " · para " + escapeHtmlText(appOrder.orderWhenText) : "") + "</p>" +
@@ -80,6 +85,6 @@ function wireOwnerInbox(business) {
     if (actionResult.code !== "SUCCESS_ACTION_APPLIED") { showToastMessage("Esse pedido já mudou. Veja como está agora."); refreshOwnerInbox(business, orderCode); return; }
     saveAppOrder(actionResult.appOrder);
     refreshOwnerInbox(business, orderCode);
-    showToastMessage("Pedido " + orderCode + ": " + INBOX_STATUS_LABELS[actionResult.appOrder.status].toLowerCase() + ". O cliente já vê no app.");
+    showToastMessage("Pedido " + orderCode + ": " + describeInboxStatus(actionResult.appOrder).toLowerCase() + ". O cliente já vê no app.");
   });
 }

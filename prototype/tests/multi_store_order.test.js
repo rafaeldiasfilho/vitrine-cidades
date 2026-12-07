@@ -5,9 +5,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { createEmptyCartState, addItemToCartState } = require("../src/cart_logic.js");
+const { createEmptyCartState, addItemToCartState, removeBusinessFromCartState } = require("../src/cart_logic.js");
 const {
-  buildOrderSendBatch, markBatchStepSent, summarizeBatchProgress, canBusinessReceiveAppOrders, beginBatchStepSending, cancelBatchStepSending
+  buildOrderSendBatch, markBatchStepSent, summarizeBatchProgress, canBusinessReceiveAppOrders, beginBatchStepSending, cancelBatchStepSending,
+  isBatchInSyncWithCart
 } = require("../src/order_send_batch_logic.js");
 const {
   buildAppOrderFromStep, applyAppOrderAction, listAppOrderActions, describeAppOrderForCustomer, validateStoredAppOrders,
@@ -228,4 +229,47 @@ test("bug screen script did not parse: every file in src/ is valid JavaScript", 
   for (const sourceFile of fs.readdirSync(sourceDirectory).filter((fileName) => fileName.endsWith(".js"))) {
     assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(sourceDirectory, sourceFile), "utf8"), { filename: sourceFile }), sourceFile);
   }
+});
+
+test("bug stale send batch: going back to the bag and changing it no longer sends the old order", () => {
+  const cartState = bagWithTwoStores();
+  const batch = buildOrderSendBatch(batchInput({ cartState })).batch;
+  assert.equal(isBatchInSyncWithCart(batch, cartState), true);
+  const moreXsalada = addItemToCartState(cartState, "trevo", { productSlug: "x-salada", productName: "X-salada", priceCents: 1800 }, 2, [{ addonName: "Bacon", priceCents: 300 }], "").cartState;
+  assert.equal(isBatchInSyncWithCart(batch, moreXsalada), false, "more of an item makes the batch stale");
+  const newStore = addItemToCartState(cartState, "outra", { productSlug: "bolo", productName: "Bolo", priceCents: 900 }, 1, [], "").cartState;
+  assert.equal(isBatchInSyncWithCart(batch, newStore), false, "a new store makes the batch stale");
+  const afterSend = markBatchStepSent(batch, "trevo", "app", NOW_MS, "ABCD").batch;
+  const bagAfterSend = removeBusinessFromCartState(cartState, "trevo").cartState;
+  assert.equal(isBatchInSyncWithCart(afterSend, bagAfterSend), true, "a sent store has left the bag and still matches");
+  assert.equal(isBatchInSyncWithCart(markBatchStepSent(afterSend, "geladinho", "app", NOW_MS, "EFGH").batch, createEmptyCartState()), true);
+  assert.equal(isBatchInSyncWithCart(null, cartState), false);
+});
+
+test("bug stale send batch: a closed store held in the bag can change without spoiling the batch", () => {
+  const cartState = bagWithTwoStores();
+  const batch = buildOrderSendBatch(batchInput({ cartState, acceptsNowBySlug: { trevo: { accepts: true }, geladinho: { accepts: false } } })).batch;
+  assert.equal(batch.heldStores.length, 1);
+  const moreIceCream = addItemToCartState(cartState, "geladinho", { productSlug: "casquinha", productName: "Casquinha mista", priceCents: 700 }, 1, [], "").cartState;
+  assert.equal(isBatchInSyncWithCart(batch, moreIceCream), true);
+});
+
+test("bug stale send batch: the send and WhatsApp screens drop a batch that no longer matches the bag", () => {
+  const sendScreen = fs.readFileSync(path.join(__dirname, "..", "src", "screen_order_send.js"), "utf8");
+  const messageScreen = fs.readFileSync(path.join(__dirname, "..", "src", "screen_order_message.js"), "utf8");
+  assert.match(sendScreen, /function renderOrderSendScreen\(screenRootElement\) \{\s*dropStaleOrderSendBatch\(\);/);
+  assert.match(sendScreen, /isBatchInSyncWithCart\(ORDER_SEND_BATCH, CURRENT_CART_STATE\)/);
+  assert.match(messageScreen, /dropStaleOrderSendBatch\(\);[\s\S]*if \(routeParam && !sendStep\)/);
+});
+
+test("bug bag total counted a closed store that is not sent now", () => {
+  const cartScreen = fs.readFileSync(path.join(__dirname, "..", "src", "screen_cart_checkout.js"), "utf8");
+  const totalFunction = cartScreen.slice(cartScreen.indexOf("function calculateBagGrandTotalCents"), cartScreen.indexOf("function buildCartTotalsHtml"));
+  assert.match(totalFunction, /SUCCESS_BUSINESS_ACCEPTS_ORDER/);
+});
+
+test("bug comanda text faded in the dark theme: the paper fixes its own text colors", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "styles", "styles_multi_store.css"), "utf8");
+  const receiptRule = css.slice(css.indexOf(".send-step.receipt {"), css.indexOf("}", css.indexOf(".send-step.receipt {")));
+  ["--ink-soft", "--accent-text", "--open-green"].forEach((variableName) => assert.match(receiptRule, new RegExp(variableName + ": #")));
 });

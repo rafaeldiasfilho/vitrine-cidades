@@ -41,7 +41,7 @@ function buildDesktopCartPanelInnerHtml(business) {
   return titleHtml + buildSideCartLinesHtml(sideCartSummary) +
     '<div class="side-cart-subtotal"><span>Itens</span><strong>' + formatPriceCentsAsBRL(sideCartSummary.subtotalCents) + "</strong></div>" +
     buildOtherStoresInBagHtml(sideCartSummary.otherStores) +
-    '<p class="side-cart-note">' + (isOpenNow ? "Entrega, pagamento e seu nome no próximo passo." : "Fechado agora: dá para montar, e o pedido vai quando abrir.") + "</p>" +
+    '<p class="side-cart-note">' + (isOpenNow ? "Entrega, pagamento e seu nome no próximo passo." : "Fechado agora: dá para montar e enviar quando abrir.") + "</p>" +
     '<a class="primary-button side-cart-wide" href="#/carrinho">' + (sideCartSummary.otherStores.length ? "Ver sacola e enviar" : "Continuar para entrega e pagamento") + "</a>";
 }
 

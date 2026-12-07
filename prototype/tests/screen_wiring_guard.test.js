@@ -159,5 +159,5 @@ test("bug prescription photo request: no screen asks the customer to send a pres
 
 // 2026-12-04, gap (review, LGPD): the order form collected name and address with no notice of where they go.
 test("bug order form without privacy notice: checkout shows the notice from the checkout helper", () => {
-  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildOrderPrivacyNoticeText\(receiverNames\.join\(" e "\), appStoresCount > 0\)/);
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildOrderPrivacyNoticeText\(joinNamesInPortuguese\(receiverNames\), appStoresCount > 0\)/);
 });

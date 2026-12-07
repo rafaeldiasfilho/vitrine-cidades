@@ -39,18 +39,19 @@ const PATROL_SETUP_SCRIPTS = {
     addProductToCurrentCart(donaCida.businessSlug, donaCida.menuSections[0].products[0], 1, [], "");
   },
   sendBatch: function () {
+    /* Farmácia é vitrine (sem itens na sacola); o envio da farmácia só por WhatsApp está nos testes. */
     var trevo = findDemoBusinessBySlug("lanchonete-do-trevo-demo");
-    var farmacia = DEMO_PHARMACIES[0];
+    var geladinho = findDemoBusinessBySlug("sorveteria-geladinho-demo");
     addProductToCurrentCart(trevo.businessSlug, trevo.menuSections[0].products[0], 1, [], "");
-    addProductToCurrentCart(farmacia.businessSlug, listPublicPharmacyProducts(farmacia)[0], 1, [], "");
+    addProductToCurrentCart(geladinho.businessSlug, geladinho.menuSections[0].products[0], 1, [], "");
     var choices = {};
     choices[trevo.businessSlug] = { deliveryMode: "delivery", paymentMethodName: trevo.paymentMethods[0] };
-    choices[farmacia.businessSlug] = { deliveryMode: "pickup", paymentMethodName: farmacia.paymentMethods[0] };
+    choices[geladinho.businessSlug] = { deliveryMode: "pickup", paymentMethodName: geladinho.paymentMethods[0] };
     var accepts = {};
     accepts[trevo.businessSlug] = { accepts: true };
-    accepts[farmacia.businessSlug] = { accepts: true };
+    accepts[geladinho.businessSlug] = { accepts: true };
     var customer = { customerName: "Ana", deliveryAddressLine: "Rua A, 10", orderWhenText: "", orderNoteText: "" };
-    var batchResult = buildOrderSendBatch({ cartState: CURRENT_CART_STATE, businesses: [trevo, farmacia], acceptsNowBySlug: accepts, customer: customer, storeChoices: choices, cityName: DEMO_CITY.cityName });
+    var batchResult = buildOrderSendBatch({ cartState: CURRENT_CART_STATE, businesses: [trevo, geladinho], acceptsNowBySlug: accepts, customer: customer, storeChoices: choices, cityName: DEMO_CITY.cityName });
     startOrderSendBatch(batchResult.batch, customer);
   },
   appOrders: function () {

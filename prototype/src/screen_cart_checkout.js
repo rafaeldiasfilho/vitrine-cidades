@@ -15,7 +15,7 @@ var ORDER_AVAILABILITY_TIMER_ID = null;
 function buildClosedNoticeText(cartBusiness, orderAcceptance) {
   return cartBusiness.businessName + " está fechado agora" +
     (orderAcceptance.nextOpeningLabel ? " (" + orderAcceptance.nextOpeningLabel + ")" : "") +
-    ". O pedido dessa loja fica guardado na sacola e vai quando ela abrir; as outras seguem.";
+    ". O pedido dessa loja fica guardado na sacola para você enviar quando ela abrir; as outras seguem.";
 }
 
 var CHECKOUT_ERROR_MESSAGES_BY_CODE = {
@@ -138,21 +138,30 @@ function buildCustomerFieldsHtml(cartEntries) {
     '<input id="checkout-when-input" class="field-input" placeholder="' + (cartHasOrderOnlyItem() ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") + '" autocomplete="off" enterkeyhint="next" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderWhenText) + '"></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
     '<input id="checkout-note-input" class="field-input" placeholder="Opcional" autocomplete="off" enterkeyhint="done" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>' +
-    '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(receiverNames.join(" e "), appStoresCount > 0)) + "</p>";
+    '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(joinNamesInPortuguese(receiverNames), appStoresCount > 0)) + "</p>";
+}
+
+/* Only stores open now count: a closed store stays in the bag and is not sent with this batch. */
+/* "A", "A e B", "A, B e C". */
+function joinNamesInPortuguese(names) {
+  if (names.length <= 1) { return names.join(""); }
+  return names.slice(0, -1).join(", ") + " e " + names[names.length - 1];
 }
 
 function calculateBagGrandTotalCents(cartEntries) {
-  return cartEntries.reduce(function (sum, cartEntry) { return sum + calculateStoreTotalCents(cartEntry); }, 0);
+  return cartEntries.reduce(function (sum, cartEntry) {
+    return readOrderAcceptance(cartEntry.business).code === "SUCCESS_BUSINESS_ACCEPTS_ORDER" ? sum + calculateStoreTotalCents(cartEntry) : sum;
+  }, 0);
 }
 
 function buildCartTotalsHtml(cartEntries) {
   var storeLines = cartEntries.map(function (cartEntry) {
     var isClosedNow = readOrderAcceptance(cartEntry.business).code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER";
-    return '<div class="totals-line"><span>' + escapeHtmlText(cartEntry.business.businessName) + (isClosedNow ? " (vai quando abrir)" : "") + "</span><span>" + formatPriceCentsAsBRL(calculateStoreTotalCents(cartEntry)) +
+    return '<div class="totals-line"><span>' + escapeHtmlText(cartEntry.business.businessName) + (isClosedNow ? " (fica guardado)" : "") + "</span><span>" + formatPriceCentsAsBRL(calculateStoreTotalCents(cartEntry)) +
       (isStoreFeeToAgree(cartEntry) ? " + entrega" : "") + "</span></div>";
   }).join("");
   return '<div class="totals-box">' + storeLines +
-    '<div class="totals-line totals-grand"><span>' + (cartEntries.length > 1 ? "Total das " + cartEntries.length + " lojas" : "Total") + "</span><span>" +
+    '<div class="totals-line totals-grand"><span>' + (countOpenCartStores(cartEntries) > 1 ? "Total das " + countOpenCartStores(cartEntries) + " lojas" : "Total") + "</span><span>" +
     formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries)) + "</span></div>" +
     (cartEntries.length > 1 ? '<p class="totals-split-note">Cada loja cobra a parte dela, na entrega ou no Pix dela.</p>' : "") + "</div>";
 }
