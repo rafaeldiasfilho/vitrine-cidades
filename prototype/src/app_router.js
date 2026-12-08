@@ -172,6 +172,7 @@ function markActiveNavigationTab(routeName) {
   /* Computer top bar: "Para comerciantes" is the current page on the merchant screens. */
   var merchantLinkElement = document.querySelector(".nav-merchant-link");
   var currentRouteName = parseRouteFromHash(window.location.hash).routeName;
+  if (currentRouteName === "planos" && arePlanScreensArchived()) { currentRouteName = ""; } /* archived: #/planos shows the home screen */
   if (merchantLinkElement && isMerchantRouteName(currentRouteName)) { merchantLinkElement.setAttribute("aria-current", "page"); }
   if (merchantLinkElement && !isMerchantRouteName(currentRouteName)) { merchantLinkElement.removeAttribute("aria-current"); }
   placeNavigationPill();
@@ -258,7 +259,7 @@ function renderRouteScreen(screenRootElement, routeName, routeParam) {
   else if (routeName === "carrinho") { renderCartScreen(screenRootElement); markActiveNavigationTab("cart"); }
   else if (routeName === "seu-comercio") { renderMerchantPreviewScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "divulgar") { renderMerchantHandoutScreen(screenRootElement); markActiveNavigationTab(""); }
-  else if (routeName === "planos") { renderPlansScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "planos" && !arePlanScreensArchived()) { renderPlansScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "o-que-voce-paga") { renderWhatYouPayScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (OWNER_DASHBOARD_ROUTE_NAMES.indexOf(routeName) !== -1) { renderOwnerDashboardScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
@@ -285,6 +286,7 @@ document.addEventListener("click", function (clickEvent) {
   showToastMessage("Demonstração: o número é fictício. No app real, este botão liga para a farmácia.");
 });
 window.addEventListener("DOMContentLoaded", function () {
+  document.documentElement.classList.toggle("plans-archived", arePlanScreensArchived());
   loadCartStateFromStorage();
   wireDesktopTopBar();
   renderCurrentRoute();

@@ -27,7 +27,7 @@ function buildOwnerAreaTabsHtml(activeTab, businessSlug) {
   var slugPath = businessSlug ? "/" + encodeURIComponent(businessSlug) : "";
   var tabs = [
     { tabName: "sales", label: "Vendas", href: "#/dono" + slugPath },
-    { tabName: "menu", label: "Cardápio e plano", href: "#/painel" }
+    { tabName: "menu", label: arePlanScreensArchived() ? "Cardápio" : "Cardápio e plano", href: "#/painel" }
   ];
   return '<nav class="owner-tabs" aria-label="Painel do dono">' + tabs.map(function (tab) {
     return '<a class="owner-tab' + (tab.tabName === activeTab ? " is-current" : "") + '" href="' + tab.href + '"' +
@@ -387,7 +387,8 @@ function buildHistoryListHtml(history, access) {
   if (!access.canSeeTrends) {
     var recentOrders = listOrderHistory(history, { maxDays: access.historyDays, pageSize: access.recentOrderLimit }).orders;
     return '<ol class="history-list">' + recentOrders.map(buildOrderRowHtml).join("") + "</ol>" +
-      '<p class="owner-lock-note">No Grátis aparecem os 5 últimos pedidos. O histórico completo, com busca, vem no Plus. <a href="#/planos">Comparar planos</a></p>';
+      (arePlanScreensArchived() ? '<p class="owner-lock-note">Aqui aparecem os 5 últimos pedidos.</p>' :
+      '<p class="owner-lock-note">No Grátis aparecem os 5 últimos pedidos. O histórico completo, com busca, vem no Plus. <a href="#/planos">Comparar planos</a></p>');
   }
   var historyResult = listOrderHistory(history, { searchText: OWNER_DASHBOARD_HISTORY_STATE.searchText, pageSize: OWNER_DASHBOARD_HISTORY_STATE.shownCount });
   var countText = historyResult.totalCount.toLocaleString("pt-BR") + (historyResult.totalCount === 1 ? " pedido" : " pedidos") +
@@ -440,6 +441,7 @@ function downloadOrdersCsv(business, history) {
 /* ---------- screen ---------- */
 
 function buildLockedSectionHtml(titleText, bodyText, planLabel) {
+  if (arePlanScreensArchived()) { return ""; } /* plan screens archived: no locked teaser that points nowhere */
   return '<div class="owner-locked"><span class="owner-locked-icon" aria-hidden="true">🔒</span><div><p class="owner-locked-title">' + escapeHtmlText(titleText) +
     '</p><p class="owner-locked-body">' + escapeHtmlText(bodyText) + ' <a href="#/planos">Ver o plano ' + planLabel + "</a></p></div></div>";
 }
@@ -457,7 +459,7 @@ function buildOwnerHeaderHtml(business) {
     buildOwnerAreaTabsHtml("sales", business.businessSlug) +
     '<div class="owner-pickers"><div class="field-group"><label class="field-label" for="owner-business-select">Loja (exemplo)</label>' +
     '<select id="owner-business-select" class="field-select">' + businessOptions + "</select></div>" +
-    '<div class="field-group"><label class="field-label" for="owner-plan-select">Ver como plano</label>' +
+    '<div class="field-group plan-view-switch"><label class="field-label" for="owner-plan-select">Ver como plano</label>' +
     '<select id="owner-plan-select" class="field-select">' + planOptions + "</select></div></div>";
 }
 
@@ -495,10 +497,10 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
       '<section class="owner-card" aria-labelledby="owner-products-title"><h2 class="owner-card-title" id="owner-products-title">Produtos mais vistos</h2>' +
       '<p class="owner-lead">Cada clique é alguém que abriu o produto no cardápio.</p>' + buildProductRankingHtml(history, access) + "</section>" +
       '<div class="owner-pair">' + buildVisitFunnelHtml(history) + buildOrderMixHtml(history) + "</div>"
-    : '<section class="owner-card">' + buildLockedSectionHtml("Gráfico de vendas e cliques por produto", "Veja quais produtos o povo mais olha e quanto vendeu em cada dia do mês.", MERCHANT_PLAN_LABELS.plus) + "</section>";
+    : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Gráfico de vendas e cliques por produto", "Veja quais produtos o povo mais olha e quanto vendeu em cada dia do mês.", MERCHANT_PLAN_LABELS.plus) + "</section>";
   var reportsHtml = access.canSeeReports
     ? '<section class="owner-card" aria-labelledby="owner-peak-title"><h2 class="owner-card-title" id="owner-peak-title">Horário de movimento</h2>' + buildPeakHoursHtml(history) + "</section>"
-    : '<section class="owner-card">' + buildLockedSectionHtml("Horário de movimento e comparação", "Saiba o dia e a hora que mais chegam pedidos e compare com o período anterior.", MERCHANT_PLAN_LABELS.pro) + "</section>";
+    : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Horário de movimento e comparação", "Saiba o dia e a hora que mais chegam pedidos e compare com o período anterior.", MERCHANT_PLAN_LABELS.pro) + "</section>";
   var csvButtonHtml = access.canSeeReports ? '<button type="button" class="ghost-button" id="owner-csv-button">Baixar planilha</button>' : "";
   var searchHtml = access.canSeeTrends ? '<div class="field-group history-search"><label class="field-label" for="history-search-input">Buscar no histórico</label>' +
     '<input id="history-search-input" class="field-input" type="search" autocomplete="off" placeholder="Produto, código, Pix, entrega…" value="' + escapeHtmlText(OWNER_DASHBOARD_HISTORY_STATE.searchText) + '"></div>' +
@@ -520,7 +522,7 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
     '<div class="demo-footer-note">Demonstração: os números são inventados para esta loja fictícia, sempre os mesmos para cada dia. ' +
     "Os produtos que você abrir e os pedidos que gerar neste aparelho entram marcados como “seu teste”, sem nome, telefone ou endereço. Os pedidos pelo app ficam só neste aparelho e somem em 2 dias." +
     '<br><button type="button" class="link-button" id="owner-clear-tests">Apagar meus testes desta loja</button></div></div>';
-  if (!access.canSeeTrends) {
+  if (!access.canSeeTrends && !arePlanScreensArchived()) {
     screenRootElement.querySelector(".owner-col-period").insertAdjacentHTML("beforeend", '<p class="owner-lock-note">Seu plano: ' + MERCHANT_PLAN_LABELS[access.planName] +
       ". O " + nextPlanLabel + " mostra 30 e 90 dias, visitas e cliques. <a href=\"#/planos\">Comparar planos</a></p>");
   }

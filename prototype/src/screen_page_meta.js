@@ -23,6 +23,7 @@ function applyStoreStructuredData(business) {
 }
 
 function applyPageMetaForRoute(routeName, routeParam) {
+  if (routeName === "planos" && arePlanScreensArchived()) { routeName = ""; } /* archived: #/planos shows the home screen */
   var context = findPageMetaContext(routeName, routeParam);
   var pageMeta = buildPageMeta(routeName, context);
   document.title = pageMeta.title;
