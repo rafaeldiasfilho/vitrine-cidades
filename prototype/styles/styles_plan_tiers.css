@@ -22,7 +22,7 @@
 .spotlight-tier-free .spotlight-buy { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 14px; }
 .spotlight-tier-free .spotlight-price { flex-direction: row; align-items: baseline; gap: 8px; font-size: 22px; }
 .spotlight-tier-free .spotlight-buy .primary-button { max-width: none; min-height: 48px; font-size: 16px; }
-.spotlight-tier-free .spotlight-close { right: 10px; top: 10px; width: 40px; height: 40px; background: var(--paper); box-shadow: none; }
+.spotlight-tier-free .spotlight-close { right: 10px; top: 10px; width: 40px; height: 40px; background: var(--paper); color: var(--ink); box-shadow: none; } /* bug 07/12: dark "×" on the dark paper */
 
 /* ---------- Pro: extras to tick and "Mais da loja" ---------- */
 .spotlight-addon-chips { display: flex; flex-wrap: wrap; gap: 8px; }

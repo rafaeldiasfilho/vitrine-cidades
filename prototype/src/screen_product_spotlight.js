@@ -83,7 +83,7 @@ function openProductSpotlight(business, menuProduct, originElement, onOrder) {
     factsHtml + buildSpotlightAddonsHtml(details) +
     '<div class="spotlight-buy"><p class="spotlight-price"><span class="spotlight-price-label">' + (details.canPickAddons ? "Total" : "Preço") + "</span>" +
     '<span class="spotlight-price-value" aria-live="polite">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></p>" +
-    '<button type="button" class="primary-button spotlight-order"' + (orderButton.isDisabled ? " disabled" : "") + ">" + orderButton.buttonLabel + "</button></div>" +
+    '<button type="button" class="primary-button spotlight-order store-accent-button" style="' + buildStoreAccentStyle(business) + '"' + (orderButton.isDisabled ? " disabled" : "") + ">" + orderButton.buttonLabel + "</button></div>" +
     buildSpotlightMoreHtml(business, details) + "</div></div>";
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(spotlightElement);

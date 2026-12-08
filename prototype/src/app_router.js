@@ -242,6 +242,7 @@ function renderCurrentRoute(routeChangeEvent) {
     markActiveNavigationTab("");
   }
 
+  if (typeof applyPageMetaForRoute === "function") { applyPageMetaForRoute(routeName, routeParam); }
   scrollAppToTop();
   placeCheckoutFooterAboveNavigation();
   updateCartBadgeCount();
