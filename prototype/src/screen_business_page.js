@@ -245,7 +245,7 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px">' +
     '<span class="quantity-stepper"><button type="button" data-step="-1" aria-label="Menos um">−</button>' +
     '<strong id="sheet-quantity-value" aria-live="polite">1</strong><button type="button" data-step="1" aria-label="Mais um">+</button></span>' +
-    '<button class="primary-button confirm-button" id="sheet-add-button" style="flex:1; margin:0">' +
+    '<button class="primary-button confirm-button store-accent-button" id="sheet-add-button" style="flex:1; margin:0;' + buildStoreAccentStyle(business) + '">' +
     '<span class="confirm-button-track"><span class="confirm-button-label">Adicionar — <span id="sheet-add-price"></span></span>' +
     '<span class="confirm-button-done" aria-hidden="true">Adicionado ✓</span></span></button></div></div>';
   var previouslyFocusedElement = document.activeElement;

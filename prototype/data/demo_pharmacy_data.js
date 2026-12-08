@@ -14,7 +14,7 @@ var DEMO_PHARMACIES = [
     coverEmoji: "💊",
     coverGradient: ["#D7E9DF", "#A9CDBB"],
     facadePaint: "bandeira",
-    storeBrand: { theme: "botica", kicker: "Farmácia", wordmark: "Central", tagline: "Manipulação e entrega em casa" },
+    storeBrand: { theme: "botica", kicker: "Farmácia", wordmark: "Central", tagline: "Sem receita e entrega em casa" },
     whatsappNumber: "5517990000011",
     storeFacts: { sinceYear: 1988, neighborhoods: ["toda a cidade"], licenseText: "Farmacêutico responsável e alvará sanitário em dia (números fictícios)", hasGoogleReviews: true },
     addressLine: "Rua São João, 340 (fictício)",

@@ -49,3 +49,7 @@ test("bug Dona Lurdes PR 28: no half-empty picker row, no plan upsell text point
 test("bug Dona Lurdes PR 28: on #/planos the computer top bar does not mark 'Para comerciantes' with 'Início'", () => {
   assert.match(readProjectFile("src/app_router.js"), /if \(currentRouteName === "planos" && arePlanScreensArchived\(\)\) \{ currentRouteName = ""; \}/);
 });
+
+test("archived: #/planos gets the home tab title, not 'Planos' (merge with PR 27 titles)", () => {
+  assert.match(readProjectFile("src/screen_page_meta.js"), /if \(routeName === "planos" && arePlanScreensArchived\(\)\) \{ routeName = ""; \}/);
+});
