@@ -129,8 +129,10 @@ test("merchant panel builds sample orders from all available products", () => {
   assert.match(readProjectFile("src/screen_merchant_panel.js"), /pickSampleOrderProducts\(business, 2\)/);
 });
 
+/* 09/12, Especificação Mestra v1.1: the pharmacy page lists no product at all (directory only); the search logic
+   keeps the prescription filter for the day a legal opinion allows a list. */
 test("pharmacy screens list products through the prescription filter", () => {
-  assert.match(readProjectFile("src/screen_business_page.js"), /listPublicPharmacyProducts\(business\)\.map/);
+  assert.doesNotMatch(readProjectFile("src/screen_business_page.js"), /listPublicPharmacyProducts\(/);
   assert.doesNotMatch(readProjectFile("src/screen_business_page.js"), /business\.pharmacyProducts\.map/);
   assert.match(readProjectFile("src/price_comparison_logic.js"), /listPublicPharmacyProducts\(pharmacyBusiness\)\.forEach/);
 });

@@ -62,5 +62,5 @@ test("regressão: a tela do painel trata farmácia com aviso próprio antes de e
   const guardAt = screenSource.indexOf('routeResult.code === "ERROR_SHOP_WITHOUT_DASHBOARD"', renderStart);
   const pickAt = screenSource.indexOf("var routeBusiness", renderStart);
   assert.ok(guardAt > renderStart && guardAt < pickAt, "o aviso vem antes do fallback para a primeira loja");
-  assert.match(screenSource, /ainda não tem painel de vendas/);
+  assert.match(screenSource, /ainda não tem painel de pedidos/);
 });

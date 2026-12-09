@@ -1,5 +1,5 @@
 "use strict";
-/* Category listing and the search screen with pharmacy price comparison. */
+/* Category listing and the search screen (pharmacies show up by name only: no medicine prices, spec v1.1). */
 
 function renderCategoryScreen(screenRootElement, categorySlug) {
   var category = findDemoCategoryBySlug(categorySlug);
@@ -19,19 +19,6 @@ function renderCategoryScreen(screenRootElement, categorySlug) {
     (categorySlug === "farmacias" ? '<div style="margin:14px 16px"><a class="ghost-button" href="#/farmacias">Ver escala de plantão</a></div>' : "");
 }
 
-function buildPharmacyOffersHtml(pharmacyOffers) {
-  var offerRows = pharmacyOffers.map(function (offer) {
-    var priceHtml = offer.quoteOnly
-      ? '<span class="info-tag">sob orçamento</span>'
-      : (Number.isInteger(offer.priceCents) ? "<span class=\"price-tag\">" + formatPriceCentsAsBRL(offer.priceCents) + "</span>" : '<span class="muted-text">preço indisponível</span>');
-    return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(offer.productName) +
-      '<span class="price-updated-note">' + escapeHtmlText(offer.pharmacyName) + " — atualizado em " + formatIsoDateAsPt(offer.priceUpdatedOn) + "</span></span>" +
-      "<span>" + priceHtml + "</span></div>";
-  }).join("");
-  return '<h2 class="section-heading">Preços nas farmácias (menor primeiro)</h2>' +
-    '<div class="business-list">' + offerRows + "</div>";
-}
-
 function buildFoodMatchesHtml(foodMatches) {
   var matchRows = annotateCheapestFoodMatches(foodMatches).map(function (foodMatch) {
     var cheapestHtml = foodMatch.isCheapest ? ' <span class="info-tag tag-cheapest">mais barato entre ' + foodMatch.placesCount + " lugares</span>" : "";
@@ -46,9 +33,8 @@ function buildFoodMatchesHtml(foodMatches) {
 
 function buildSearchResultsHtml(queryText) {
   var foodSearch = searchFoodProductMatches(DEMO_FOOD_BUSINESSES, queryText);
-  var pharmacySearch = searchPharmacyProductOffers(DEMO_PHARMACIES, queryText);
   if (foodSearch.code === "ERROR_QUERY_TOO_SHORT") {
-    return '<div class="empty-state">Digite pelo menos 2 letras.<br>Experimente “coxinha”, “açaí” ou “dipirona”.</div>';
+    return '<div class="empty-state">Digite pelo menos 2 letras.<br>Experimente “coxinha”, “açaí” ou “bolo”.</div>';
   }
   var resultsHtml = "";
   var businessSearch = searchBusinessesByName(getAllDemoBusinesses(), queryText);
@@ -56,7 +42,6 @@ function buildSearchResultsHtml(queryText) {
     resultsHtml += '<h2 class="section-heading">Comércios</h2>' + buildStorefrontStreetHtml(businessSearch.businesses);
   }
   if (foodSearch.matches.length > 0) { resultsHtml += buildFoodMatchesHtml(foodSearch.matches); }
-  if (pharmacySearch.offers.length > 0) { resultsHtml += buildPharmacyOffersHtml(pharmacySearch.offers); }
   if (resultsHtml === "") {
     return '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🔍</div>Nada encontrado com esse nome.<br>Tente outra palavra, ou navegue pelas categorias no início.</div>';
   }
@@ -64,13 +49,13 @@ function buildSearchResultsHtml(queryText) {
 }
 
 /* Before typing: a notice board with a few things people often look for; each note runs that search. */
-var SEARCH_SUGGESTIONS = ["X-tudo", "Bolo", "Açaí", "Dipirona", "Marmita", "Protetor solar"];
+var SEARCH_SUGGESTIONS = ["X-tudo", "Bolo", "Açaí", "Marmita", "Sorvete", "Farmácia"];
 
 function buildSearchNoticeBoardHtml() {
   return '<div class="notice-board"><h2 class="notice-board-title">Mais procurados na cidade</h2><div class="notice-board-notes">' +
     SEARCH_SUGGESTIONS.map(function (suggestionText) {
       return '<button type="button" class="notice-note" data-search-suggestion="' + escapeHtmlText(suggestionText) + '">' + escapeHtmlText(suggestionText) + "</button>";
-    }).join("") + '</div><p class="notice-board-hint">Compare preços: a mesma dipirona pode custar diferente em cada farmácia.</p></div>';
+    }).join("") + '</div><p class="notice-board-hint">Compare preços nos cardápios: o mesmo lanche pode custar diferente em cada lugar.</p></div>';
 }
 
 /* The query lives in the address (#/buscar/<texto>), so coming back from a store shows the same results. */
@@ -78,7 +63,7 @@ function renderSearchScreen(screenRootElement, initialQueryText) {
   screenRootElement.innerHTML =
     '<div class="screen-header"><h1 class="screen-title">Buscar na cidade</h1></div>' +
     '<div class="search-input-wrap"><input id="search-query-input" class="field-input" type="search" ' +
-    'placeholder="Lanche, bolo, remédio…" autocomplete="off" aria-label="Buscar produto ou comércio"></div>' +
+    'placeholder="Lanche, bolo, loja…" autocomplete="off" aria-label="Buscar produto ou comércio"></div>' +
     '<div id="search-results-area">' + buildSearchNoticeBoardHtml() + "</div>";
 
   var searchInputElement = document.getElementById("search-query-input");

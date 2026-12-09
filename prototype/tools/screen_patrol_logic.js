@@ -33,7 +33,7 @@ function buildPatrolScenarios(demoData) {
     { scenarioId: "buscar", hash: "#/buscar", title: "Buscar (vazio)" },
     { scenarioId: "buscar-trevo", hash: "#/buscar/trevo", title: "Buscar \"trevo\"" },
     { scenarioId: "buscar-sem-resultado", hash: "#/buscar/zzzz", title: "Buscar sem resultado" },
-    { scenarioId: "buscar-remedio", hash: "#/buscar/dipirona", title: "Buscar remédio" },
+    { scenarioId: "buscar-remedio", hash: "#/buscar/dipirona", title: "Buscar remédio (não pode mostrar preço)" },
     { scenarioId: "farmacias", hash: "#/farmacias", title: "Farmácias de plantão" },
     { scenarioId: "carrinho-vazio", hash: "#/carrinho", title: "Carrinho vazio" },
     { scenarioId: "carrinho-cheio", hash: "#/carrinho", title: "Carrinho com itens", setup: "cartWithItems" },

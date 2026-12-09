@@ -71,7 +71,7 @@ var WHAT_YOU_PAY_RULES = [
   { ruleTitle: "Sem exclusividade", ruleText: "Pode continuar em qualquer outro app ou atender só pelo balcão." },
   { ruleTitle: "Nada ligado sem você pedir", ruleText: "Nenhum destaque, desconto ou anúncio entra na sua loja sem você escolher." },
   { ruleTitle: "Aviso de 30 dias", ruleText: "Se alguma regra ou valor mudar, você fica sabendo pelo menos 30 dias antes." },
-  { ruleTitle: "Seus números são seus", ruleText: "Vendas e cliques do painel vêm junto, sem custo extra." },
+  { ruleTitle: "Seus números são seus", ruleText: "Pedidos e cliques do painel vêm junto, sem custo extra." },
   { ruleTitle: "Sai quando quiser", ruleText: "Cancela a qualquer momento, sem multa." }
 ];
 

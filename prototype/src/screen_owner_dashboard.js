@@ -26,7 +26,7 @@ function summarizeOrderItems(order) {
 function buildOwnerAreaTabsHtml(activeTab, businessSlug) {
   var slugPath = businessSlug ? "/" + encodeURIComponent(businessSlug) : "";
   var tabs = [
-    { tabName: "sales", label: "Vendas", href: "#/dono" + slugPath },
+    { tabName: "sales", label: "Pedidos", href: "#/dono" + slugPath },
     { tabName: "menu", label: arePlanScreensArchived() ? "Cardápio" : "Cardápio e plano", href: "#/painel" }
   ];
   return '<nav class="owner-tabs" aria-label="Painel do dono">' + tabs.map(function (tab) {
@@ -62,7 +62,8 @@ function buildCashTapeHtml(business, history, referenceDate) {
   return '<section class="cash-tape" aria-labelledby="cash-tape-title">' +
     '<div class="tape-head"><span class="tape-store">' + escapeHtmlText(business.businessName) + "</span>" +
     '<span class="tape-date">' + escapeHtmlText(formatLongDate(referenceDate)) + ", até " + formatClockTime(referenceDate.getTime()) + "</span></div>" +
-    '<h2 class="tape-title" id="cash-tape-title">Vendas de hoje</h2>' +
+    '<h2 class="tape-title" id="cash-tape-title">Pedidos entregues hoje</h2>' +
+    '<p class="tape-subtotal owner-metric-note">Conta só o pedido que você marcou como entregue. Visita, clique e WhatsApp aberto não são venda.</p>' +
     '<p class="tape-total"><span aria-hidden="true">' + formatPriceCentsAsBRL(todaySummary.revenueCents) + '</span><span class="visually-hidden">' +
     formatPriceCentsAsBRL(todaySummary.revenueCents) + "</span></p>" +
     '<p class="tape-subtotal">' + todaySummary.orderCount + (todaySummary.orderCount === 1 ? " pedido" : " pedidos") +
@@ -228,7 +229,7 @@ function buildChartSeries(history) {
 
 function buildSalesChartTableHtml(chartSeries) {
   return '<details class="owner-table-view"><summary>Ver em tabela</summary><table class="owner-table"><thead><tr><th scope="col">' +
-    (chartSeries.unitLabel === "dia" ? "Dia" : "Semana") + '</th><th scope="col">Pedidos</th><th scope="col">Vendas</th></tr></thead><tbody>' +
+    (chartSeries.unitLabel === "dia" ? "Dia" : "Semana") + '</th><th scope="col">Pedidos entregues</th><th scope="col">Valor</th></tr></thead><tbody>' +
     chartSeries.points.map(function (point) {
       return "<tr><td>" + escapeHtmlText(point.longLabel) + "</td><td>" + point.orderCount + "</td><td>" + formatPriceCentsAsBRL(point.revenueCents) + "</td></tr>";
     }).join("") + "</tbody></table></details>";
@@ -279,7 +280,7 @@ function drawSalesChart(chartElement, chartSeries) {
     '" text-anchor="middle">' + formatCompactBRL(maxPoint.revenueCents) + "</text>" : "";
 
   chartElement.innerHTML = '<svg class="owner-chart-svg" width="' + chartWidth + '" height="' + chartHeight + '" viewBox="0 0 ' + chartWidth + " " + chartHeight + '"' +
-    ' tabindex="0" role="img" aria-label="Vendas por ' + chartSeries.unitLabel + '. Use as setas para ouvir cada ' + chartSeries.unitLabel + '. A maior foi ' +
+    ' tabindex="0" role="img" aria-label="Valor dos pedidos entregues por ' + chartSeries.unitLabel + '. Use as setas para ouvir cada ' + chartSeries.unitLabel + '. A maior foi ' +
     escapeHtmlText(maxPoint.longLabel) + ", " + formatPriceCentsAsBRL(maxPoint.revenueCents) + '.">' +
     gridHtml + barsHtml + maxLabelHtml + xLabelsHtml +
     '<rect class="chart-hit" x="' + plotLeft + '" y="' + plotTop + '" width="' + plotWidth + '" height="' + (plotHeight + plotBottom) + '"></rect></svg>' +
@@ -333,7 +334,7 @@ function buildProductRankingHtml(history, access) {
   return '<ol class="product-rank">' + productRows.map(function (productRow) {
     var barShare = Math.round((productRow.clickCount / maxClicks) * 100);
     var detailParts = [productRow.unitsSold + (productRow.unitsSold === 1 ? " vendido" : " vendidos"), formatPriceCentsAsBRL(productRow.revenueCents)];
-    if (access.canSeeReports && productRow.conversionPercent !== null) { detailParts.push(productRow.conversionPercent + "% das olhadas viraram venda"); }
+    if (access.canSeeReports && productRow.conversionPercent !== null) { detailParts.push(productRow.conversionPercent + "% das olhadas viraram pedido"); }
     return '<li class="product-rank-row"><span class="product-rank-emoji" aria-hidden="true">' + escapeHtmlText(productRow.productEmoji) + "</span>" +
       '<span class="product-rank-body"><span class="product-rank-name">' + escapeHtmlText(productRow.productName) + "</span>" +
       '<span class="product-rank-track"><span class="product-rank-bar" style="width:' + barShare + '%"></span>' +
@@ -468,7 +469,7 @@ function buildShopWithoutDashboardHtml(business) {
   return '<div class="screen-header"><a class="back-button" href="#/loja/' + encodeURIComponent(business.businessSlug) + '" aria-label="Voltar">←</a>' +
     '<h1 class="screen-title">Painel do dono</h1></div>' +
     '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">📊</div>' +
-    '<p class="owner-no-dashboard-title"><strong>' + escapeHtmlText(business.businessName) + "</strong> ainda não tem painel de vendas.</p>" +
+    '<p class="owner-no-dashboard-title"><strong>' + escapeHtmlText(business.businessName) + "</strong> ainda não tem painel de pedidos.</p>" +
     "<p>No protótipo, o painel é só para lanchonetes, doces, sorveterias e restaurantes. Farmácias ficam só como vitrine por enquanto.</p></div>" +
     '<a class="primary-button empty-state-action" href="#/dono/' + encodeURIComponent(DEMO_FOOD_BUSINESSES[0].businessSlug) + '">Ver o painel de exemplo</a>';
 }
@@ -492,12 +493,12 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
   var nextPlanLabel = access.canSeeTrends ? MERCHANT_PLAN_LABELS.pro : MERCHANT_PLAN_LABELS.plus;
 
   var trendsHtml = access.canSeeTrends
-    ? '<section class="owner-card owner-chart-card" aria-labelledby="owner-chart-title"><h2 class="owner-card-title" id="owner-chart-title">Vendas por ' +
+    ? '<section class="owner-card owner-chart-card" aria-labelledby="owner-chart-title"><h2 class="owner-card-title" id="owner-chart-title">Pedidos entregues por ' +
       (OWNER_DASHBOARD_PERIOD_DAYS > 31 ? "semana" : "dia") + '</h2><div class="owner-chart" id="owner-sales-chart"></div>' + buildSalesChartTableHtml(buildChartSeries(history)) + "</section>" +
       '<section class="owner-card" aria-labelledby="owner-products-title"><h2 class="owner-card-title" id="owner-products-title">Produtos mais vistos</h2>' +
       '<p class="owner-lead">Cada clique é alguém que abriu o produto no cardápio.</p>' + buildProductRankingHtml(history, access) + "</section>" +
       '<div class="owner-pair">' + buildVisitFunnelHtml(history) + buildOrderMixHtml(history) + "</div>"
-    : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Gráfico de vendas e cliques por produto", "Veja quais produtos o povo mais olha e quanto vendeu em cada dia do mês.", MERCHANT_PLAN_LABELS.plus) + "</section>";
+    : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Gráfico de pedidos e cliques por produto", "Veja quais produtos o povo mais olha e quantos pedidos entregou em cada dia do mês.", MERCHANT_PLAN_LABELS.plus) + "</section>";
   var reportsHtml = access.canSeeReports
     ? '<section class="owner-card" aria-labelledby="owner-peak-title"><h2 class="owner-card-title" id="owner-peak-title">Horário de movimento</h2>' + buildPeakHoursHtml(history) + "</section>"
     : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Horário de movimento e comparação", "Saiba o dia e a hora que mais chegam pedidos e compare com o período anterior.", MERCHANT_PLAN_LABELS.pro) + "</section>";
