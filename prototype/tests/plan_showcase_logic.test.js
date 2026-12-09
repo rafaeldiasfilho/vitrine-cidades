@@ -21,7 +21,9 @@ test("free store note tells what Plus adds; Pro has nothing above it", () => {
   const freeNote = buildPlanDemoNote({ merchantPlan: "free", menuSections: [] });
   assert.equal(freeNote.planLabel, "Grátis");
   assert.equal(freeNote.nextPlanLabel, "Plus");
-  assert.ok(freeNote.upsellLabels.includes("QR e folheto da própria loja"));
+  /* 09/12, Especificação Mestra v1.1 (10.5): the basic QR is free for every shop, so Plus no longer sells it. */
+  assert.ok(!freeNote.upsellLabels.includes("QR e folheto da própria loja"));
+  assert.ok(freeNote.upsellLabels.length > 0);
   const proNote = buildPlanDemoNote({ merchantPlan: "pro", menuSections: [] });
   assert.equal(proNote.nextPlanLabel, null);
   assert.deepEqual(proNote.upsellLabels, []);

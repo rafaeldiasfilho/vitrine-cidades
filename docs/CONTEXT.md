@@ -1,6 +1,6 @@
 # CONTEXT — Vitrine Cidades (nome provisório)
 
-Versão 0.2 (rascunho) · 2026-12-07 · Camada enxuta e viva do conceito.
+Versão 0.3 (rascunho) · 2026-12-09 · Camada enxuta e viva do conceito.
 A referência profunda continua em `prototype/docs/PRD.md`, `prototype/docs/TECH_SPEC.md` e no documento de projeto local.
 Onde aparece **❓ Rafael decide**, a resposta é só dele; o resto é a melhor leitura até aqui.
 
@@ -21,7 +21,7 @@ O app tem dois lados, e **os dois precisam ver que ele resolve o problema deles*
 
 ## 3. Como a loja se apresenta: galeria de efeitos
 
-- Existe **uma galeria única de efeitos de apresentação** (esteira, órbita, prateleira de destaques, holofote do produto, capa com fotos e os que vierem).
+- Existe **uma galeria única de efeitos de apresentação**, só com efeitos leves que não atrasam a leitura: prateleira de destaques, holofote do produto, capa com fotos, imagem para story e os que vierem. A esteira e a órbita saem da galeria (decisão de 09/12, seção 10).
 - **Quem escolhe o efeito é o comerciante.** A galeria mostra primeiro os que combinam com o tipo da loja ("recomendado para lanchonete"), mas qualquer loja pode usar qualquer efeito.
 - **Trava só onde a lei ou a lógica pedem:** farmácia não usa efeito de promoção (RDC 44/2009; já é assim no código).
 - Cada loja tem a sua capa própria, em todos os planos (sem toldo igual para todos).
@@ -44,7 +44,8 @@ O app tem dois lados, e **os dois precisam ver que ele resolve o problema deles*
 - Não cobra comissão por pedido.
 - Não faz entrega: quem entrega é a loja.
 - Não recebe pagamento: o morador paga direto na loja.
-- Não promove remédio nem recebe receita: farmácia é só vitrine até parecer jurídico.
+- Não promove remédio nem recebe receita: farmácia é só diretório (endereço, telefone, horário, plantão), sem lista de remédios, preço, comparação ou entrega, até parecer jurídico e sanitário.
+- Não chama clique de venda: o painel conta só o pedido que o dono marcou como entregue.
 
 ## 6. Como o pedido chega
 
@@ -66,3 +67,16 @@ Nome do produto; preços; parecer jurídico da farmácia; hospedagem do produto 
 ## 9. Telas como atualizações
 
 As telas de planos (`#/planos`, a faixa de plano na loja, "ver como plano") estão arquivadas: escondidas pela chave `PLAN_SCREENS_ARCHIVED` em `prototype/src/merchant_plan_logic.js`, com o estado anterior guardado no commit `5c0bd6a` do main. A ordem em que as telas voltam, a partir deste conceito, está em [ROADMAP-TELAS.md](ROADMAP-TELAS.md).
+
+## 10. Especificação Mestra v1.1 (09/12)
+
+O Rafael trouxe a **Especificação Mestra v1.1** (documento longo de produto, cópia no projeto) e aceitou, em 09/12, as recomendações para os seis pontos em que ela e este CONTEXT se contradiziam. A comparação completa está em `especificacao-mestra/comparacao-com-o-prototipo.md`, nos arquivos do projeto.
+
+1. **Pedido:** continua o pedido pelo app com a sacola de várias lojas (a especificação não conhecia essa decisão). Os toques do dono ("aceitar", "saiu", "entregue") são os "estados marcados pelo comerciante" que a especificação pede, e nada vira venda sem esse toque.
+2. **Efeitos:** a galeria continua, só com efeitos leves. Esteira e órbita saem (a especificação as proíbe pelo nome).
+3. **Visual:** o esqueleto do app passa para a base neutra da especificação (fundo quase branco, botão escuro, letra Inter, contraste conferido). A cor fica na capa de cada loja. Reforma grande, em PR próprio.
+4. **Planos:** seguem arquivados até a fase 3. Quando voltarem, usam a tabela da especificação (Grátis até 12 produtos e 3 produtos com foto; Plus e Pro como hipótese de R$ 39,90 e R$ 79,90) mais a linha "efeitos" da seção 4. O QR da loja já é grátis.
+5. **Farmácia:** só diretório (feito em 09/12).
+6. **Painel do dono:** sem a palavra "venda" (feito em 09/12).
+
+Onde a especificação e este CONTEXT discordarem em algo que não está nesta lista, vale a especificação nas regras de segurança e confiança (farmácia, dados pessoais, números do painel, horário confirmado) e vale este CONTEXT no que a especificação não conhecia (pedido pelo app, sacola, galeria).

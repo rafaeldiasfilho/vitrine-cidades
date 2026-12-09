@@ -100,10 +100,14 @@ prototype/
 { productSlug, productName, productDescription, priceCents, productEmoji,
   soldOut?, orderOnlyMinDays?, inShowcase? /* entra na esteira, órbita, prateleira e story */, addons?: [{ addonName, priceCents }] }
 
-// Farmácia: base acima + pharmacyProducts:
-{ productName, priceCents|null, quoteOnly?, isOtc: true, requiresPrescription?, priceUpdatedOn: "YYYY-MM-DD" }
-// Só aparece em lista, busca ou comparação com isOtc === true e sem requiresPrescription (lista branca).
+// Farmácia: base acima + pharmacyProducts: [] (sempre vazio desde 2026-12-09; o campo só marca que é farmácia).
+// Especificação Mestra v1.1, seção 9: farmácia é diretório (endereço, telefone, horário, plantão), sem remédio listado,
+// sem preço, sem comparação e sem entrega (deliveryAvailable: false), até parecer jurídico e sanitário.
+// Formato guardado para esse dia: { productName, priceCents|null, quoteOnly?, isOtc: true, requiresPrescription?, priceUpdatedOn }.
+// isOtc === true sozinho NÃO libera nada (a especificação diz isso de propósito).
 // Planos (merchant_plan_logic.js): cada plano herda o anterior; Grátis até 30 produtos, Plus até 150, Pro sem limite.
+// QR da loja (store_qr_code) é do Grátis desde 2026-12-09. Os limites da Especificação Mestra (Grátis 12 produtos e 3 com foto)
+// entram quando as telas dos planos voltarem (ver docs/CONTEXT.md, seção 10).
 // Farmácia nunca recebe destaque, vitrine, vídeo nem imagem de story, qualquer que seja o plano (RDC 44/2009 art. 54).
 // Animações em styles/styles_motion.css, só transform/opacity e sempre dentro de prefers-reduced-motion: no-preference.
 

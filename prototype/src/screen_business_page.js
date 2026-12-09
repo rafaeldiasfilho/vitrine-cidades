@@ -8,7 +8,8 @@ function buildTodayHoursText(business) {
 var STORE_FACT_ICONS = {
   hours: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   delivery: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>',
-  address: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>'
+  address: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.2a11 11 0 0 0 6.3 6.3l1.2-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z"/></svg>'
 };
 
 function buildDoorSignHtml(openStatus) {
@@ -27,7 +28,9 @@ function buildBusinessHeadHtml(business, openStatus) {
     ? "Entrega " + describeDeliveryFee(business.deliveryFeeCents).feeLongText + (business.pickupAvailable ? " ou retirada" : "")
     : "Somente retirada no balcão";
   if (business.avgPrepMinutes > 0) { deliveryText += ". Fica pronto em ~" + business.avgPrepMinutes + " min"; }
-  var factRows = [["hours", buildTodayHoursText(business)], ["delivery", deliveryText], ["address", business.addressLine]];
+  /* Pharmacy = directory (spec v1.1, 09/12): phone instead of pickup or prep time, which would suggest an order. */
+  var serviceRow = Array.isArray(business.pharmacyProducts) ? ["phone", business.phoneLine] : ["delivery", deliveryText];
+  var factRows = [["hours", buildTodayHoursText(business)], serviceRow, ["address", business.addressLine]];
   /* The facade, head, chips and share button sit in .store-hero: on a computer a shop with photos shows them instead of the facade. */
   /* Every shop opens with its own brand cover (light on Grátis, full on Plus/Pro); the painted facade is only a safety net. */
   var brandView = typeof resolveStoreBrand === "function" ? resolveStoreBrand(business) : { code: "ERROR_NO_BUSINESS" };
@@ -142,16 +145,12 @@ function wireMenuSectionTabs(screenRootElement) {
   screenRootElement.querySelectorAll(".menu-section").forEach(function (sectionElement) { sectionObserver.observe(sectionElement); });
 }
 
-function buildPharmacyProductsHtml(business) {
-  var productRows = listPublicPharmacyProducts(business).map(function (pharmacyProduct) {
-    var priceHtml = pharmacyProduct.quoteOnly
-      ? '<button class="ghost-button" data-quote-only="1">Pedir orçamento</button>'
-      : (Number.isInteger(pharmacyProduct.priceCents) ? "<span class=\"price-tag\">" + formatPriceCentsAsBRL(pharmacyProduct.priceCents) + "</span>" : '<span class="muted-text">preço indisponível</span>');
-    return '<div class="pharmacy-price-row"><span>' + escapeHtmlText(pharmacyProduct.productName) +
-      '<span class="price-updated-note">preço atualizado em ' + formatIsoDateAsPt(pharmacyProduct.priceUpdatedOn) + "</span></span><span>" + priceHtml + "</span></div>";
-  }).join("");
-  return '<h2 class="section-heading">Preços desta farmácia</h2><div class="business-list">' + productRows + "</div>" +
-    '<div class="demo-footer-note">A compra é sempre concluída com a própria farmácia. Aqui aparecem só produtos de venda livre. Para remédios com receita, fale direto com a farmácia.</div>';
+/* Especificação Mestra v1.1 (09/12), gate regulatório: a farmácia é só diretório (endereço, telefone, horário,
+   plantão). Nenhum remédio aparece como produto, sem preço e sem comparação, até haver parecer jurídico e sanitário. */
+function buildPharmacyDirectoryNoteHtml(business) {
+  return '<h2 class="section-heading">Sobre esta farmácia</h2>' +
+    '<div class="demo-footer-note pharmacy-directory-note">Aqui aparecem só endereço, telefone, horário e plantão de ' + escapeHtmlText(business.businessName) +
+    '. Para saber de remédios, preços ou entrega, fale direto com a farmácia. O Vitrine não vende nem indica remédios.</div>';
 }
 
 function findMenuProductBySlug(business, productSlug) {
@@ -185,7 +184,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
   screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + buildStoreBrandScopeClassName(business) + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
     buildLeftoverCardHtml(business) + buildStoreTrustHtml(business) +
-    (isPharmacyBusiness ? buildPharmacyProductsHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
+    (isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
       '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + "</div>" +
     (isPharmacyBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
   wireDesktopCartPanel(screenRootElement);
@@ -206,11 +205,6 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   screenRootElement.querySelectorAll("[data-zoom-product-slug]").forEach(function (zoomButton) {
     zoomButton.addEventListener("click", function () {
       openProductSpotlight(business, findMenuProductBySlug(business, zoomButton.getAttribute("data-zoom-product-slug")), zoomButton);
-    });
-  });
-  screenRootElement.querySelectorAll("[data-quote-only]").forEach(function (quoteButton) {
-    quoteButton.addEventListener("click", function () {
-      showToastMessage("No app real, abre o WhatsApp da farmácia para pedir o orçamento.");
     });
   });
 }

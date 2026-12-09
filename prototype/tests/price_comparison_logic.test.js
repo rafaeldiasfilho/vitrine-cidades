@@ -176,10 +176,11 @@ test("bug prescription filter fail-open: only products marked isOtc are listed, 
 });
 
 // 2026-12-04, bug (review): Amoxicilina was hidden on screen but still shipped in the public data file.
+// 2026-12-09, Especificação Mestra v1.1 (owner accepted): the public data lists no medicine at all, OTC included.
 test("bug prescription medicine in public data: demo pharmacy data holds only products marked isOtc", () => {
   const { DEMO_PHARMACIES } = require("../data/demo_pharmacy_data.js");
   const allProducts = DEMO_PHARMACIES.flatMap((pharmacy) => pharmacy.pharmacyProducts);
-  assert.ok(allProducts.length > 0);
+  assert.equal(allProducts.length, 0, "pharmacies are a directory only until a legal opinion");
   for (const product of allProducts) {
     assert.equal(product.isOtc, true, product.productName + " must be marked isOtc");
     assert.equal(product.requiresPrescription, undefined, product.productName + " must not carry a prescription flag");

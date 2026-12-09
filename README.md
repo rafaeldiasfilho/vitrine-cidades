@@ -1,6 +1,6 @@
 # Vitrine (nome provisório)
 
-Vitrine dos comércios de cidades pequenas em um só lugar: lanchonetes, comida caseira, sorveterias e farmácias, com a farmácia de plantão do dia e comparação de preços.
+Vitrine dos comércios de cidades pequenas em um só lugar: lanchonetes, comida caseira, sorveterias e farmácias, com a farmácia de plantão do dia e comparação de preços nos cardápios (farmácia é só endereço, telefone, horário e plantão).
 
 Este repositório tem o **protótipo clicável** usado para validar a ideia com comerciantes. Ainda não é o produto.
 
@@ -13,7 +13,7 @@ Este repositório tem o **protótipo clicável** usado para validar a ideia com 
 - Cardápio com adicionais, observação, produtos sob encomenda e esgotados
 - Carrinho e mensagem de pedido pronta para o WhatsApp do comércio
 - Escala de plantão calculada automaticamente
-- Busca com comparação de preço entre farmácias
+- Busca por loja e por prato, com o mais barato entre os cardápios (remédios não aparecem: farmácia é só diretório)
 - Botão "Compartilhar loja" e QR code da loja
 - Tela de planos (`#/planos`) com lojas de demonstração de cada plano
 - "Seu comércio aqui" (`#/seu-comercio`), painel do comerciante simulado (`#/painel`) e folheto de balcão (`#/divulgar`)

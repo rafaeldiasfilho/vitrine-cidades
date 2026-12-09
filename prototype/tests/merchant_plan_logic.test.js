@@ -103,3 +103,9 @@ test("guard: every animation rule in styles_motion.css sits under prefers-reduce
   assert.doesNotMatch(outsideMedia, /animation|transition|@keyframes/);
   assert.match(motionSource, /prefers-reduced-motion: no-preference/);
 });
+
+/* Bug 09/12 (Especificação Mestra v1.1, 10.5, aceita pelo dono): o QR da loja era só do Plus; o básico é grátis
+   para todas as lojas, porque também divulga o app. */
+test("regressão: QR da loja liberado no plano Grátis", () => {
+  assert.equal(isMerchantFeatureEnabled({ businessSlug: "x", merchantPlan: "free", menuSections: [] }, "store_qr_code"), true);
+});
