@@ -31,6 +31,8 @@ function reopenBusinessToday(business) {
   var reopenedBusiness = Object.assign({}, business, { weeklyHours: business.weeklyHoursBeforeClosedToday });
   delete reopenedBusiness.weeklyHoursBeforeClosedToday;
   delete reopenedBusiness.closedTodayOn;
+  delete reopenedBusiness.todayHoursOn; /* hours of the day and recess (operating_status_logic.js) end the same way */
+  delete reopenedBusiness.vacationUntil;
   return { code: "SUCCESS_REOPENED", business: reopenedBusiness };
 }
 
