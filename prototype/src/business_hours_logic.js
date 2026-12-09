@@ -124,6 +124,10 @@ function buildDoorSignContent(openStatus) {
   if (safeStatus.isOpenNow && Number.isInteger(safeStatus.closesInMinutes) && safeStatus.closesInMinutes > 0 && safeStatus.closesInMinutes <= CLOSING_SOON_MINUTES) {
     return { signVariant: "open", signTitle: "Aberto", signDetail: "fecha em " + safeStatus.closesInMinutes + " min", isClosingSoon: true };
   }
+  /* Spec v1.1 (seção 6): the sign says what was checked: "confirmado hoje" only after the owner's tap, otherwise "pelo horário". */
+  var operatingKind = safeStatus.operating && safeStatus.operating.stateKind;
+  if (safeStatus.isOpenNow && operatingKind === "confirmed_open") { return { signVariant: "open", signTitle: "Aberto", signDetail: "confirmado hoje" }; }
+  if (safeStatus.isOpenNow && operatingKind === "usual_unconfirmed") { return { signVariant: "open", signTitle: "Aberto", signDetail: "pelo horário, sem confirmação" }; }
   if (safeStatus.isOpenNow) { return { signVariant: "open", signTitle: "Aberto", signDetail: safeStatus.closesLabel || "" }; }
   return { signVariant: "closed", signTitle: "Fechado", signDetail: safeStatus.nextOpeningLabel || "sem horário informado" };
 }

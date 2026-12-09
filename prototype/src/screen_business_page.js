@@ -47,8 +47,19 @@ function buildBusinessHeadHtml(business, openStatus) {
     '<div class="payment-chip-row">' + business.paymentMethods.map(function (paymentMethod) {
       return '<span class="payment-chip">' + escapeHtmlText(paymentMethod) + "</span>";
     }).join("") + "</div>" + buildStorePromiseSealHtml(business) + buildStoreShareButtonHtml(business)) +
-    (openStatus.isOpenNow ? "" : '<div class="closed-notice">' + (business.closedTodayOn ? "A loja avisou que hoje não abre. " : "Fechado agora. ") +
-      "Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.</div>");
+    buildOperatingNoticeHtml(openStatus);
+}
+
+/* Spec v1.1, seção 6: the page always says whether the hours were confirmed today, or are just the usual ones. */
+function buildOperatingNoticeHtml(openStatus) {
+  var operating = openStatus.operating;
+  if (!operating) { return openStatus.isOpenNow ? "" : '<div class="closed-notice">Fechado agora. Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.</div>'; }
+  if (operating.stateKind === "on_duty") { return ""; }
+  if (operating.stateKind === "closed_exceptional" || operating.stateKind === "closed_by_hours") {
+    return '<div class="closed-notice">' + escapeHtmlText(operating.noticeText) +
+      "Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.</div>";
+  }
+  return '<div class="operating-notice operating-' + operating.stateKind + '" role="status">' + escapeHtmlText(operating.noticeText) + "</div>";
 }
 
 /* "Compartilhar loja": the phone's share menu where there is one, otherwise WhatsApp with the store link. */

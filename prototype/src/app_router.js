@@ -24,23 +24,27 @@ function findDemoCategoryBySlug(categorySlug) {
   return DEMO_CATEGORIES.find(function (category) { return category.categorySlug === categorySlug; }) || null;
 }
 
-/* Open/closed for display: hours, plus the on-duty pharmacy of the week. Orders still follow the hours only. */
+/* Open/closed for display: hours, plus the on-duty pharmacy of the week, plus the five trust states
+   (operating_status_logic.js: confirmed today, usual hours, closed by notice, closed by hours, no information).
+   Orders still follow the hours only. */
 function getBusinessOpenStatusNow(business) {
   var referenceDate = new Date();
   var openStatus = getBusinessOpenStatus(business.weeklyHours, referenceDate);
-  if (!Array.isArray(business.pharmacyProducts)) { return openStatus; }
-  return applyDutyToOpenStatus(openStatus, business.businessSlug, DEMO_PHARMACY_DUTY_ROTATION, referenceDate);
+  if (Array.isArray(business.pharmacyProducts)) {
+    openStatus = applyDutyToOpenStatus(openStatus, business.businessSlug, DEMO_PHARMACY_DUTY_ROTATION, referenceDate);
+  }
+  openStatus.operating = resolveOperatingState(business, openStatus, readOperatingConfirmation(business.businessSlug), referenceDate);
+  return openStatus;
 }
 
 function buildOpenStatusChipHtml(business) {
   var openStatus = getBusinessOpenStatusNow(business);
-  if (openStatus.isOnDuty) { return '<span class="status-chip chip-open">de plantão</span>'; }
-  if (openStatus.isOpenNow) { return '<span class="status-chip chip-open">aberto</span>'; }
-  var closedText = openStatus.nextOpeningLabel ? "fechado, " + openStatus.nextOpeningLabel : "fechado";
-  return '<span class="status-chip chip-closed">' + escapeHtmlText(closedText) + "</span>";
+  var operating = openStatus.operating;
+  var chipClass = operating.stateKind === "confirmed_open" || operating.stateKind === "on_duty" ? "chip-open"
+    : operating.stateKind === "usual_unconfirmed" ? "chip-usual" : "chip-closed";
+  return '<span class="status-chip ' + chipClass + '">' + escapeHtmlText(operating.chipText) + "</span>";
 }
 
-/* Store colours go in as CSS variables so the dark theme can tone them down (see .store-color-fill). */
 function buildStoreColorStyle(business) {
   var colorPattern = /^#[0-9A-Fa-f]{6}$/;
   var gradient = Array.isArray(business.coverGradient) ? business.coverGradient : [];

@@ -22,6 +22,7 @@ function buildOwnerDailyHtml(business) {
     ERROR_STORE_CLOSED: "A loja está fechada agora: a sacola só aparece para os clientes com a loja aberta."
   }[offerResult.code] || "Confira os campos.";
   return '<section class="owner-daily" aria-labelledby="owner-daily-title"><h2 class="section-heading" id="owner-daily-title">Hoje na loja</h2>' +
+    buildOperatingOwnerCardHtml(business) +
     '<div class="owner-daily-card"><label class="owner-daily-switch"><input type="checkbox" id="closed-today-switch"' + (isClosedToday ? " checked" : "") + ">" +
     "<span><strong>Fechado hoje</strong><span class=\"muted-text block-text\">Imprevisto? Um toque e a loja aparece fechada até amanhã, sem receber pedido.</span></span></label></div>" +
     '<div class="owner-daily-card"><p class="owner-daily-card-title"><strong>Feito hoje</strong> <span class="muted-text">a etiqueta some sozinha amanhã</span></p>' + madeTodayRows + "</div>" +
@@ -40,6 +41,64 @@ function buildOwnerDailyHtml(business) {
     '<button type="button" class="ghost-button" id="leftover-end-button">Acabou</button></div></form></section>';
 }
 
+/* Spec v1.1, seção 6: one tap to confirm today, change today's hours, or mark recess. Opening this panel confirms nothing. */
+function buildOperatingOwnerCardHtml(business) {
+  var operating = getBusinessOpenStatusNow(business).operating;
+  var confirmation = readOperatingConfirmation(business.businessSlug);
+  var isConfirmedToday = Boolean(confirmation) && confirmation.isoDate === formatLocalIsoDate(new Date());
+  var canConfirm = operating.stateKind !== "closed_exceptional" && operating.stateKind !== "unavailable";
+  var currentTurn = ((business.weeklyHours || {})[WEEKDAY_KEYS[new Date().getDay()]] || [])[0] || ["08:00", "18:00"];
+  var stateLine = {
+    confirmed_open: "Confirmado hoje: os clientes veem \"aberto · confirmado hoje\".",
+    usual_unconfirmed: "Ainda não confirmado hoje: os clientes veem só o horário habitual.",
+    closed_exceptional: "A loja aparece fechada (aviso seu). Amanhã volta sozinha, salvo recesso.",
+    closed_by_hours: "Fora do horário agora. Confirmar vale para o dia todo.",
+    unavailable: "Sem horário cadastrado.", on_duty: "De plantão hoje."
+  }[operating.stateKind] || "";
+  return '<div class="owner-daily-card operating-owner-card"><p class="owner-daily-card-title"><strong>Funcionamento de hoje</strong></p>' +
+    '<p class="muted-text operating-state-line" id="operating-state-line" aria-live="polite">' + escapeHtmlText(stateLine) + "</p>" +
+    '<div class="operating-actions"><button type="button" class="primary-button" id="operating-confirm-button"' + (canConfirm ? "" : " disabled") + ">" +
+    (isConfirmedToday ? "Confirmar de novo hoje" : "Confirmar funcionamento de hoje") + "</button></div>" +
+    '<form class="operating-form-row" id="operating-hours-form" novalidate>' +
+    '<div class="field-group"><label class="field-label" for="operating-open-input">Hoje abre às</label><input id="operating-open-input" class="field-input" type="time" value="' + escapeHtmlText(currentTurn[0]) + '"></div>' +
+    '<div class="field-group"><label class="field-label" for="operating-close-input">e fecha às</label><input id="operating-close-input" class="field-input" type="time" value="' + escapeHtmlText(currentTurn[1]) + '"></div>' +
+    '<button type="submit" class="ghost-button">Alterar horário de hoje</button></form>' +
+    '<form class="operating-form-row" id="operating-vacation-form" novalidate>' +
+    '<div class="field-group"><label class="field-label" for="operating-vacation-input">Férias ou recesso até</label>' +
+    '<input id="operating-vacation-input" class="field-input" type="date" min="' + formatLocalIsoDate(new Date()) + '" value="' + escapeHtmlText(business.vacationUntil || "") + '"></div>' +
+    '<button type="submit" class="ghost-button">Marcar recesso</button>' +
+    (business.vacationUntil ? '<button type="button" class="ghost-button" id="operating-vacation-end-button">Voltei</button>' : "") + "</form></div>";
+}
+
+function wireOperatingOwnerCard(screenRootElement, business, rerenderPanel) {
+  var liveBusiness = function () { return findDemoBusinessBySlug(business.businessSlug); };
+  screenRootElement.querySelector("#operating-confirm-button").addEventListener("click", function () {
+    var resultCode = confirmBusinessOperatingToday(liveBusiness());
+    showToastMessage(resultCode === "SUCCESS_CONFIRMED" ? "Pronto: a loja aparece como confirmada hoje." : "Não deu para confirmar: a loja está fechada hoje ou sem horário.");
+    rerenderPanel();
+  });
+  screenRootElement.querySelector("#operating-hours-form").addEventListener("submit", function (submitEvent) {
+    submitEvent.preventDefault();
+    var resultCode = setBusinessTodayHours(liveBusiness(), screenRootElement.querySelector("#operating-open-input").value, screenRootElement.querySelector("#operating-close-input").value);
+    showToastMessage(resultCode === "SUCCESS_TODAY_HOURS_SET" ? "Pronto: hoje a loja usa esse horário. Amanhã volta ao normal." : "Confira os horários: precisam ser diferentes.");
+    rerenderPanel();
+  });
+  screenRootElement.querySelector("#operating-vacation-form").addEventListener("submit", function (submitEvent) {
+    submitEvent.preventDefault();
+    var resultCode = setBusinessVacation(liveBusiness(), screenRootElement.querySelector("#operating-vacation-input").value);
+    showToastMessage(resultCode === "SUCCESS_VACATION_SET" ? "Pronto: a loja aparece em recesso até essa data." : "Escolha uma data de hoje em diante.");
+    rerenderPanel();
+  });
+  var endVacationButton = screenRootElement.querySelector("#operating-vacation-end-button");
+  if (endVacationButton) {
+    endVacationButton.addEventListener("click", function () {
+      setBusinessVacation(liveBusiness(), "");
+      showToastMessage("Pronto: a loja voltou ao horário normal.");
+      rerenderPanel();
+    });
+  }
+}
+
 function readLeftoverFormOffer(screenRootElement) {
   return {
     contentText: screenRootElement.querySelector("#leftover-content-input").value.trim(),
@@ -52,6 +111,7 @@ function readLeftoverFormOffer(screenRootElement) {
 function wireOwnerDaily(screenRootElement, business, rerenderPanel) {
   var closedSwitch = screenRootElement.querySelector("#closed-today-switch");
   if (!closedSwitch) { return; }
+  wireOperatingOwnerCard(screenRootElement, business, rerenderPanel);
   closedSwitch.addEventListener("change", function () {
     setBusinessClosedToday(findDemoBusinessBySlug(business.businessSlug), closedSwitch.checked);
     showToastMessage(closedSwitch.checked ? "Pronto: a loja aparece fechada hoje. Amanhã volta sozinha." : "Pronto: a loja voltou ao horário normal.");
