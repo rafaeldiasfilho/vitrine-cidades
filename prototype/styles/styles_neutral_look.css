@@ -1,0 +1,41 @@
+/* Visual neutro (Especificação Mestra v1.1, seção 8): fundo #F7F7F5, botão preto, fonte Inter, cor só na capa da loja.
+   Aprovado por Rafael em 09/12. Só o modo claro; o escuro fica como está. Carregado por último: troca os tokens de styles_base.css. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --ink: #111111;
+    --ink-soft: #55554F;
+    --paper: #F7F7F5;
+    --card: #FFFFFF;
+    --line: #E4E4DF;
+    --page-bg: #ECECE8;
+    --shell-line: #DAD9D3;
+    --awning: #111111;
+    --awning-deep: #111111;
+    --on-awning: #FFFFFF;
+    --accent-text: #111111;
+    --field-line: #86857E;
+    --focus-ring: #111111;
+    --nav-active-bg: #E6E6E1;
+    --notice-bg: #F1F0EB;
+    --notice-line: #DAD9D3;
+    --disabled-bg: #E4E4DF;
+    --disabled-ink: #55554F;
+    --toast-bg: #111111;
+    --paint: #111111;
+    --tag-paper: #F1F0EB;
+    --wa-backdrop: #ECECE8;
+    --tile-snack-bg: #FFFFFF; --tile-snack-line: #E4E4DF;
+    --tile-homemade-bg: #FFFFFF; --tile-homemade-line: #E4E4DF;
+    --tile-icecream-bg: #FFFFFF; --tile-icecream-line: #E4E4DF;
+    --tile-japanese-bg: #FFFFFF; --tile-japanese-line: #E4E4DF;
+    --tile-pharmacy-bg: #FFFFFF; --tile-pharmacy-line: #E4E4DF;
+    --font-display: "Inter", system-ui, "Segoe UI", sans-serif;
+    --font-body: "Inter", system-ui, "Segoe UI", sans-serif;
+  }
+  :root:not([data-theme="dark"]) .primary-button { box-shadow: none; }
+  :root:not([data-theme="dark"]) .home-awning { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); }
+  :root:not([data-theme="dark"]) .home-awning::before, :root:not([data-theme="dark"]) .home-awning::after { display: none; }
+  :root:not([data-theme="dark"]) .home-city-name { color: var(--ink); font-weight: 800; letter-spacing: -0.02em; text-transform: none; }
+  :root:not([data-theme="dark"]) .home-awning-subtitle, :root:not([data-theme="dark"]) .awning-merchant-link { color: var(--ink-soft); }
+  :root:not([data-theme="dark"]) .section-heading { font-family: var(--font-display); text-transform: none; letter-spacing: -0.01em; font-weight: 700; }
+}
