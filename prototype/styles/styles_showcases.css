@@ -10,39 +10,6 @@
 .showcase-chip:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .plan-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--paint); color: var(--on-paint); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: middle; }
 
-/* Sushi belt (kaiten) */
-.kaiten-stage { isolation: isolate; position: relative; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; }
-.kaiten-belt { position: absolute; inset: 0; display: block; }
-.kaiten-belt-side { fill: var(--belt-side); }
-.kaiten-belt-body { fill: var(--belt); }
-.kaiten-belt-seams { fill: none; stroke: var(--belt-seam); stroke-linecap: butt; opacity: .7; }
-.kaiten-belt-rail { fill: none; stroke: var(--belt-rail); stroke-width: 2.5px; }
-.kaiten-island { fill: var(--belt-island); }
-.kaiten-plate {
-  --plate-color: #2E7D4F;
-  position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer;
-  transform-origin: 50% 72%; -webkit-tap-highlight-color: transparent;
-  pointer-events: none; /* only the plate and its food take the tap (::after below), not the square corners */
-}
-.kaiten-plate-lift::after { content: ""; position: absolute; left: 12%; right: 12%; top: 20%; bottom: 10%; border-radius: 50%; pointer-events: auto; }
-.kaiten-plate-dish, .kaiten-plate-food { pointer-events: none; }
-.kaiten-plate:focus-visible { outline: none; }
-.kaiten-plate:focus-visible .kaiten-plate-dish { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-.kaiten-plate-lift { position: absolute; inset: 0; display: block; }
-.kaiten-plate-dish {
-  position: absolute; left: 4%; right: 4%; bottom: 14%; height: 34%; border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 45%, var(--plate-face) 52%, var(--plate-color) 54%, var(--plate-color) 100%);
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--plate-color) 70%, #000), 0 6px 8px rgba(0, 0, 0, .28);
-}
-.kaiten-plate-food { position: absolute; left: 0; right: 0; bottom: 26%; text-align: center; line-height: 1; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .25)); }
-.kaiten-plate.is-back-lane .kaiten-plate-food { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)) brightness(.9); }
-.kaiten-plate.is-lifted .kaiten-plate-lift { transform: translateY(-18%) scale(1.12); }
-.kaiten-caption { margin: var(--space-2) 0 0; font-weight: 700; text-align: center; min-height: 1.4em; }
-.kaiten-legend { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-3); margin: 0; padding: 0; font-size: var(--text-small); color: var(--ink-soft); }
-.kaiten-legend-title { margin: var(--space-3) 0 var(--space-1); padding-top: var(--space-2); border-top: 1px dashed var(--line); font-size: var(--text-small); font-weight: 700; color: var(--ink-soft); }
-.kaiten-legend-item { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-.kaiten-legend-dot { width: 14px; height: 9px; border-radius: 50%; border: 3px solid var(--plate-color); background: var(--plate-face); box-sizing: border-box; }
-
 /* Plan band: which plan this demo store shows; links to the "Planos" screen. */
 .plan-demo-band {
   display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) var(--space-4) 0; padding: var(--space-2) var(--space-3);
@@ -65,37 +32,6 @@
 .store-qr-title { margin: 0; font-weight: 700; font-size: var(--text-small); }
 .store-qr-url { margin: 4px 0 var(--space-2); font-size: 13px; color: var(--ink-soft); word-break: break-all; }
 .letter-roll-char { display: inline-block; }
-
-/* Orbit (Pro, Lanchonete do Trevo) */
-.orbit-stage { position: relative; isolation: isolate; height: 210px; overflow: hidden; border-radius: 14px; outline: none; touch-action: pan-y; }
-.orbit-stage:focus-visible { box-shadow: 0 0 0 3px var(--focus-ring); }
-.orbit-arc { position: absolute; left: -10%; right: -10%; bottom: 0; width: 120%; height: 86%; }
-.orbit-arc path { fill: #FFE2A8; transition: fill 420ms ease-out; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orbit-arc path { opacity: .28; } }
-:root[data-theme="dark"] .orbit-arc path { opacity: .28; }
-.orbit-dish-slot { position: absolute; inset: 0; }
-.orbit-dish {
-  position: absolute; left: 50%; top: 22px; width: 160px; height: 160px; margin-left: -80px; padding: 0; border: 0; background: none; cursor: pointer;
-  transform-origin: 50% 330%;
-}
-.orbit-dish:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 50%; }
-.orbit-dish-plate { position: absolute; left: 6%; right: 6%; bottom: 8%; height: 34%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #FFFFFF 55%, #E4E0D6 57%, #FFFFFF 70%); box-shadow: 0 10px 14px rgba(27, 24, 56, .22); }
-.orbit-dish-food { position: absolute; left: 0; right: 0; bottom: 22%; font-size: 92px; line-height: 1; text-align: center; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .25)); }
-.orbit-step {
-  position: absolute; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  font-size: 26px; line-height: 1; cursor: pointer; z-index: 2;
-}
-.orbit-step-prev { left: 10px; }
-.orbit-step-next { right: 10px; }
-.orbit-step:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.orbit-counter { font-size: var(--text-small); color: var(--ink-soft); font-weight: 700; }
-.orbit-title { margin: var(--space-2) 0 0; font-family: var(--font-display); font-size: 28px; line-height: 1.1; }
-.orbit-title-thin { font-weight: 500; }
-.orbit-title-bold { font-weight: 800; display: inline-block; }
-.orbit-title-thin { display: inline-block; }
-.orbit-description { margin: 4px 0 var(--space-2); color: var(--ink-soft); }
-.orbit-buy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.orbit-buy .primary-button { margin: 0; width: auto; padding: 0 var(--space-4); }
 
 /* Shelf (Plus, Doces da Dona Cida): a confectioner's glass case with wooden planks. */
 .shelf-case { position: relative; overflow: hidden; padding: var(--space-2) var(--space-2) 0; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(180deg, var(--paper), var(--card)); }
@@ -154,43 +90,6 @@
 .plan-store-link > span:nth-child(2) { flex: 1; }
 .plan-store-name { display: block; font-weight: 800; }
 .plan-store-effect { display: block; font-size: var(--text-small); color: var(--ink-soft); }
-
-/* Big dish card that opens from a sushi plate (dish dialog of the conveyor prompt). */
-.dish-dialog { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: var(--space-4); overflow-y: auto; }
-.dish-dialog-backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--paper) 78%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; }
-.dish-dialog-card {
-  --plate-color: #2E7D4F;
-  position: relative; width: 100%; max-width: 380px; padding: var(--space-5) var(--space-4) var(--space-4); border-radius: 28px;
-  text-align: center;
-}
-.dish-dialog-card::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--card); border: 1px solid var(--line);
-  box-shadow: 0 24px 48px rgba(27, 24, 56, .28); opacity: 0; transform: scale(.97);
-}
-.dish-dialog.is-shown .dish-dialog-card::before { opacity: 1; transform: none; }
-.dish-dialog-figure, .dish-dialog-text { position: relative; }
-.dish-dialog-close {
-  position: absolute; right: 10px; top: 10px; z-index: 2; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer;
-}
-.dish-dialog-close:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.dish-dialog-figure { width: min(64vw, 230px); aspect-ratio: 1 / 1; margin: 0 auto; }
-.dish-dialog-shadow { position: absolute; left: 10%; right: 10%; bottom: 4%; height: 26%; border-radius: 50%; background: #000; opacity: .22; filter: blur(14px); }
-.dish-dialog-plate {
-  position: absolute; left: 3%; right: 3%; bottom: 10%; height: 44%; border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 45%, var(--plate-face) 54%, var(--plate-color) 56%, var(--plate-color) 100%);
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--plate-color) 70%, #000);
-}
-.dish-dialog-food { position: absolute; left: 0; right: 0; bottom: 24%; font-size: min(36vw, 130px); line-height: 1; text-align: center; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .28)); }
-.dish-dialog-count { display: flex; align-items: center; justify-content: center; gap: 8px; margin: var(--space-2) 0 0; font-size: var(--text-small); font-weight: 700; letter-spacing: .08em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.dish-dialog-count .kaiten-legend-dot { --plate-color: inherit; }
-.dish-dialog-title { margin: var(--space-1) 0 0; font-family: var(--font-display); font-size: 26px; line-height: 1.15; }
-.dish-dialog-description { margin: var(--space-1) 0 var(--space-3); color: var(--ink-soft); }
-.dish-dialog-buy { display: flex; align-items: center; justify-content: center; gap: var(--space-3); flex-wrap: wrap; }
-.dish-dialog-buy .primary-button { margin: 0; width: auto; padding: 0 var(--space-5); }
-.dish-dialog.is-shown .dish-dialog-backdrop { opacity: 1; }
-.dish-dialog .dish-dialog-text, .dish-dialog .dish-dialog-close { opacity: 0; }
-.dish-dialog.is-shown .dish-dialog-text, .dish-dialog.is-shown .dish-dialog-close { opacity: 1; }
 
 /* Product view (was the "holofote"; clean since 2026-12-05). Its job is to make the shop's product look its best:
    a light veil blurs the page, the photo comes big, then a large name and price and the true details. One look per plan:

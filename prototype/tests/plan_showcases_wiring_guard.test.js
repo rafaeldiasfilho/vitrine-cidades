@@ -25,10 +25,11 @@ test("each demo store on the Planos screen exists and is on the plan it demonstr
   });
 });
 
-test("Sushi Hana is a Pro kaiten store with a video file that exists", () => {
+test("Sushi Hana is a Pro store with a video file that exists and the effects its merchant turned on", () => {
   const sushiHana = DEMO_FOOD_BUSINESSES.find((business) => business.businessSlug === "sushi-hana-demo");
   assert.equal(sushiHana.merchantPlan, "pro");
-  assert.equal(sushiHana.showcaseStyle, "kaiten");
+  assert.equal(sushiHana.showcaseStyle, undefined, "the sushi belt was removed (spec v1.1)");
+  assert.deepEqual(sushiHana.storeEffects, ["prateleira", "video", "story"]);
   assert.ok(DEMO_CATEGORIES.some((category) => category.categorySlug === sushiHana.categorySlug));
   assert.ok(fs.existsSync(path.join(projectRoot, sushiHana.productVideo.videoSrc)), "video file");
   assert.ok(fs.existsSync(path.join(projectRoot, sushiHana.productVideo.posterSrc)), "poster file");
@@ -60,12 +61,10 @@ test("index.html loads every script that exists, logic before the screens that u
   const scriptPaths = [...indexHtml.matchAll(/<script src="([^"]+)"/g)].map((match) => match[1]);
   scriptPaths.forEach((scriptPath) => assert.ok(fs.existsSync(path.join(projectRoot, scriptPath)), scriptPath));
   const order = (scriptName) => scriptPaths.indexOf("src/" + scriptName);
-  ["kaiten_belt_logic.js", "plan_showcase_logic.js", "screen_kaiten_showcase.js", "screen_plan_showcases.js", "screen_plans.js"].forEach((scriptName) => {
+  ["plan_showcase_logic.js", "screen_plan_showcases.js", "screen_plans.js"].forEach((scriptName) => {
     assert.ok(order(scriptName) !== -1, scriptName + " loaded");
   });
   assert.ok(order("merchant_plan_logic.js") < order("plan_showcase_logic.js"));
-  assert.ok(order("kaiten_belt_logic.js") < order("screen_kaiten_showcase.js"));
-  assert.ok(order("screen_kaiten_showcase.js") < order("screen_plan_showcases.js"));
   assert.ok(order("screen_plan_showcases.js") < order("screen_business_page.js"));
   assert.match(indexHtml, /href="styles\/styles_showcases\.css"/);
 });
@@ -77,15 +76,10 @@ test("router and links reach the Planos screen", () => {
 });
 
 test("every JS animation in the showcases checks the reduced-motion preference", () => {
-  ["src/screen_kaiten_showcase.js", "src/screen_plan_showcases.js", "src/screen_plans.js"].forEach((filePath) => {
+  ["src/screen_plan_showcases.js", "src/screen_plans.js"].forEach((filePath) => {
     const source = readProjectFile(filePath);
     const usesMotion = /\.animate\(|requestAnimationFrame/.test(source);
     if (usesMotion) { assert.match(source, /readPrefersReducedMotion\(\)/, filePath); }
   });
 });
 
-test("regression: sushi plates stay under the bottom sheet (stage makes its own stacking context)", () => {
-  /* 2026-12-04: plates had z-index up to 110 with no stacking context, so they drew over the story sheet (z-index 50). */
-  const showcaseCss = readProjectFile("styles/styles_showcases.css");
-  assert.match(showcaseCss, /\.kaiten-stage\s*\{[^}]*isolation:\s*isolate/);
-});

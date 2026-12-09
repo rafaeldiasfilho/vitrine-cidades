@@ -14,7 +14,7 @@ var DEMO_FOOD_BUSINESSES = [
     coverGradient: ["#FFE2A8", "#FFC527"],
     facadePaint: "zarcao",
     storeBrand: { theme: "chapa", kicker: "Desde 2009", tagline: "Lanche na chapa, do jeito de sempre", coverPhoto: "assets/products/batata-frita.jpg" },
-    showcaseStyle: "orbit",
+    storeEffects: ["prateleira", "story"], /* extras the merchant turned on (store_effect_logic.js) */
     whatsappNumber: "5517990000001",
     samePriceAsCounter: true,
     storeFacts: { sinceYear: 2009, ownerConsented: true, ownerName: "Seu Valdir", ownerRole: "na chapa desde o primeiro dia", neighborhoods: ["Centro", "Vila Nova", "Jardim Primavera", "Bela Vista", "Santa Rita"], hasGoogleReviews: true },
@@ -51,6 +51,7 @@ var DEMO_FOOD_BUSINESSES = [
     businessSlug: "doces-da-dona-cida-demo",
     productAdStyle: { backdrop: "light", tone: "rosa", frame: "tall", badge: "none" },
     merchantPlan: "plus",
+    storeEffects: ["prateleira"],
     businessName: "Doces da Dona Cida",
     categorySlug: "comida-caseira",
     shortDescription: "Bolos, doces de festa e marmitas por encomenda",
@@ -129,18 +130,18 @@ var DEMO_FOOD_BUSINESSES = [
     ]
   },
   {
-    /* Pro demo: the sushi belt (kaiten) showcase, the short product video and the story image. */
+    /* Pro demo: the short product video and the story image (the sushi belt was removed, spec v1.1). */
     businessSlug: "sushi-hana-demo",
     productAdStyle: { backdrop: "dark", tone: "carvao", frame: "square", badge: "none" },
     merchantPlan: "pro",
     businessName: "Sushi Hana",
     categorySlug: "japonesa",
-    shortDescription: "Sushi, lámen e combinados na esteira",
+    shortDescription: "Sushi, lámen e combinados do dia",
     coverEmoji: "🍣",
     coverGradient: ["#FBE3DC", "#F2A99A"],
     facadePaint: "laca",
-    storeBrand: { theme: "noren", kicker: "寿司 · Sushi bar", mark: "花", tagline: "Sushi, lámen e combinados na esteira" },
-    showcaseStyle: "kaiten",
+    storeBrand: { theme: "noren", kicker: "寿司 · Sushi bar", mark: "花", tagline: "Sushi, lámen e combinados do dia" },
+    storeEffects: ["prateleira", "video", "story"],
     productVideo: { videoSrc: "assets/demo/sushi-hana-combinado.mp4", posterSrc: "assets/demo/sushi-hana-combinado.jpg",
       productSlug: "combinado-hana", videoCaption: "Montagem do Combinado Hana (vídeo de exemplo, 8 s)",
       videoChapters: [{ startSeconds: 0, chapterTitle: "Niguiris e rolls" }, { startSeconds: 3, chapterTitle: "Tempurá e oniguiri" }, { startSeconds: 5.5, chapterTitle: "Pronto para sair" }] },

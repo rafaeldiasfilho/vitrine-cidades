@@ -53,7 +53,34 @@ test("effects gallery: the merchant's pick shows, unknown picks fall back, suite
   assert.equal(resolveStoreEffect({}).code, "SUCCESS_DEFAULT_EFFECT");
   assert.equal(listStoreEffectsForCategory("lanchonetes")[0].effectName, "cortina");
   assert.equal(listStoreEffectsForCategory("farmacias")[0].effectName, "suave");
-  assert.ok(Object.values(STORE_EFFECT_CATALOG).every((effect) => effect.isPromotional === false));
+  assert.ok(Object.values(STORE_EFFECT_CATALOG).filter((effect) => effect.effectKind === "cover").every((effect) => effect.isPromotional === false));
+  assert.ok(listStoreEffectsForCategory("farmacias").every((effect) => effect.effectKind === "cover"), "pharmacies are offered no promotional effect");
+  assert.ok(["prateleira", "video", "story"].every((effectName) => STORE_EFFECT_CATALOG[effectName].isPromotional === true));
+  assert.equal(STORE_EFFECT_CATALOG.esteira, undefined, "no sushi belt in the gallery (spec v1.1)");
+  assert.equal(STORE_EFFECT_CATALOG.orbita, undefined, "no orbit carousel in the gallery (spec v1.1)");
+});
+
+test("extras: the shop shows what its merchant turned on, any shop can use any extra, pharmacies get none", () => {
+  const { resolveStoreExtraEffects, isStoreExtraEffectOn } = require("../src/store_effect_logic.js");
+  const shop = (slug) => DEMO_FOOD_BUSINESSES.find((candidate) => candidate.businessSlug === slug);
+  assert.deepEqual(resolveStoreExtraEffects(shop("lanchonete-do-trevo-demo")), ["prateleira", "story"]);
+  assert.deepEqual(resolveStoreExtraEffects(shop("sushi-hana-demo")), ["prateleira", "video", "story"]);
+  assert.deepEqual(resolveStoreExtraEffects(shop("sorveteria-geladinho-demo")), []);
+  assert.deepEqual(resolveStoreExtraEffects({ storeEffects: ["video", "video", "fogos", "cortina", "story"] }), ["video", "story"], "unknown, repeated and cover names are dropped");
+  assert.deepEqual(resolveStoreExtraEffects({ categorySlug: "farmacias", storeEffects: ["prateleira", "video", "story"] }), []);
+  assert.deepEqual(resolveStoreExtraEffects(null), []);
+  assert.equal(isStoreExtraEffectOn({ storeEffects: ["story"] }, "story"), true);
+  assert.equal(isStoreExtraEffectOn({ storeEffects: ["story"] }, "video"), false);
+});
+
+test("the store page draws the shelf, video and story from the merchant's effects, not from the plan", () => {
+  const showcaseSource = readFile("src/screen_plan_showcases.js");
+  assert.match(showcaseSource, /isStoreExtraEffectOn\(business, "prateleira"\)/);
+  assert.match(showcaseSource, /isStoreExtraEffectOn\(business, "video"\)/);
+  assert.match(showcaseSource, /isStoreExtraEffectOn\(business, "story"\)/);
+  assert.doesNotMatch(showcaseSource, /featured_highlights|featured_product_showcase|"product_video"|"story_image_generator"/);
+  assert.doesNotMatch(readFile("data/demo_food_businesses_data.js"), /showcaseStyle/);
+  assert.doesNotMatch(readFile("styles/styles_showcases.css") + readFile("styles/styles_motion.css"), /kaiten|orbit|dish-dialog/);
 });
 
 test("pharmacies never get a promotional effect, even when one is picked", () => {

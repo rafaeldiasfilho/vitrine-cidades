@@ -20,7 +20,7 @@ prototype/
   docs/TECH_SPEC.md
   styles/styles_base.css      tokens, casca do celular, tipografia, navegação
   styles/styles_screens.css   estilos por tela
-  styles/styles_showcases.css vitrines dos planos (esteira, órbita, prateleira, vídeo, QR, janela do produto)
+  styles/styles_showcases.css efeitos extras da loja (prateleira, vídeo, QR, janela do produto)
   styles/styles_motion.css    animações por plano (paradas com movimento reduzido)
   manifest.webmanifest        app na tela inicial (nome = siteName do link_preview_config.json)
   sw.js                       cópia offline, rede primeiro (só em https)
@@ -53,15 +53,13 @@ prototype/
   src/storefront_logic.js         cor de tinta por loja (fachadas)
   src/merchant_plan_logic.js      plano do comerciante (Grátis/Plus/Pro) e recursos por categoria
   src/plan_showcase_logic.js      vitrines por plano, link e QR da loja, imagem para story
-  src/kaiten_belt_logic.js        geometria da esteira de sushi
   src/screen_plans.js             tela #/planos
   src/merchant_dashboard_logic.js histórico fictício com semente por loja e dia, resumos, funil, meta, dicas (puro)
   src/merchant_activity_state.js  cliques e pedidos deste aparelho em localStorage, sem dados do cliente
   src/screen_owner_dashboard.js   tela #/dono (painel do dono)
-  src/screen_plan_showcases.js    vitrines dos planos na página da loja
-  src/screen_kaiten_showcase.js   esteira de sushi (Pro)
+  src/screen_plan_showcases.js    efeitos extras na página da loja (prateleira, vídeo, story, QR), pelos efeitos que o comerciante ligou (store_effect_logic.js)
   src/product_spotlight_logic.js  janela do produto (ex-holofote): detalhes reais (loja, seção, preparo, adicionais), apresentação por plano, botão esgotado
-  src/screen_product_spotlight.js janela do produto: tocar na foto, no lanche do dia ou na prateleira abre um cartão claro com a foto
+  src/screen_product_spotlight.js janela do produto: tocar na foto ou na prateleira abre um cartão claro com a foto
   src/app_router.js               rotas por hash, toast, utilidades de DOM
   src/screen_home.js
   src/screen_category_and_search.js
@@ -98,7 +96,7 @@ prototype/
 
 // Product
 { productSlug, productName, productDescription, priceCents, productEmoji,
-  soldOut?, orderOnlyMinDays?, inShowcase? /* entra na esteira, órbita, prateleira e story */, addons?: [{ addonName, priceCents }] }
+  soldOut?, orderOnlyMinDays?, inShowcase? /* entra na prateleira e no story */, addons?: [{ addonName, priceCents }] }
 
 // Farmácia: base acima + pharmacyProducts: [] (sempre vazio desde 2026-12-09; o campo só marca que é farmácia).
 // Especificação Mestra v1.1, seção 9: farmácia é diretório (endereço, telefone, horário, plantão), sem remédio listado,

@@ -1,6 +1,6 @@
 "use strict";
 /* Plan showcases: which demo store shows which plan, the free plan's upsell note, the store link for the QR,
-   the story image layout, the orbit stepper and the video chapters. Pure, no DOM. */
+   the story image layout and the video chapters. Pure, no DOM. */
 
 var merchantPlanApi = (typeof module !== "undefined" && module.exports) ? require("./merchant_plan_logic.js") : {
   MERCHANT_PLAN_ORDER: MERCHANT_PLAN_ORDER, MERCHANT_PLAN_LABELS: MERCHANT_PLAN_LABELS,
@@ -15,8 +15,8 @@ var PLAN_DEMO_STORES = {
     { businessSlug: "farmacia-central-demo", demoEffect: "QR da loja, sem destaque nem promoção (regra da farmácia)" }
   ],
   pro: [
-    { businessSlug: "sushi-hana-demo", demoEffect: "Esteira de sushi, vídeo curto e imagem para story" },
-    { businessSlug: "lanchonete-do-trevo-demo", demoEffect: "Lanche do dia girando em órbita e imagem para story" }
+    { businessSlug: "sushi-hana-demo", demoEffect: "Prateleira de destaques, vídeo curto e imagem para story" },
+    { businessSlug: "lanchonete-do-trevo-demo", demoEffect: "Prateleira de destaques e imagem para story" }
   ]
 };
 
@@ -59,7 +59,7 @@ function buildPlanDemoNote(business) {
   return { planName: planName, planLabel: planLabel, nextPlanLabel: nextPlan ? merchantPlanApi.MERCHANT_PLAN_LABELS[nextPlan] : null, upsellLabels: upsellLabels };
 }
 
-/* Products the store marked for its showcase (Pro orbit, Plus shelf). Sold-out ones are left out. */
+/* Products the store marked for its showcase (the shelf and the story image). Sold-out ones are left out. */
 function listShowcaseProducts(business) {
   var showcaseProducts = [];
   ((business && business.menuSections) || []).forEach(function (menuSection) {
@@ -106,23 +106,6 @@ function buildStoryImageLayout(storyDetails) {
   };
 }
 
-/* Orbit stepper: next index with wrap-around, and which side the plate leaves to. */
-function stepShowcaseIndex(currentIndex, stepDelta, itemCount) {
-  if (!Number.isInteger(itemCount) || itemCount < 1) { return { code: "ERROR_EMPTY_SHOWCASE", nextIndex: 0, exitSide: "none" }; }
-  var nextIndex = (((currentIndex + stepDelta) % itemCount) + itemCount) % itemCount;
-  return { code: "SUCCESS_STEPPED", nextIndex: nextIndex, exitSide: stepDelta >= 0 ? "left" : "right" };
-}
-
-/* Orbit swap on fast taps: the dish on show (not leaving) swings out; dishes still leaving from earlier taps
-   are removed at once, so at most one dish leaves while the new one arrives (bug 2026-12-04: dishes piled up). */
-function planOrbitDishSwap(dishStates) {
-  var safeStates = Array.isArray(dishStates) ? dishStates : [];
-  var shownDishes = safeStates.filter(function (dishState) { return !dishState.isLeaving; });
-  var retireKey = shownDishes.length > 0 ? shownDishes[shownDishes.length - 1].dishKey : null;
-  var removeNowKeys = safeStates.filter(function (dishState) { return dishState.dishKey !== retireKey; }).map(function (dishState) { return dishState.dishKey; });
-  return { retireKey: retireKey, removeNowKeys: removeNowKeys };
-}
-
 /* Video chapters as timeline segments in percent; chapters must start at 0 and go up. */
 function buildVideoChapterSegments(videoChapters, durationSeconds) {
   if (!Array.isArray(videoChapters) || videoChapters.length === 0 || !(durationSeconds > 0)) { return []; }
@@ -152,7 +135,7 @@ if (typeof module !== "undefined" && module.exports) {
     PLAN_DEMO_STORES: PLAN_DEMO_STORES, MERCHANT_FEATURE_LABELS: MERCHANT_FEATURE_LABELS,
     buildPlanComparison: buildPlanComparison, buildPlanDemoNote: buildPlanDemoNote, listShowcaseProducts: listShowcaseProducts,
     buildStoreLinkUrl: buildStoreLinkUrl, wrapTextIntoLines: wrapTextIntoLines, buildStoryImageLayout: buildStoryImageLayout,
-    stepShowcaseIndex: stepShowcaseIndex, planOrbitDishSwap: planOrbitDishSwap, buildVideoChapterSegments: buildVideoChapterSegments,
+    buildVideoChapterSegments: buildVideoChapterSegments,
     findVideoChapterIndex: findVideoChapterIndex, formatVideoClock: formatVideoClock
   };
 }
