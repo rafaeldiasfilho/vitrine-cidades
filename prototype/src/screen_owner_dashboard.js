@@ -512,7 +512,7 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
 
   screenRootElement.innerHTML = '<div class="owner-dashboard">' + buildOwnerHeaderHtml(business) +
     '<div class="owner-grid">' +
-    '<div class="owner-col-today">' + buildOwnerInboxHtml(business) + buildCashTapeHtml(business, history, referenceDate) + (access.canSeeTrends ? buildMonthGoalHtml(business, history, referenceDate) : "") +
+    '<div class="owner-col-today">' + buildOwnerInboxHtml(business) + buildOwnerCommunityCardHtml(business) + buildCashTapeHtml(business, history, referenceDate) + (access.canSeeTrends ? buildMonthGoalHtml(business, history, referenceDate) : "") +
     (access.canSeeReports ? buildOwnerTipsHtml(history) : "") + "</div>" +
     '<div class="owner-col-period"><div class="owner-period-head"><div><h2 class="owner-section-title">Últimos ' + OWNER_DASHBOARD_PERIOD_DAYS + ' dias</h2><p class="owner-period-hint">até ontem, dia fechado</p></div>' + buildPeriodSwitchHtml(access) + "</div>" +
     buildPeriodTilesHtml(history, access) + trendsHtml + "</div>" +

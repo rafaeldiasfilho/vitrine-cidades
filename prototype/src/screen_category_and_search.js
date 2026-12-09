@@ -43,7 +43,7 @@ function buildSearchResultsHtml(queryText) {
   }
   if (foodSearch.matches.length > 0) { resultsHtml += buildFoodMatchesHtml(foodSearch.matches); }
   if (resultsHtml === "") {
-    return '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🔍</div>Nada encontrado com esse nome.<br>Tente outra palavra, ou navegue pelas categorias no início.</div>';
+    return '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🔍</div>Nada encontrado com esse nome.<br>Tente outra palavra, ou navegue pelas categorias no início.</div>' + buildSuggestStoreLinkHtml("Não encontrou? Sugira um estabelecimento");
   }
   return resultsHtml;
 }

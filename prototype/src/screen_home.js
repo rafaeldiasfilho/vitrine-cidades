@@ -100,6 +100,7 @@ function renderHomeScreen(screenRootElement) {
     buildCityMomentsHtml() + buildCityLeftoversHtml() +
     '<h2 class="section-heading">Abertos agora</h2>' + buildOpenNowRailHtml() +
     buildHighlightedBusinessesHtml() + buildCityPicksHtml() +
+    buildSuggestStoreLinkHtml("Não encontrou? Sugira um estabelecimento") +
     '<h2 class="section-heading">Para comerciantes</h2>' +
     '<div class="merchant-links"><a class="ghost-button" href="#/planos">Planos e lojas de exemplo</a>' +
     '<a class="ghost-button" href="#/seu-comercio">Veja sua loja no app</a>' +

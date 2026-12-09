@@ -102,7 +102,8 @@ function buildMenuSectionsHtml(business) {
         '<span class="menu-product-text"><span class="menu-product-line"><span class="menu-product-name">' + escapeHtmlText(menuProduct.productName) + "</span>" +
         '<span class="menu-leader" aria-hidden="true"></span>' +
         '<span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></span></span>" + productTags +
-        '<span class="menu-product-description">' + escapeHtmlText(menuProduct.productDescription) + "</span></span></button></div>";
+        '<span class="menu-product-description">' + escapeHtmlText(menuProduct.productDescription) + "</span></span></button></div>" +
+        (menuProduct.soldOut ? buildInterestButtonHtml(business, menuProduct) : "");
     }).join("");
     return '<section class="menu-section ad-frame-' + resolveSectionAdFrame(business, menuSection) + '" id="menu-section-' + sectionIndex + '"><h2 class="section-heading">' + escapeHtmlText(menuSection.sectionName) + '</h2><div class="business-list">' + productRows + "</div></section>";
   }).join("");
@@ -196,7 +197,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + buildStoreBrandScopeClassName(business) + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
     buildLeftoverCardHtml(business) + buildStoreTrustHtml(business) +
     (isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
-      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + "</div>" +
+      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + buildReportErrorButtonHtml(business) + "</div>" +
     (isPharmacyBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
   wireDesktopCartPanel(screenRootElement);
 
@@ -204,6 +205,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   wireStoreHero(screenRootElement);
   wireStoreShareButton(screenRootElement, business);
   wireStoreTrust(screenRootElement, business);
+  wireCommunityReports(screenRootElement, business);
   wirePlanShowcases(screenRootElement, business);
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {
