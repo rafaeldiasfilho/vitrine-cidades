@@ -5,10 +5,10 @@
    A store that is closed now is held in the bag and does not block the others. */
 
 var sendBatchApi = (typeof module !== "undefined" && module.exports)
-  ? Object.assign({}, require("./cart_logic.js"), require("./order_whatsapp_message_logic.js"), require("./checkout_form_logic.js"))
+  ? Object.assign({}, require("./cart_logic.js"), require("./order_whatsapp_message_logic.js"), require("./checkout_form_logic.js"), require("./checkout_extras_logic.js"))
   : {
     groupCartItemsByBusiness: groupCartItemsByBusiness, buildOrderWhatsappMessage: buildOrderWhatsappMessage,
-    resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness
+    resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness, resolveChangeRequest: resolveChangeRequest
   };
 
 /* Pharmacies keep WhatsApp only: an order of medicines kept in an app inbox is health data (LGPD), and pharmacies
@@ -18,8 +18,8 @@ function canBusinessReceiveAppOrders(business) {
 }
 
 /* batchInput: { cartState, businesses (array), acceptsNowBySlug ({ slug: { accepts, nextOpeningLabel } }),
-   customer ({ customerName, deliveryAddressLine, orderWhenText, orderNoteText }), storeChoices ({ slug: { deliveryMode,
-   paymentMethodName } }), cityName }. A form error comes back with the store it belongs to (businessSlug). */
+   customer ({ customerName, deliveryAddressLine, deliveryReferenceText, orderWhenText, orderNoteText }), storeChoices ({ slug: { deliveryMode,
+   paymentMethodName, changeForText } }), cityName }. A form error comes back with the store it belongs to (businessSlug). */
 function buildOrderSendBatch(batchInput) {
   var safeInput = batchInput || {};
   var cartGroups = sendBatchApi.groupCartItemsByBusiness(safeInput.cartState);
@@ -41,17 +41,26 @@ function buildOrderSendBatch(batchInput) {
     }
     var storeChoice = storeChoices[business.businessSlug] || {};
     var deliveryMode = sendBatchApi.resolveDeliveryModeForBusiness(storeChoice.deliveryMode, business).deliveryMode || "pickup";
-    var messageResult = sendBatchApi.buildOrderWhatsappMessage({
+    var messageDetails = {
       cityName: safeInput.cityName, businessName: business.businessName, deliveryMode: deliveryMode,
-      deliveryAddressLine: customer.deliveryAddressLine, paymentMethodName: storeChoice.paymentMethodName || "",
+      deliveryAddressLine: customer.deliveryAddressLine, deliveryReferenceText: customer.deliveryReferenceText,
+      paymentMethodName: storeChoice.paymentMethodName || "",
       customerName: customer.customerName, deliveryFeeCents: business.deliveryFeeCents,
       orderWhenText: customer.orderWhenText, orderNoteText: customer.orderNoteText, items: cartGroup.items
-    });
+    };
+    var messageResult = sendBatchApi.buildOrderWhatsappMessage(messageDetails);
     if (messageResult.code !== "SUCCESS_MESSAGE_BUILT") { return { code: messageResult.code, businessSlug: business.businessSlug }; }
+    /* Troco (spec v1.1, seção 7): cash only; checked against the total known now, then written in the message. */
+    var changeResult = sendBatchApi.resolveChangeRequest(messageDetails.paymentMethodName, storeChoice.changeForText, messageResult.totalCents);
+    if (changeResult.code.indexOf("ERROR") === 0) { return { code: changeResult.code, businessSlug: business.businessSlug }; }
+    if (changeResult.changeForCents) {
+      messageDetails.changeForCents = changeResult.changeForCents;
+      messageResult = sendBatchApi.buildOrderWhatsappMessage(messageDetails);
+    }
     var isDelivery = deliveryMode === "delivery";
     sendSteps.push({
       businessSlug: business.businessSlug, businessName: business.businessName, deliveryMode: deliveryMode,
-      paymentMethodName: storeChoice.paymentMethodName, itemsTotalCents: cartGroup.subtotalCents, totalCents: messageResult.totalCents,
+      paymentMethodName: storeChoice.paymentMethodName, changeForCents: changeResult.changeForCents, itemsTotalCents: cartGroup.subtotalCents, totalCents: messageResult.totalCents,
       isFeeToAgree: isDelivery && !Number.isInteger(business.deliveryFeeCents),
       deliveryFeeCents: isDelivery && Number.isInteger(business.deliveryFeeCents) ? business.deliveryFeeCents : (isDelivery ? null : 0),
       messageText: messageResult.messageText, items: cartGroup.items.slice(), canUseApp: canBusinessReceiveAppOrders(business),

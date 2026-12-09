@@ -172,7 +172,7 @@ function resetCheckoutAfterSending() {
   ORDER_SEND_BATCH = null;
   ORDER_SEND_CUSTOMER = null;
   LAST_GENERATED_ORDER = null;
-  CHECKOUT_DRAFT = createEmptyCheckoutDraft();
+  CHECKOUT_DRAFT = createCheckoutDraftFromDevice();
   CHECKOUT_STORE_CHOICES = {};
   storeDemoWhatsappNumber("");
 }

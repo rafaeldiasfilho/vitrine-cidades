@@ -51,6 +51,7 @@ function buildOrderWhatsappMessage(orderDetails) {
   var deliveryAddressText = sanitizeOrderFreeText(orderDetails.deliveryAddressLine);
   var orderNoteText = sanitizeOrderFreeText(orderDetails.orderNoteText);
   var orderWhenText = sanitizeOrderFreeText(orderDetails.orderWhenText);
+  var referenceText = sanitizeOrderFreeText(orderDetails.deliveryReferenceText);
   if (customerNameText === "") {
     return { code: "ERROR_MISSING_CUSTOMER_NAME" };
   }
@@ -72,12 +73,14 @@ function buildOrderWhatsappMessage(orderDetails) {
   messageLines.push("");
   if (isDelivery) {
     messageLines.push("Entrega em: " + deliveryAddressText);
+    if (referenceText) { messageLines.push("Ponto de referência: " + referenceText); }
     if (deliveryFeeCents > 0) { messageLines.push("Taxa de entrega: " + formatOrderCentsAsBrlText(deliveryFeeCents)); }
     if (isFeeToAgree) { messageLines.push("Taxa de entrega: a combinar"); }
   }
   if (!isDelivery) { messageLines.push("Retirada no balcão"); }
   if (orderWhenText) { messageLines.push("Para quando: " + orderWhenText); }
   messageLines.push("Pagamento: " + orderDetails.paymentMethodName);
+  if (Number.isInteger(orderDetails.changeForCents) && orderDetails.changeForCents > 0) { messageLines.push("Troco para: " + formatOrderCentsAsBrlText(orderDetails.changeForCents)); }
   messageLines.push("*Total: " + formatOrderCentsAsBrlText(itemsTotalCents + deliveryFeeCents) + (isFeeToAgree ? " + entrega a combinar" : "") + "*");
   messageLines.push("");
   messageLines.push("Nome: " + customerNameText);

@@ -11,10 +11,11 @@ test("bug cart erased the form on quantity change: the draft keeps every typed f
   let checkoutDraft = createEmptyCheckoutDraft();
   checkoutDraft = updateCheckoutDraft(checkoutDraft, "customerName", "Ana").checkoutDraft;
   checkoutDraft = updateCheckoutDraft(checkoutDraft, "deliveryAddressLine", "Rua A, 10").checkoutDraft;
+  checkoutDraft = updateCheckoutDraft(checkoutDraft, "deliveryReferenceText", "perto da praça").checkoutDraft; /* 09/12: ponto de referência */
   checkoutDraft = updateCheckoutDraft(checkoutDraft, "paymentMethodName", "Pix").checkoutDraft;
   checkoutDraft = updateCheckoutDraft(checkoutDraft, "orderWhenText", "sábado").checkoutDraft;
   checkoutDraft = updateCheckoutDraft(checkoutDraft, "orderNoteText", "sem troco").checkoutDraft;
-  assert.deepEqual(checkoutDraft, { customerName: "Ana", deliveryAddressLine: "Rua A, 10", paymentMethodName: "Pix", orderWhenText: "sábado", orderNoteText: "sem troco" });
+  assert.deepEqual(checkoutDraft, { customerName: "Ana", deliveryAddressLine: "Rua A, 10", deliveryReferenceText: "perto da praça", paymentMethodName: "Pix", orderWhenText: "sábado", orderNoteText: "sem troco" });
   assert.equal(pickDraftPaymentMethod(checkoutDraft, ["Dinheiro", "Pix"]), "Pix");
 });
 
