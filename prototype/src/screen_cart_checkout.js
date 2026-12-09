@@ -4,10 +4,10 @@
    (order_send_batch_logic.js) and opens the send screen (screen_order_send.js). */
 
 /* In memory only (gone on reload): what was typed survives quantity changes and leaving the bag. */
-var CHECKOUT_DRAFT = createEmptyCheckoutDraft();
-var CHECKOUT_STORE_CHOICES = {}; /* { businessSlug: { deliveryMode, paymentMethodName } } */
+var CHECKOUT_DRAFT = createCheckoutDraftFromDevice(); /* filled only if the customer chose to keep their data on this device */
+var CHECKOUT_STORE_CHOICES = {}; /* { businessSlug: { deliveryMode, paymentMethodName, changeForText } } */
 var CHECKOUT_DRAFT_KEYS_BY_FIELD_ID = {
-  "checkout-name-input": "customerName", "checkout-address-input": "deliveryAddressLine",
+  "checkout-name-input": "customerName", "checkout-address-input": "deliveryAddressLine", "checkout-reference-input": "deliveryReferenceText",
   "checkout-when-input": "orderWhenText", "checkout-note-input": "orderNoteText"
 };
 var ORDER_AVAILABILITY_TIMER_ID = null;
@@ -22,6 +22,8 @@ var CHECKOUT_ERROR_MESSAGES_BY_CODE = {
   ERROR_MISSING_CUSTOMER_NAME: "Escreva seu nome para as lojas saberem de quem é o pedido.",
   ERROR_MISSING_DELIVERY_ADDRESS: "Para entrega, precisamos do endereço.",
   ERROR_MISSING_PAYMENT_METHOD: "Escolha como vai pagar nesta loja.",
+  ERROR_INVALID_CHANGE_AMOUNT: "Escreva o valor em reais, por exemplo 50,00.",
+  ERROR_CHANGE_BELOW_TOTAL: "O valor do troco precisa ser maior que o total do pedido.",
   ERROR_EMPTY_CART: "Sua sacola está vazia.",
   ERROR_ALL_STORES_CLOSED: "As lojas da sacola estão fechadas agora. O pedido fica liberado quando elas abrirem."
 };
@@ -40,7 +42,7 @@ function readStoreChoice(business) {
   var savedChoice = CHECKOUT_STORE_CHOICES[business.businessSlug] || {};
   var resolvedMode = resolveDeliveryModeForBusiness(savedChoice.deliveryMode || "delivery", business).deliveryMode || "pickup";
   var savedPayment = pickDraftPaymentMethod({ paymentMethodName: savedChoice.paymentMethodName || "" }, business.paymentMethods);
-  return { deliveryMode: resolvedMode, paymentMethodName: savedPayment };
+  return { deliveryMode: resolvedMode, paymentMethodName: savedPayment, changeForText: typeof savedChoice.changeForText === "string" ? savedChoice.changeForText : "" };
 }
 
 function updateStoreChoice(businessSlug, choiceKey, choiceValue) {
@@ -72,6 +74,33 @@ function buildCartItemRowsHtml(cartGroup) {
   }).join("");
 }
 
+/* Troco (cash only) and the store's own Pix key (only if the store registered and confirmed it). Spec v1.1, seção 7. */
+function buildStorePaymentExtrasHtml(business, storeChoice) {
+  var slug = escapeHtmlText(business.businessSlug);
+  var isCash = isCashPaymentMethod(storeChoice.paymentMethodName);
+  var pixOffer = buildPixCopyOffer(business, storeChoice.paymentMethodName);
+  return '<div class="field-group" data-store-change-group="' + slug + '"' + (isCash ? "" : " hidden") + '><label class="field-label" for="checkout-change-input-' + slug + '">Troco para quanto?</label>' +
+    '<input id="checkout-change-input-' + slug + '" class="field-input" inputmode="decimal" placeholder="Opcional: R$ 50,00" autocomplete="off" data-store-change="' + slug + '" aria-describedby="error-change-' + slug + '" value="' + escapeHtmlText(storeChoice.changeForText) + '">' +
+    '<div class="field-error-text" id="error-change-' + slug + '" role="alert"></div></div>' +
+    '<div class="pix-offer" data-store-pix="' + slug + '"' + (pixOffer.code === "SUCCESS_PIX_OFFER" ? "" : " hidden") + ">" + buildPixOfferInnerHtml(pixOffer) + "</div>";
+}
+
+function buildPixOfferInnerHtml(pixOffer) {
+  if (pixOffer.code !== "SUCCESS_PIX_OFFER") { return ""; }
+  return '<p class="pix-offer-key"><span class="muted-text">Chave Pix da loja</span><strong>' + escapeHtmlText(pixOffer.pixKey) + "</strong></p>" +
+    '<button type="button" class="ghost-button" data-copy-pix="' + escapeHtmlText(pixOffer.pixKey) + '">Copiar chave Pix</button>' +
+    '<p class="field-hint-text">' + escapeHtmlText(pixOffer.noteText) + "</p>";
+}
+
+function refreshStorePaymentExtras(screenRootElement, business) {
+  var storeChoice = readStoreChoice(business);
+  var changeGroup = screenRootElement.querySelector('[data-store-change-group="' + business.businessSlug + '"]');
+  if (changeGroup) { changeGroup.hidden = !isCashPaymentMethod(storeChoice.paymentMethodName); }
+  var pixOffer = buildPixCopyOffer(business, storeChoice.paymentMethodName);
+  var pixContainer = screenRootElement.querySelector('[data-store-pix="' + business.businessSlug + '"]');
+  if (pixContainer) { pixContainer.hidden = pixOffer.code !== "SUCCESS_PIX_OFFER"; pixContainer.innerHTML = buildPixOfferInnerHtml(pixOffer); }
+}
+
 /* Delivery/pickup and payment of one store, plus its own closed notice and made-to-order hint. */
 function buildStoreOptionsHtml(cartEntry) {
   var business = cartEntry.business;
@@ -90,6 +119,7 @@ function buildStoreOptionsHtml(cartEntry) {
     '<div class="field-group"><label class="field-label" for="' + paymentFieldId + '">Pagamento nesta loja</label>' +
     '<select id="' + paymentFieldId + '" class="field-select" data-store-payment="' + businessSlug + '" aria-describedby="error-payment-' + businessSlug + '">' + paymentOptions + "</select>" +
     '<div class="field-error-text" id="error-payment-' + businessSlug + '" role="alert"></div></div>' +
+    buildStorePaymentExtrasHtml(business, storeChoice) +
     (earliestOrder.earliestDateText ? '<p class="field-hint-text">Encomenda: fica pronta a partir de ' + escapeHtmlText(earliestOrder.earliestDateText) +
       " (" + earliestOrder.noticeDays + " dias de antecedência). Diga o dia em “Para quando?”.</p>" : "") + "</div>";
 }
@@ -132,13 +162,25 @@ function buildCustomerFieldsHtml(cartEntries) {
     '<input id="checkout-name-input" class="field-input" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="error-customer-name" value="' + escapeHtmlText(CHECKOUT_DRAFT.customerName) + '">' +
     '<div class="field-error-text" id="error-customer-name" role="alert"></div></div>' +
     '<div class="field-group" id="address-field-group"' + (anyStoreUsesDelivery(cartEntries) ? "" : ' style="display:none"') + '><label class="field-label" for="checkout-address-input">Endereço de entrega</label>' +
-    '<input id="checkout-address-input" class="field-input" placeholder="Rua, número e referência" autocomplete="street-address" enterkeyhint="next" aria-describedby="error-delivery-address" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryAddressLine) + '">' +
-    '<div class="field-error-text" id="error-delivery-address" role="alert"></div></div>' +
+    '<input id="checkout-address-input" class="field-input" placeholder="Rua e número" autocomplete="street-address" enterkeyhint="next" aria-describedby="error-delivery-address" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryAddressLine) + '">' +
+    '<div class="field-error-text" id="error-delivery-address" role="alert"></div>' +
+    '<label class="field-label" for="checkout-reference-input">Ponto de referência <span class="muted-text">(sem CEP, para o entregador achar)</span></label>' +
+    '<input id="checkout-reference-input" class="field-input" placeholder="Ex.: perto da praça, casa de muro verde" autocomplete="off" enterkeyhint="next" maxlength="120" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryReferenceText) + '"></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-when-input">Para quando?</label>' +
     '<input id="checkout-when-input" class="field-input" placeholder="' + (cartHasOrderOnlyItem() ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") + '" autocomplete="off" enterkeyhint="next" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderWhenText) + '"></div>' +
     '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
     '<input id="checkout-note-input" class="field-input" placeholder="Opcional" autocomplete="off" enterkeyhint="done" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>' +
-    '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(joinNamesInPortuguese(receiverNames), appStoresCount > 0)) + "</p>";
+    '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(joinNamesInPortuguese(receiverNames), appStoresCount > 0)) + "</p>" +
+    buildRememberDataHtml();
+}
+
+/* Optional, off by default: name, address and reference stay only on this device, for 90 days, until erased. */
+function buildRememberDataHtml() {
+  var hasSavedData = readSavedCheckoutCustomer() !== null;
+  return '<div class="remember-data"><label class="owner-daily-switch"><input type="checkbox" id="checkout-remember-input"' + (hasSavedData ? " checked" : "") + ">" +
+    '<span><strong>Lembrar meus dados neste aparelho</strong><span class="muted-text block-text">Nome, endereço e ponto de referência ficam só neste aparelho, para o próximo pedido. ' +
+    "Não vão para servidor nenhum e só chegam à loja quando você envia um pedido. Somem sozinhos em " + SAVED_CHECKOUT_RETENTION_DAYS + " dias.</span></span></label>" +
+    (hasSavedData ? '<button type="button" class="ghost-button" id="checkout-forget-button">Apagar dados salvos</button>' : "") + "</div>";
 }
 
 /* Only stores open now count: a closed store stays in the bag and is not sent with this batch. */
@@ -254,8 +296,31 @@ function renderCartScreen(screenRootElement) {
     });
   });
   screenRootElement.querySelectorAll("[data-store-payment]").forEach(function (paymentSelect) {
-    paymentSelect.addEventListener("change", function () { updateStoreChoice(paymentSelect.getAttribute("data-store-payment"), "paymentMethodName", paymentSelect.value); });
+    paymentSelect.addEventListener("change", function () {
+      var businessSlug = paymentSelect.getAttribute("data-store-payment");
+      updateStoreChoice(businessSlug, "paymentMethodName", paymentSelect.value);
+      refreshStorePaymentExtras(screenRootElement, findDemoBusinessBySlug(businessSlug));
+    });
   });
+  screenRootElement.querySelectorAll("[data-store-change]").forEach(function (changeInput) {
+    changeInput.addEventListener("input", function () { updateStoreChoice(changeInput.getAttribute("data-store-change"), "changeForText", changeInput.value); });
+  });
+  screenRootElement.addEventListener("click", function (clickEvent) {
+    var copyButton = clickEvent.target.closest ? clickEvent.target.closest("[data-copy-pix]") : null;
+    if (!copyButton) { return; }
+    copyTextWithClipboardApi(navigator.clipboard, copyButton.getAttribute("data-copy-pix")).then(function (copyResult) {
+      showToastMessage(copyResult.code === "SUCCESS_COPIED" ? "Chave Pix copiada. Pague no app do seu banco." : "Não deu para copiar. Toque e segure a chave para copiar.");
+    });
+  });
+  var forgetButton = document.getElementById("checkout-forget-button");
+  if (forgetButton) {
+    forgetButton.addEventListener("click", function () {
+      clearSavedCheckoutCustomer();
+      CHECKOUT_DRAFT = createEmptyCheckoutDraft();
+      showToastMessage("Pronto: seus dados salvos foram apagados deste aparelho.");
+      renderCartScreen(screenRootElement);
+    });
+  }
   screenRootElement.querySelectorAll("[data-store-mode]").forEach(function (modeButton) {
     modeButton.addEventListener("click", function () {
       var businessSlug = modeButton.getAttribute("data-business-slug");
@@ -301,6 +366,7 @@ function readCheckoutCustomer() {
   return {
     customerName: document.getElementById("checkout-name-input").value,
     deliveryAddressLine: document.getElementById("checkout-address-input").value,
+    deliveryReferenceText: document.getElementById("checkout-reference-input").value.trim(),
     orderWhenText: document.getElementById("checkout-when-input").value.trim(),
     orderNoteText: document.getElementById("checkout-note-input").value.trim()
   };
@@ -322,8 +388,12 @@ function handleGenerateOrderClick(cartEntries) {
   });
   if (batchResult.code === "ERROR_MISSING_CUSTOMER_NAME") { showCheckoutFieldError("error-customer-name", CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code]); return; }
   if (batchResult.code === "ERROR_MISSING_DELIVERY_ADDRESS") { showCheckoutFieldError("error-delivery-address", CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code]); return; }
+  if (batchResult.code === "ERROR_INVALID_CHANGE_AMOUNT" || batchResult.code === "ERROR_CHANGE_BELOW_TOTAL") { showCheckoutFieldError("error-change-" + batchResult.businessSlug, CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code]); return; }
   if (batchResult.code === "ERROR_MISSING_PAYMENT_METHOD") { showCheckoutFieldError("error-payment-" + batchResult.businessSlug, CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code]); return; }
   if (batchResult.code !== "SUCCESS_BATCH_BUILT") { showToastMessage(CHECKOUT_ERROR_MESSAGES_BY_CODE[batchResult.code] || "Confira os dados do pedido."); return; }
+  /* Spec v1.1, 7.4 e 14.2: keep the customer's data on this device only if they ticked the box; unticked = nothing kept. */
+  var rememberBox = document.getElementById("checkout-remember-input");
+  if (rememberBox && rememberBox.checked) { saveCheckoutCustomerOnDevice(customer); } else { clearSavedCheckoutCustomer(); }
   startOrderSendBatch(batchResult.batch, customer);
   window.location.hash = "#/enviar";
 }

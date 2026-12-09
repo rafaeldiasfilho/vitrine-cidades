@@ -64,6 +64,8 @@ var DEMO_FOOD_BUSINESSES = [
     leftoverOfferSeed: { quantityLeft: 6, contentText: "bolos e doces do dia, uns 4 pedaços", priceCents: 1200, pickupUntil: "17:00" },
     addressLine: "Rua das Palmeiras, 87 (fictício)",
     paymentMethods: ["Pix", "Dinheiro"],
+    pixKey: "pix@donacida.example", /* fictional; only shows because the store itself registered and confirmed it */
+    pixKeyConfirmedByStore: true,
     deliveryAvailable: false,
     pickupAvailable: true,
     deliveryFeeCents: 0,

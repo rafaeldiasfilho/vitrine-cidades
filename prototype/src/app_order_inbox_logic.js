@@ -51,6 +51,8 @@ function buildAppOrderFromStep(sendStep, customer, nowMs, orderCode) {
     customerName: customerName, deliveryMode: isDelivery ? "delivery" : "pickup", deliveryAddressLine: deliveryAddressLine,
     paymentMethodName: cleanAppOrderText(sendStep.paymentMethodName, 40), orderWhenText: cleanAppOrderText(customer && customer.orderWhenText, 80),
     orderNoteText: cleanAppOrderText(customer && customer.orderNoteText, 160), items: orderItems,
+    deliveryReferenceText: isDelivery ? cleanAppOrderText(customer && customer.deliveryReferenceText, 120) : "",
+    changeForCents: Number.isInteger(sendStep.changeForCents) && sendStep.changeForCents > 0 ? sendStep.changeForCents : null,
     itemsTotalCents: sendStep.itemsTotalCents, totalCents: sendStep.totalCents, isFeeToAgree: Boolean(sendStep.isFeeToAgree),
     status: "received", readyInMinutes: null, placedAtMs: nowMs, updatedAtMs: nowMs
   };

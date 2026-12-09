@@ -36,6 +36,8 @@ function buildInboxOrderCardHtml(appOrder) {
     '<ul class="inbox-items">' + itemRows + "</ul>" +
     '<p class="inbox-order-meta">' + escapeHtmlText(deliveryText) + " · " + escapeHtmlText(appOrder.paymentMethodName) +
     (appOrder.orderWhenText ? " · para " + escapeHtmlText(appOrder.orderWhenText) : "") + "</p>" +
+    (appOrder.deliveryReferenceText ? '<p class="inbox-order-meta">Ponto de referência: ' + escapeHtmlText(appOrder.deliveryReferenceText) + "</p>" : "") +
+    (Number.isInteger(appOrder.changeForCents) ? '<p class="inbox-order-meta">Troco para ' + formatPriceCentsAsBRL(appOrder.changeForCents) + " (devolver " + formatPriceCentsAsBRL(appOrder.changeForCents - appOrder.totalCents) + ")</p>" : "") +
     (appOrder.orderNoteText ? '<p class="inbox-order-meta">Obs.: ' + escapeHtmlText(appOrder.orderNoteText) + "</p>" : "") +
     '<p class="inbox-order-total">Total <strong>' + formatPriceCentsAsBRL(appOrder.totalCents) + (appOrder.isFeeToAgree ? " + entrega a combinar" : "") + "</strong></p>" +
     (actionButtons ? '<div class="inbox-actions">' + actionButtons + "</div>" : "") + "</li>";
