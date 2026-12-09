@@ -1,13 +1,11 @@
 "use strict";
-/* Plan showcases on the store page: what each plan adds, drawn on the demo stores.
-   Pro: animated showcase (sushi belt or orbiting dish of the day), short video, story image.
-   Plus: highlights shelf and the store's own QR. Grátis: a quiet note on what Plus would add.
-   Pharmacies never get showcase, video or story (PHARMACY_BLOCKED_FEATURES in merchant_plan_logic.js).
-   Effects adapted from the owner's UI prompt library (vault 04-References/prompts): sushi conveyor menu,
-   dish orbit carousel, skincare product shelf, show QR code, custom video player (media-01). */
+/* Extras on the store page, drawn from the effects the MERCHANT turned on (storeEffects, store_effect_logic.js): highlights
+   shelf, short video and story image; the store's own QR comes with every plan. Light effects only (spec v1.1 removed two heavy
+   ones). Pharmacies never get them (promotional effects, RDC 44).
+   Effects adapted from the owner's UI prompt library (vault 04-References/prompts): skincare product shelf, show QR code,
+   custom video player (media-01). */
 
 var PUBLIC_STORE_BASE_URL = "https://rafaeldiasfilho.github.io/vitrine-cidades/";
-var ORBIT_TINTS = ["#FFE2A8", "#FBD3C4", "#D9EBC9", "#F6DFA0", "#E7D6F0"];
 
 function buildPlanDemoBandHtml(business) {
   var planNote = buildPlanDemoNote(business);
@@ -25,11 +23,11 @@ function buildPlanToolsHtml(business) {
     toolButtons.push('<button type="button" class="showcase-chip" data-plan-tool="qr" aria-expanded="false" aria-controls="store-qr-panel">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>QR da loja</button>');
   }
-  if (isMerchantFeatureEnabled(business, "product_video") && business.productVideo) {
+  if (isStoreExtraEffectOn(business, "video") && business.productVideo) {
     toolButtons.push('<button type="button" class="showcase-chip" data-plan-tool="video">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Vídeo do prato</button>');
   }
-  if (isMerchantFeatureEnabled(business, "story_image_generator") && listShowcaseProducts(business).length > 0) {
+  if (isStoreExtraEffectOn(business, "story") && listShowcaseProducts(business).length > 0) {
     toolButtons.push('<button type="button" class="showcase-chip" data-plan-tool="story">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10 15h4"/></svg>Imagem para story</button>');
   }
@@ -38,27 +36,10 @@ function buildPlanToolsHtml(business) {
     (isMerchantFeatureEnabled(business, "store_qr_code") ? '<div class="store-qr-panel" id="store-qr-panel" hidden></div>' : "");
 }
 
-function buildOrbitShowcaseHtml(business) {
-  if (listShowcaseProducts(business).length < 2) { return ""; }
-  return '<section class="plan-showcase orbit-showcase" aria-roledescription="carrossel" aria-label="Destaques do dia do ' + escapeHtmlText(business.businessName) + '">' +
-    '<div class="showcase-head"><h2 class="section-heading">Lanche do dia</h2><span class="orbit-counter" aria-hidden="true"></span></div>' +
-    '<div class="orbit-stage" tabindex="0" aria-label="Use as setas para trocar de lanche">' +
-    '<svg class="orbit-arc" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 180 Q160 -40 320 180Z"/></svg>' +
-    '<div class="orbit-dish-slot"></div>' +
-    '<button type="button" class="orbit-step orbit-step-prev" aria-label="Lanche anterior">‹</button>' +
-    '<button type="button" class="orbit-step orbit-step-next" aria-label="Próximo lanche">›</button></div>' +
-    '<div class="orbit-info" aria-live="polite"></div></section>';
-}
-
-/* Shelf and orbit show the product photo (Plus and Pro, as the shop dressed it) or the emoji. */
+/* The shelf shows the product photo (Plus and Pro, as the shop dressed it) or the emoji. */
 function buildShelfPictureHtml(business, menuProduct) {
   var adView = resolveProductAd(business, menuProduct);
   return adView.photoSrc ? buildProductAdPictureHtml(adView, "shelf") : (menuProduct.productEmoji || "🍽️");
-}
-
-function buildOrbitFoodHtml(business, menuProduct) {
-  var adView = resolveProductAd(business, menuProduct);
-  return adView.photoSrc ? '<img class="orbit-dish-photo" src="' + escapeHtmlText(adView.photoSrc) + '" alt="" decoding="async">' : (menuProduct.productEmoji || "🍽️");
 }
 
 function buildShelfShowcaseHtml(business) {
@@ -80,95 +61,8 @@ function buildShelfShowcaseHtml(business) {
 
 function buildPlanShowcasesHtml(business) {
   var showcaseHtml = buildPlanDemoBandHtml(business) + buildPlanToolsHtml(business);
-  if (isMerchantFeatureEnabled(business, "featured_product_showcase") && business.showcaseStyle === "kaiten") {
-    return showcaseHtml + buildKaitenShowcaseHtml(business);
-  }
-  if (isMerchantFeatureEnabled(business, "featured_product_showcase") && business.showcaseStyle === "orbit") {
-    return showcaseHtml + buildOrbitShowcaseHtml(business);
-  }
-  if (isMerchantFeatureEnabled(business, "featured_highlights")) { return showcaseHtml + buildShelfShowcaseHtml(business); }
+  if (isStoreExtraEffectOn(business, "prateleira")) { return showcaseHtml + buildShelfShowcaseHtml(business); }
   return showcaseHtml;
-}
-
-/* Orbit: the dish swings out over the top on a wide arc and the next one swings in from the other side;
-   the arc behind changes tint and the name wipes in. Reduced motion swaps in place. */
-function wireOrbitShowcase(screenRootElement, business) {
-  var stageElement = screenRootElement.querySelector(".orbit-stage");
-  if (!stageElement) { return; }
-  var orbitProducts = listShowcaseProducts(business);
-  var slotElement = stageElement.querySelector(".orbit-dish-slot");
-  var infoElement = screenRootElement.querySelector(".orbit-info");
-  var counterElement = screenRootElement.querySelector(".orbit-counter");
-  var arcPathElement = stageElement.querySelector(".orbit-arc path");
-  var prefersReducedMotion = readPrefersReducedMotion();
-  var currentIndex = 0;
-  var swipeStartX = null;
-
-  function buildDishElement(menuProduct) {
-    var dishButton = document.createElement("button");
-    dishButton.type = "button";
-    dishButton.className = "orbit-dish";
-    dishButton.setAttribute("aria-label", "Abrir " + menuProduct.productName);
-    dishButton.innerHTML = '<span class="orbit-dish-plate" aria-hidden="true"></span><span class="orbit-dish-food" aria-hidden="true">' + buildOrbitFoodHtml(business, menuProduct) + "</span>";
-    dishButton.addEventListener("click", function () { openProductSpotlight(business, menuProduct, dishButton); });
-    return dishButton;
-  }
-  function showInfo(menuProduct) {
-    var nameWords = menuProduct.productName.split(" ");
-    infoElement.innerHTML = '<p class="orbit-title"><span class="orbit-title-thin">' + escapeHtmlText(nameWords.slice(0, -1).join(" ")) + "</span> " +
-      '<span class="orbit-title-bold">' + escapeHtmlText(nameWords[nameWords.length - 1]) + "</span></p>" +
-      '<p class="orbit-description">' + escapeHtmlText(menuProduct.productDescription) + "</p>" +
-      '<div class="orbit-buy"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span>" +
-      '<button type="button" class="primary-button orbit-buy-button">Quero esse</button></div>';
-    infoElement.querySelector(".orbit-buy-button").addEventListener("click", function () { openProductSheet(business, menuProduct); });
-    counterElement.textContent = (currentIndex + 1) + " de " + orbitProducts.length;
-    arcPathElement.style.fill = ORBIT_TINTS[currentIndex % ORBIT_TINTS.length];
-    if (!prefersReducedMotion && typeof infoElement.animate === "function") {
-      infoElement.querySelector(".orbit-title-thin").animate([{ clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 420, easing: "cubic-bezier(0.165, 0.84, 0.44, 1)" });
-      infoElement.querySelector(".orbit-title-bold").animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 480, delay: 60, easing: "cubic-bezier(0.165, 0.84, 0.44, 1)", fill: "backwards" });
-    }
-  }
-  function goToStep(stepDelta) {
-    var stepResult = stepShowcaseIndex(currentIndex, stepDelta, orbitProducts.length);
-    if (stepResult.code !== "SUCCESS_STEPPED") { return; }
-    currentIndex = stepResult.nextIndex;
-    var dishElements = Array.prototype.slice.call(slotElement.querySelectorAll(".orbit-dish"));
-    var swapPlan = planOrbitDishSwap(dishElements.map(function (dishElement, dishIndex) {
-      return { dishKey: dishIndex, isLeaving: dishElement.classList.contains("is-leaving") };
-    }));
-    swapPlan.removeNowKeys.forEach(function (dishKey) { dishElements[dishKey].remove(); });
-    var oldDish = swapPlan.retireKey === null ? null : dishElements[swapPlan.retireKey];
-    var newDish = buildDishElement(orbitProducts[currentIndex]);
-    slotElement.appendChild(newDish);
-    showInfo(orbitProducts[currentIndex]);
-    if (prefersReducedMotion || typeof newDish.animate !== "function") { if (oldDish) { oldDish.remove(); } return; }
-    var exitAngle = stepResult.exitSide === "left" ? -78 : 78;
-    if (oldDish) {
-      oldDish.classList.add("is-leaving");
-      oldDish.disabled = true;
-      oldDish.setAttribute("aria-hidden", "true");
-      oldDish.getAnimations().forEach(function (runningAnimation) { runningAnimation.cancel(); });
-      oldDish.animate([{ transform: "rotate(0deg)", opacity: 1 }, { transform: "rotate(" + exitAngle + "deg)", opacity: 0 }],
-        { duration: 560, easing: "cubic-bezier(0.55, 0, 0.45, 1)", fill: "forwards" }).onfinish = function () { oldDish.remove(); };
-    }
-    newDish.animate([{ transform: "rotate(" + (-exitAngle) + "deg)", opacity: 0 }, { transform: "rotate(0deg)", opacity: 1 }],
-      { duration: 620, easing: "cubic-bezier(0.34, 1.3, 0.64, 1)" });
-  }
-  slotElement.appendChild(buildDishElement(orbitProducts[0]));
-  showInfo(orbitProducts[0]);
-  stageElement.querySelector(".orbit-step-prev").addEventListener("click", function () { goToStep(-1); });
-  stageElement.querySelector(".orbit-step-next").addEventListener("click", function () { goToStep(1); });
-  stageElement.addEventListener("keydown", function (keyEvent) {
-    if (keyEvent.key === "ArrowLeft") { keyEvent.preventDefault(); goToStep(-1); }
-    if (keyEvent.key === "ArrowRight") { keyEvent.preventDefault(); goToStep(1); }
-  });
-  stageElement.addEventListener("pointerdown", function (pointerEvent) { swipeStartX = pointerEvent.clientX; });
-  stageElement.addEventListener("pointerup", function (pointerEvent) {
-    if (swipeStartX === null) { return; }
-    var swipeDistance = pointerEvent.clientX - swipeStartX;
-    swipeStartX = null;
-    if (Math.abs(swipeDistance) > 40) { goToStep(swipeDistance < 0 ? 1 : -1); }
-  });
 }
 
 function wireShelfShowcase(screenRootElement, business) {
@@ -267,7 +161,7 @@ function openShowcaseSheet(titleText, bodyHtml) {
     window.removeEventListener("hashchange", closeOnNavigation);
     overlayElement.querySelectorAll("video").forEach(function (videoElement) { videoElement.pause(); });
     overlayElement.remove();
-    if (!document.querySelector(".sheet-overlay, .dish-dialog, .product-spotlight")) { document.body.classList.remove("sheet-open"); }
+    if (!document.querySelector(".sheet-overlay, .product-spotlight")) { document.body.classList.remove("sheet-open"); }
     if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === "function" && document.body.contains(previouslyFocusedElement)) { previouslyFocusedElement.focus(); }
   }
   function closeSheet() {
@@ -455,10 +349,6 @@ function openStoryImageSheet(business) {
 }
 
 function wirePlanShowcases(screenRootElement, business) {
-  wireKaitenShowcase(screenRootElement, business, function (beltDish, plateIndex, plateTotal, plateElement) {
-    openKaitenDishDialog(business, beltDish, plateIndex, plateTotal, plateElement);
-  });
-  wireOrbitShowcase(screenRootElement, business);
   wireShelfShowcase(screenRootElement, business);
   wireStoreQrPanel(screenRootElement, business);
   var videoButton = screenRootElement.querySelector('[data-plan-tool="video"]');

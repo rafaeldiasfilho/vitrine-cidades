@@ -116,14 +116,13 @@ test("demo shops look different from each other and every photo file exists with
   assert.equal(resolveProductAd(findBusiness("lanchonete-do-trevo-demo"), findProduct(findBusiness("lanchonete-do-trevo-demo"), "x-salada")).badgeLabel, "Mais pedido");
 });
 
-test("menu, spotlight, shelf, orbit, search and the owner panel all draw the product ad", () => {
+test("menu, spotlight, shelf, search and the owner panel all draw the product ad", () => {
   const read = (relativePath) => fs.readFileSync(path.join(prototypeFolder, relativePath), "utf8");
   assert.match(read("src/screen_business_page.js"), /buildProductAdPictureHtml\(resolveProductAd\(business, menuProduct\), "thumb"\)/);
   assert.match(read("src/screen_business_page.js"), /ad-frame-' \+ resolveSectionAdFrame\(business, menuSection\)/);
   assert.match(read("src/screen_business_page.js"), /buildPhotoCreditsHtml\(business\)/, "photos carry their authors' credit");
   assert.match(read("src/screen_product_spotlight.js"), /buildSpotlightPictureHtml\(business, menuProduct\)/);
   assert.match(read("src/screen_plan_showcases.js"), /buildShelfPictureHtml\(business, menuProduct\)/);
-  assert.match(read("src/screen_plan_showcases.js"), /buildOrbitFoodHtml\(business, menuProduct\)/);
   assert.match(read("src/screen_category_and_search.js"), /resolveProductAd\(findDemoBusinessBySlug\(foodMatch\.businessSlug\)/);
   assert.match(read("src/screen_merchant_panel.js"), /buildProductAdEditorHtml\(business\)/);
   assert.match(read("src/screen_merchant_panel.js"), /wireProductAdEditor\(screenRootElement,/);

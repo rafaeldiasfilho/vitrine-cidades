@@ -59,26 +59,24 @@ test("sold-out products can be seen big but not ordered", () => {
   assert.equal(describeSpotlightOrderButton(null).isDisabled, true);
 });
 
-test("bug orbit arrows over the bottom nav on iPhone: the nav stacks above page content and below dialogs", () => {
+test("bug page layers over the bottom nav on iPhone: the nav stacks above page content and below dialogs", () => {
   const screensCss = readProjectFile("styles/styles_screens.css");
   const navMatch = screensCss.match(/\.bottom-navigation \{ position: sticky; z-index: (\d+); \}/);
   assert.ok(navMatch, "bottom navigation has its own z-index");
   const navLayer = Number(navMatch[1]);
   const allCss = ["styles/styles_base.css", "styles/styles_screens.css", "styles/styles_showcases.css"].map(readProjectFile).join("\n");
-  const overlayLayers = [/\.sheet-overlay \{[^}]*z-index: (\d+)/, /\.dish-dialog \{[^}]*z-index: (\d+)/, /\.product-spotlight \{[^}]*z-index: (\d+)/]
+  const overlayLayers = [/\.sheet-overlay \{[^}]*z-index: (\d+)/, /\.product-spotlight \{[^}]*z-index: (\d+)/]
     .map((pattern) => Number(allCss.match(pattern)[1]));
   overlayLayers.forEach((overlayLayer) => assert.ok(overlayLayer > navLayer, "dialogs cover the nav"));
   const pageLayers = Array.from(allCss.matchAll(/z-index: (\d+)/g), (match) => Number(match[1])).filter((layer) => layer < 50 && layer !== navLayer);
   pageLayers.forEach((layer) => assert.ok(layer < navLayer, "page layer " + layer + " stays under the nav"));
-  assert.match(readProjectFile("styles/styles_showcases.css"), /\.orbit-stage \{ position: relative; isolation: isolate;/, "orbit keeps its arrows in its own layer");
 });
 
-test("tapping a product picture, the lanche do dia or a shelf item opens the spotlight, once", () => {
+test("tapping a product picture, a shelf item opens the spotlight, once", () => {
   const businessSource = readProjectFile("src/screen_business_page.js");
   assert.match(businessSource, /class="menu-product-emoji menu-product-zoom[^"]*" data-zoom-product-slug=/);
   assert.match(businessSource, /\[data-zoom-product-slug\]"\)\.forEach[\s\S]{0,200}openProductSpotlight\(business,/);
   const showcaseSource = readProjectFile("src/screen_plan_showcases.js");
-  assert.match(showcaseSource, /dishButton\.addEventListener\("click", function \(\) \{ openProductSpotlight\(business, menuProduct, dishButton\); \}\);/);
   assert.match(showcaseSource, /if \(menuProduct\) \{ openProductSpotlight\(business, menuProduct,/);
   const spotlightSource = readProjectFile("src/screen_product_spotlight.js");
   assert.match(spotlightSource, /if \(!menuProduct \|\| document\.querySelector\(SPOTLIGHT_OPEN_GUARD_SELECTOR\)\) \{ return; \}/, "double tap opens one view");

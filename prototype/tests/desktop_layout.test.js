@@ -66,7 +66,7 @@ test("order slip: bag with two stores lists this store's lines and names the oth
 test("'Adicionado' toast points to the slip on a computer and to the bottom tab on a phone", () => {
   assert.match(buildItemAddedToastText(true), /ao lado do cardápio/);
   assert.match(buildItemAddedToastText(false), /aba de baixo/);
-  for (const screenFile of ["src/screen_business_page.js", "src/screen_kaiten_showcase.js"]) {
+  for (const screenFile of ["src/screen_business_page.js"]) {
     assert.match(readProjectFile(screenFile), /buildItemAddedToastText\(readIsDesktopLayout\(\)\)/, screenFile);
     assert.doesNotMatch(readProjectFile(screenFile), /"Adicionado\. O carrinho está na aba de baixo\."/, screenFile);
   }

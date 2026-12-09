@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   PLAN_DEMO_STORES, buildPlanComparison, buildPlanDemoNote, listShowcaseProducts, buildStoreLinkUrl, wrapTextIntoLines,
-  buildStoryImageLayout, stepShowcaseIndex, buildVideoChapterSegments, findVideoChapterIndex, formatVideoClock
+  buildStoryImageLayout, buildVideoChapterSegments, findVideoChapterIndex, formatVideoClock
 } = require("../src/plan_showcase_logic.js");
 
 test("plan comparison: each plan adds something, limits read in Portuguese", () => {
@@ -66,12 +66,6 @@ test("story layout: price tag never runs into the footer, even with long names",
   });
   assert.equal(buildStoryImageLayout({ productName: "X" }).code, "ERROR_MISSING_PRODUCT");
   assert.equal(buildStoryImageLayout(null).code, "ERROR_MISSING_PRODUCT");
-});
-
-test("orbit stepper wraps both ways and says where the plate leaves", () => {
-  assert.deepEqual(stepShowcaseIndex(3, 1, 4), { code: "SUCCESS_STEPPED", nextIndex: 0, exitSide: "left" });
-  assert.deepEqual(stepShowcaseIndex(0, -1, 4), { code: "SUCCESS_STEPPED", nextIndex: 3, exitSide: "right" });
-  assert.equal(stepShowcaseIndex(0, 1, 0).code, "ERROR_EMPTY_SHOWCASE");
 });
 
 test("video chapters become timeline segments that add up to the whole video", () => {

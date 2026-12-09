@@ -5,7 +5,7 @@
    that make it tempting (shop, section, ready time, extras). No dark stage, beam or turning; unlike the flying sushi plate.
    Back button, Esc, ✕ and the backdrop close it. With reduced motion it simply appears. */
 
-var SPOTLIGHT_OPEN_GUARD_SELECTOR = ".product-spotlight, .dish-dialog, .sheet-overlay";
+var SPOTLIGHT_OPEN_GUARD_SELECTOR = ".product-spotlight, .sheet-overlay";
 
 /* The picture as the shop dressed it in the ad editor (photo, backdrop, seal, caption); emoji on its backdrop otherwise.
    Grátis gets only a small tile with the emoji beside the name: no big stage, seal or caption. */
