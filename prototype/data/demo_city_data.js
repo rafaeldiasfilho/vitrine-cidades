@@ -13,7 +13,8 @@ var DEMO_CATEGORIES = [
   { categorySlug: "sorveterias", categoryName: "Sorveterias", categoryEmoji: "🍦", categoryKind: "food" },
   { categorySlug: "japonesa", categoryName: "Comida japonesa", categoryEmoji: "🍣", categoryKind: "food" },
   { categorySlug: "farmacias", categoryName: "Farmácias", categoryEmoji: "💊", categoryKind: "pharmacy" },
-  { categorySlug: "beleza", categoryName: "Salão e beleza", categoryEmoji: "💇", categoryKind: "services" }
+  { categorySlug: "beleza", categoryName: "Salão e beleza", categoryEmoji: "💇", categoryKind: "services" },
+  { categorySlug: "varejo", categoryName: "Roupas e utilidades", categoryEmoji: "🛍️", categoryKind: "retail" }
 ];
 
 /* Seletor de cidade (spec v1.1, seção 4.1): começa só com Ibirá; as outras cidades entram quando houver comércios nelas. */

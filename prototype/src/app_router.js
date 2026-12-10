@@ -13,7 +13,7 @@ function escapeHtmlText(anyText) {
 }
 
 function getAllDemoBusinesses() {
-  return DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES);
+  return DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES, DEMO_RETAIL_BUSINESSES);
 }
 
 function findDemoBusinessBySlug(businessSlug) {
@@ -57,6 +57,7 @@ function buildStoreColorStyle(business) {
 function buildBusinessRowHtml(business) {
   var deliveryText = business.deliveryAvailable ? "entrega " + describeDeliveryFee(business.deliveryFeeCents).feeText : "só retirada";
   if (Array.isArray(business.serviceSections)) { deliveryText = "horário pelo WhatsApp"; } /* service shop: no delivery, no pickup */
+  if (Array.isArray(business.catalogSections)) { deliveryText = "pergunte pelo WhatsApp"; } /* retail: no stock in real time, no delivery promise */
   return '<a class="storefront" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
     buildStoreBrandStripHtml(business) + '<span class="storefront-body">' +
     '<span class="business-row-emoji store-color-fill" aria-hidden="true">' + business.coverEmoji + "</span>" +

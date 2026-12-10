@@ -33,6 +33,8 @@ function buildBusinessHeadHtml(business, openStatus) {
   var serviceRow = Array.isArray(business.pharmacyProducts) ? ["phone", business.phoneLine] : ["delivery", deliveryText];
   /* Service shop (spec v1.1, 4.5): where it serves, not delivery or pickup. */
   if (Array.isArray(business.serviceSections)) { serviceRow = ["area", business.serviceArea]; }
+  /* Retail (spec v1.1, 4.5): how to buy (at the counter, ask first), never a delivery promise. */
+  if (Array.isArray(business.catalogSections)) { serviceRow = ["area", business.shoppingNote]; }
   var factRows = [["hours", buildTodayHoursText(business)], serviceRow, ["address", business.addressLine]];
   /* The facade, head, chips and share button sit in .store-hero: on a computer a shop with photos shows them instead of the facade. */
   /* Every shop opens with its own brand cover (light on Grátis, full on Plus/Pro); the painted facade is only a safety net. */
@@ -56,6 +58,7 @@ function buildBusinessHeadHtml(business, openStatus) {
 /* Spec v1.1, seção 6: the page always says whether the hours were confirmed today, or are just the usual ones. */
 function closedNoticeTail(business) {
   if (business && Array.isArray(business.serviceSections)) { return "Dá para pedir um horário; a resposta vem quando o comércio abrir."; }
+  if (business && Array.isArray(business.catalogSections)) { return "Dá para ver o catálogo e preparar a pergunta; a loja responde quando abrir."; }
   if (business && Array.isArray(business.pharmacyProducts)) { return "Para falar com a farmácia, use o telefone quando ela abrir."; }
   return "Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.";
 }
@@ -202,13 +205,14 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   var openStatus = getBusinessOpenStatusNow(business);
   var isPharmacyBusiness = Array.isArray(business.pharmacyProducts);
   var isServiceBusiness = Array.isArray(business.serviceSections);
+  var isRetailBusiness = Array.isArray(business.catalogSections);
   var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
   /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
   screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + buildStoreBrandScopeClassName(business) + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
     buildLeftoverCardHtml(business) + buildStoreTrustHtml(business) +
-    (isServiceBusiness ? buildServiceListHtml(business) : isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
+    (isServiceBusiness ? buildServiceListHtml(business) : isRetailBusiness ? buildRetailCatalogHtml(business) : isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
       '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + buildReportErrorButtonHtml(business) + "</div>" +
-    (isPharmacyBusiness || isServiceBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
+    (isPharmacyBusiness || isServiceBusiness || isRetailBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
   wireDesktopCartPanel(screenRootElement);
 
   wireMenuSectionTabs(screenRootElement);
@@ -217,6 +221,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   wireStoreTrust(screenRootElement, business);
   wireCommunityReports(screenRootElement, business);
   if (isServiceBusiness) { wireServicePage(screenRootElement, business); }
+  if (isRetailBusiness) { wireRetailPage(screenRootElement, business); }
   wirePlanShowcases(screenRootElement, business);
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {

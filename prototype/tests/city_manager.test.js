@@ -10,9 +10,10 @@ const { DEMO_CATEGORIES } = require("../data/demo_city_data.js");
 const { DEMO_FOOD_BUSINESSES } = require("../data/demo_food_businesses_data.js");
 const { DEMO_PHARMACIES } = require("../data/demo_pharmacy_data.js");
 const { DEMO_SERVICE_BUSINESSES } = require("../data/demo_service_businesses_data.js");
+const { DEMO_RETAIL_BUSINESSES } = require("../data/demo_retail_businesses_data.js");
 
 const NOW = Date.UTC(2026, 11, 10, 15, 0);
-const ALL_BUSINESSES = DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES);
+const ALL_BUSINESSES = DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES, DEMO_RETAIL_BUSINESSES);
 
 function makeReports() {
   let reports = R.createEmptyCommunityReports();
@@ -24,11 +25,11 @@ function makeReports() {
 
 test("every demo business has a verification state and the counts add up", () => {
   const overview = M.buildCityManagerOverview(ALL_BUSINESSES, DEMO_CATEGORIES, R.createEmptyCommunityReports(), M.createEmptyManagerDecisions());
-  assert.equal(overview.registeredCount, 8);
-  assert.equal(overview.statusCounts.not_claimed + overview.statusCounts.claimed + overview.statusCounts.documents_checked, 8);
+  assert.equal(overview.registeredCount, 9);
+  assert.equal(overview.statusCounts.not_claimed + overview.statusCounts.claimed + overview.statusCounts.documents_checked, 9);
   assert.equal(overview.checkedCount, overview.statusCounts.documents_checked);
   assert.ok(overview.statusCounts.not_claimed >= 1, "the demo shows at least one profile created by the platform and not claimed");
-  assert.equal(overview.withHoursCount, 8);
+  assert.equal(overview.withHoursCount, 9);
   ALL_BUSINESSES.forEach((business) => assert.ok(M.VERIFICATION_STATUS_LABELS[business.verificationStatus], business.businessSlug));
 });
 
@@ -87,7 +88,7 @@ test("old decisions and log lines are dropped after the retention period", () =>
 test("categories with fewer than 2 shops are flagged as thin offer", () => {
   const overview = M.buildCityManagerOverview(ALL_BUSINESSES, DEMO_CATEGORIES, R.createEmptyCommunityReports(), M.createEmptyManagerDecisions());
   const thinSlugs = overview.thinCategories.map((row) => row.categorySlug).sort();
-  assert.deepEqual(thinSlugs, ["beleza", "comida-caseira", "japonesa", "lanchonetes", "sorveterias"].sort());
+  assert.deepEqual(thinSlugs, ["beleza", "comida-caseira", "japonesa", "lanchonetes", "sorveterias", "varejo"].sort());
   assert.equal(overview.categoryRows.find((row) => row.categorySlug === "farmacias").isThin, false);
   const withEmptyCategory = M.buildCityManagerOverview([], [{ categorySlug: "oficina", categoryName: "Oficina", categoryEmoji: "🔧" }], null, null);
   assert.equal(withEmptyCategory.thinCategories[0].shopsCount, 0);

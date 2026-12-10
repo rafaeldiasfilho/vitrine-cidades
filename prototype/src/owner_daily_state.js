@@ -23,7 +23,7 @@ function saveOwnerDailyState(dailyState) {
 }
 
 function replaceDemoBusinessEverywhere(updatedBusiness) {
-  [DEMO_FOOD_BUSINESSES, DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES].forEach(function (businessList) {
+  [DEMO_FOOD_BUSINESSES, DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES, DEMO_RETAIL_BUSINESSES].forEach(function (businessList) {
     var businessIndex = businessList.findIndex(function (business) { return business.businessSlug === updatedBusiness.businessSlug; });
     if (businessIndex !== -1) { businessList[businessIndex] = updatedBusiness; }
   });

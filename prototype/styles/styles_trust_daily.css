@@ -157,3 +157,11 @@ button.store-trust-fact:hover { background: var(--paper); }
 .manager-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .manager-action { margin: 0; min-height: 44px; padding: 0 14px; }
 .manager-row-wrap { align-items: center; flex-wrap: wrap; }
+
+/* Lojas de varejo: catálogo sem estoque em tempo real. */
+.retail-catalog-note { margin: var(--space-4) var(--space-4) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--card); font-size: var(--text-small); color: var(--ink); }
+.retail-price-label { font-weight: 500; color: var(--ink-soft); }
+.retail-price-ask { color: var(--ink-soft); }
+.retail-variations { font-size: var(--text-small); color: var(--ink-soft); }
+.retail-availability { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.retail-availability-sold_out { color: var(--ink-soft); }
