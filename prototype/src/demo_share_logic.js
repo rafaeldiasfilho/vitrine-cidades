@@ -42,6 +42,19 @@ function buildStoreShareMessage(businessName, storeLinkUrl) {
   return businessName.trim() + ": cardápio e pedido pelo WhatsApp\n" + storeLinkUrl;
 }
 
+/* One product: no price in the text, because a price shared today may be old tomorrow; the link opens the product. */
+function buildProductShareMessage(productName, businessName, productLinkUrl) {
+  if (typeof productName !== "string" || productName.trim() === "" || typeof businessName !== "string" || businessName.trim() === "") { return ""; }
+  if (typeof productLinkUrl !== "string" || !/^https:\/\//.test(productLinkUrl)) { return ""; }
+  return productName.trim() + " no " + businessName.trim() + ": veja o produto e peça\n" + productLinkUrl;
+}
+
+function buildCategoryShareMessage(categoryName, cityName, categoryLinkUrl) {
+  if (typeof categoryName !== "string" || categoryName.trim() === "" || typeof cityName !== "string" || cityName.trim() === "") { return ""; }
+  if (typeof categoryLinkUrl !== "string" || !/^https:\/\//.test(categoryLinkUrl)) { return ""; }
+  return categoryName.trim() + " em " + cityName.trim() + ": quem está aberto agora\n" + categoryLinkUrl;
+}
+
 /* The handout QR must open on a customer's phone: only a public http(s) address qualifies. Local files,
    localhost and private network addresses fall back to the public demo URL. */
 function chooseHandoutAppUrl(pageLocation, publicAppUrl) {
@@ -61,6 +74,8 @@ if (typeof module !== "undefined" && module.exports) {
     maskDemoWhatsappNumber: maskDemoWhatsappNumber,
     buildDutyShareMessage: buildDutyShareMessage,
     buildWhatsappShareLinkWithoutNumber: buildWhatsappShareLinkWithoutNumber,
-    buildStoreShareMessage: buildStoreShareMessage
+    buildStoreShareMessage: buildStoreShareMessage,
+    buildProductShareMessage: buildProductShareMessage,
+    buildCategoryShareMessage: buildCategoryShareMessage
   };
 }

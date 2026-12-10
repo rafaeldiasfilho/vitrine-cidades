@@ -1,6 +1,13 @@
 "use strict";
 /* Category listing and the search screen (pharmacies show up by name only: no medicine prices, spec v1.1). */
 
+function buildCategoryShareHtml(category) {
+  var linkResult = buildCategoryLinkUrl(PUBLIC_STORE_BASE_URL, category.categorySlug);
+  if (linkResult.code !== "SUCCESS_LINK_BUILT") { return ""; }
+  return '<div class="category-share-row">' + buildShareLinkHtml(buildCategoryShareMessage(category.categoryName, DEMO_CITY.cityName, linkResult.linkUrl),
+    linkResult.linkUrl, category.categoryName + " em " + DEMO_CITY.cityName, "Compartilhar esta categoria") + "</div>";
+}
+
 function renderCategoryScreen(screenRootElement, categorySlug) {
   var category = findDemoCategoryBySlug(categorySlug);
   if (!category) {
@@ -16,7 +23,9 @@ function renderCategoryScreen(screenRootElement, categorySlug) {
     (categoryBusinesses.length === 0
       ? '<div class="empty-state">Ainda não há comércios nesta categoria.</div>'
       : buildStorefrontStreetHtml(categoryBusinesses)) +
+    buildCategoryShareHtml(category) +
     (categorySlug === "farmacias" ? '<div style="margin:14px 16px"><a class="ghost-button" href="#/farmacias">Ver escala de plantão</a></div>' : "");
+  wireShareLinks(screenRootElement);
 }
 
 function buildFoodMatchesHtml(foodMatches) {
