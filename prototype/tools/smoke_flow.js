@@ -131,6 +131,23 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
     getComputedStyle(document.getElementById("desktop-cart-panel")).display === "none" &&
     document.querySelector(".bottom-navigation").getBoundingClientRect().bottom >= innerHeight - 2)));
 
+  /* Varejo (spec v1.1, 4.5): catálogo sem estoque em tempo real, pergunta pelo WhatsApp, sem sacola. */
+  await page.goto(indexUrl + "#/loja/bazar-da-neide-demo");
+  await page.waitForSelector(".retail-row");
+  check("varejo: avisa que o catálogo não tem estoque em tempo real", /sem estoque em tempo real/.test(await page.locator(".retail-catalog-note").innerText()));
+  check("varejo: sem comanda e sem 'disponível agora'", await page.locator("#desktop-cart-panel").count() === 0 &&
+    !/dispon[ií]vel agora/i.test(await page.locator("#screen-root, body").first().innerText()));
+  await page.locator('[data-retail-product-slug="camiseta-basica"]').click();
+  await page.waitForSelector("#retail-make");
+  await page.fill("#retail-name", "Ana");
+  await page.click("#retail-make");
+  check("varejo: sem tamanho, pede para escolher", /tamanho/i.test(await page.locator("#retail-error").innerText()));
+  await page.selectOption("#retail-variation-0", "M");
+  await page.selectOption("#retail-variation-1", "Preta");
+  await page.click("#retail-make");
+  check("varejo: a pergunta fica pronta com tamanho e cor", /Pergunta pela Vitrine[\s\S]*Tamanho: M[\s\S]*Cor: Preta/.test(await page.locator(".service-message-preview").innerText()));
+  await page.click("#retail-close");
+
   /* Computador (1440 px): sem moldura de celular, barra em cima, comanda ao lado do cardápio, carrinho em duas colunas. */
   const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...BRAZIL_CONTEXT });
   const desktopPage = await desktopContext.newPage();
