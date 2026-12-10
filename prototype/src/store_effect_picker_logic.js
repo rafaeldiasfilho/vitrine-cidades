@@ -2,8 +2,8 @@
 /* "Aparência da loja" in the owner panel (item 3 of ROADMAP-TELAS): the merchant picks the cover effect and turns extras on
    or off; the store page then draws only what is on (store_effect_logic.js). Pure and immutable like the other panel
    switches: each change returns a copy of the shop. In the prototype a change lasts until the page reloads (no server).
-   No plan limit here yet: the plan screens are archived (merchant_plan_logic.js), item 5 brings the limits back.
-   Uses STORE_EFFECT_CATALOG, isStoreEffectInSeason and isStoreEffectBlockedForCategory from store_effect_logic.js. */
+   Uses store_effect_logic.js and store_effect_plan_logic.js (plan limits: Grátis only the soft cover, Plus 3 extras, Pro all; dates
+   are extra for Plus and Pro). */
 
 var STORE_EFFECT_GALLERY_GROUPS = [
   { groupName: "cover", groupTitle: "Capa com fotos", groupNote: "Como as fotos da capa trocam. Escolha uma." },
@@ -28,6 +28,8 @@ function setStoreCoverEffectInBusiness(business, effectName) {
   if (!effect) { return { code: "ERROR_UNKNOWN_EFFECT" }; }
   if (effect.effectKind !== "cover") { return { code: "ERROR_NOT_A_COVER_EFFECT" }; }
   if (isStoreEffectBlockedForCategory(effectName, business.categorySlug)) { return { code: "ERROR_EFFECT_NOT_ALLOWED" }; }
+  var planCheck = checkStoreEffectAllowedByPlan(business, effectName, []);
+  if (planCheck.code !== "SUCCESS_ALLOWED_BY_PLAN") { return planCheck; }
   return { code: "SUCCESS_EFFECT_UPDATED", business: Object.assign({}, business, { storeEffect: effectName }) };
 }
 
@@ -41,6 +43,8 @@ function setStoreExtraEffectInBusiness(business, effectName, isOn, referenceDate
   if (isOn === true) {
     if (isStoreEffectBlockedForCategory(effectName, business.categorySlug)) { return { code: "ERROR_EFFECT_NOT_ALLOWED" }; }
     if (!isStoreEffectInSeason(effectName, referenceDate)) { return { code: "ERROR_EFFECT_OUT_OF_SEASON" }; }
+    var planCheck = checkStoreEffectAllowedByPlan(business, effectName, resolveStoreExtraEffects(business, referenceDate));
+    if (planCheck.code !== "SUCCESS_ALLOWED_BY_PLAN") { return planCheck; }
     keptNames.push(effectName);
   }
   return { code: "SUCCESS_EFFECT_UPDATED", business: Object.assign({}, business, { storeEffects: keptNames }) };
@@ -53,6 +57,7 @@ function checkStoreEffectReadiness(effectName, shopFacts) {
   var effect = STORE_EFFECT_CATALOG[effectName];
   if (!effect) { return { code: "ERROR_UNKNOWN_EFFECT", isReady: false, missingNote: "" }; }
   if (effect.effectKind === "cover") {
+    if (effectName === STORE_EFFECT_DEFAULT) { return { code: "SUCCESS_READY", isReady: true, missingNote: "" }; }
     if (!facts.heroPlanAllows) { return { code: "ERROR_NOT_READY", isReady: false, missingNote: "A capa com fotos é do plano Pro; a loja mostra a fachada pintada." }; }
     if (!(facts.heroPhotoCount >= 2)) { return { code: "ERROR_NOT_READY", isReady: false, missingNote: "Precisa de pelo menos 2 produtos com foto." }; }
     return { code: "SUCCESS_READY", isReady: true, missingNote: "Aparece no computador." };
@@ -66,6 +71,18 @@ function checkStoreEffectReadiness(effectName, shopFacts) {
 function buildStoreEffectSuggestionLabel(effect, categorySlug) {
   if (effect.suitsCategories.indexOf(categorySlug) === -1) { return ""; }
   return "Recomendado para " + (STORE_CATEGORY_PLURAL_LABELS[categorySlug] || "o seu tipo de loja");
+}
+
+/* Whether the plan keeps an effect locked right now, with the plan that opens it: { isLocked, neededPlanLabel, reasonText }.
+   An effect that is already on is never shown locked (the shop can always turn it off). */
+function describeStoreEffectPlanLock(business, effectName, extrasOn) {
+  var effect = STORE_EFFECT_CATALOG[effectName];
+  var isOn = effect.effectKind === "cover" ? resolveStoreEffect(business).effectName === effectName : extrasOn.indexOf(effectName) !== -1;
+  var check = checkStoreEffectAllowedByPlan(business, effectName, extrasOn);
+  if (isOn || check.code === "SUCCESS_ALLOWED_BY_PLAN") { return { isLocked: false, neededPlanLabel: "", reasonText: "" }; }
+  var neededLabel = STORE_EFFECT_PLAN_LABELS[check.neededPlan] || "";
+  var reasonText = check.code === "ERROR_PLAN_LIMIT_REACHED" ? "Já tem " + check.extrasLimit + " extras ligados. Desligue um ou passe para o " + neededLabel + "." : "Vem no plano " + neededLabel + ".";
+  return { isLocked: true, neededPlanLabel: neededLabel, reasonText: reasonText };
 }
 
 /* The whole gallery for one shop on one day: groups in a fixed order, suggested effects first inside each group. */
@@ -82,13 +99,14 @@ function buildStoreEffectGallery(business, referenceDate, shopFacts) {
       isOn: isCover ? listedEffect.effectName === coverName : extrasOn.indexOf(listedEffect.effectName) !== -1,
       suggestionLabel: buildStoreEffectSuggestionLabel(effect, business.categorySlug),
       seasonLabel: effect.seasonLabel || "",
-      readiness: checkStoreEffectReadiness(listedEffect.effectName, shopFacts)
+      readiness: checkStoreEffectReadiness(listedEffect.effectName, shopFacts),
+      planLock: describeStoreEffectPlanLock(business, listedEffect.effectName, extrasOn)
     };
   });
   var groups = STORE_EFFECT_GALLERY_GROUPS.map(function (group) {
     return Object.assign({}, group, { items: galleryItems.filter(function (item) { return item.groupName === group.groupName; }) });
   }).filter(function (group) { return group.items.length > 0; });
-  return { code: "SUCCESS_GALLERY_BUILT", groups: groups, onCount: extrasOn.length };
+  return { code: "SUCCESS_GALLERY_BUILT", groups: groups, onCount: extrasOn.length, planCounter: buildStoreEffectPlanCounter(business, extrasOn) };
 }
 
 if (typeof module !== "undefined" && module.exports) {

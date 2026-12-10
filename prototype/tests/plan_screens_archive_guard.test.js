@@ -1,6 +1,7 @@
 "use strict";
-/* 2026-12-07: the owner archived the plan screens while the app concept is reworked (docs/CONTEXT.md).
-   Archived means hidden, not deleted: one flag turns them back on, and every way into them is hidden while it is on. */
+/* 2026-12-07: the owner archived the plan screens while the app concept was reworked (docs/CONTEXT.md); 10/12 they came back.
+   Archived means hidden, not deleted: one flag hides them again, and every way into them is hidden while it is on. These checks
+   keep that switch wired, so the flag can be turned back on at any time. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -9,8 +10,10 @@ const { arePlanScreensArchived } = require("../src/merchant_plan_logic.js");
 
 const readProjectFile = (relativePath) => fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8");
 
-test("plan screens are archived by the flag", () => {
-  assert.equal(arePlanScreensArchived(), true);
+test("plan screens are back (flag off since 10/12, ROADMAP-TELAS item 5); the archive switch still works", () => {
+  assert.equal(arePlanScreensArchived(), false);
+  assert.match(readProjectFile("src/merchant_plan_logic.js"), /var PLAN_SCREENS_ARCHIVED = false;/);
+  assert.match(readProjectFile("src/screen_plans.js"), /listStoreEffectPlanSummaryLines/);
 });
 
 test("archived: #/planos falls back to the home screen, and the code of the screen is kept", () => {

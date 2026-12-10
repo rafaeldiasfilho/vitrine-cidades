@@ -45,17 +45,19 @@ function buildSeasonBulbsHtml(bulbCount) {
 
 function buildStoreLookCardHtml(item, business) {
   var inputId = "look-" + item.effectName;
+  var lockedAttribute = item.planLock.isLocked ? " disabled" : "";
   var control = item.isCover ?
-    '<input type="radio" name="look-cover" id="' + inputId + '" value="' + escapeHtmlText(item.effectName) + '"' + (item.isOn ? " checked" : "") + ">" :
-    '<input type="checkbox" role="switch" id="' + inputId + '" data-look-extra="' + escapeHtmlText(item.effectName) + '"' + (item.isOn ? " checked" : "") + ">";
-  var stateText = item.isCover ? (item.isOn ? "Escolhida" : "Escolher") : (item.isOn ? "Ligado" : "Desligado");
+    '<input type="radio" name="look-cover" id="' + inputId + '" value="' + escapeHtmlText(item.effectName) + '"' + (item.isOn ? " checked" : "") + lockedAttribute + ">" :
+    '<input type="checkbox" role="switch" id="' + inputId + '" data-look-extra="' + escapeHtmlText(item.effectName) + '"' + (item.isOn ? " checked" : "") + lockedAttribute + ">";
+  var stateText = item.planLock.isLocked ? "🔒 " + item.planLock.neededPlanLabel : item.isCover ? (item.isOn ? "Escolhida" : "Escolher") : (item.isOn ? "Ligado" : "Desligado");
   var noteHtml = item.readiness.missingNote ?
     '<span class="look-note' + (item.readiness.isReady ? "" : " look-note-missing") + '">' + escapeHtmlText(item.readiness.missingNote) + "</span>" : "";
+  var lockHtml = item.planLock.isLocked ? '<span class="look-note look-note-lock">' + escapeHtmlText(item.planLock.reasonText) + "</span>" : "";
   var seasonHtml = item.seasonLabel ? '<span class="look-tag look-tag-season">Só em ' + escapeHtmlText(item.seasonLabel) + "</span>" : "";
-  return '<label class="look-card' + (item.isOn ? " is-on" : "") + '" for="' + inputId + '">' + buildStoreLookPreviewHtml(item.effectName, business) +
+  return '<label class="look-card' + (item.isOn ? " is-on" : "") + (item.planLock.isLocked ? " is-locked" : "") + '" for="' + inputId + '">' + buildStoreLookPreviewHtml(item.effectName, business) +
     '<span class="look-card-body"><span class="look-card-title">' + escapeHtmlText(item.effectLabel) + "</span>" +
     (item.suggestionLabel ? '<span class="look-tag">' + escapeHtmlText(item.suggestionLabel) + "</span>" : "") + seasonHtml +
-    '<span class="look-hint">' + escapeHtmlText(item.effectHint) + "</span>" + noteHtml + "</span>" +
+    '<span class="look-hint">' + escapeHtmlText(item.effectHint) + "</span>" + lockHtml + (item.planLock.isLocked ? "" : noteHtml) + "</span>" +
     '<span class="look-control">' + control + '<span class="look-state">' + stateText + "</span></span></label>";
 }
 
@@ -75,6 +77,14 @@ function renderStoreLookScreen(screenRootElement) {
   var businessOptions = DEMO_FOOD_BUSINESSES.map(function (foodBusiness) {
     return '<option value="' + escapeHtmlText(foodBusiness.businessSlug) + '"' + (foodBusiness.businessSlug === business.businessSlug ? " selected" : "") + ">" + escapeHtmlText(foodBusiness.businessName) + "</option>";
   }).join("");
+  var planOptionsHtml = STORE_EFFECT_PLAN_ORDER.map(function (planName) {
+    return '<option value="' + planName + '"' + (planName === business.merchantPlan ? " selected" : "") + ">" + STORE_EFFECT_PLAN_LABELS[planName] + "</option>";
+  }).join("");
+  var counter = gallery.planCounter;
+  var counterText = !counter ? gallery.onCount + " extras ligados" :
+    counter.extrasLimit === null ? "Plano " + counter.planLabel + ": todos os efeitos liberados" :
+    counter.extrasLimit === 0 ? "Plano " + counter.planLabel + ": só a capa suave (os extras vêm no Plus)" :
+    counter.countedOn + " de " + counter.extrasLimit + " extras no " + counter.planLabel;
   var groupsHtml = gallery.groups.map(function (group) {
     return '<section class="look-group" aria-labelledby="look-group-' + group.groupName + '"><h2 class="section-heading" id="look-group-' + group.groupName + '">' + escapeHtmlText(group.groupTitle) + "</h2>" +
       '<p class="muted-text look-group-note">' + escapeHtmlText(group.groupNote) + "</p>" +
@@ -84,7 +94,8 @@ function renderStoreLookScreen(screenRootElement) {
   screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/" aria-label="Voltar">←</a><h1 class="screen-title">Aparência da loja</h1></div>' +
     buildOwnerAreaTabsHtml("look", business.businessSlug) +
     '<div class="field-group"><label class="field-label" for="look-business-select">Comércio (exemplo)</label><select id="look-business-select" class="field-select">' + businessOptions + "</select></div>" +
-    '<p class="look-counter" aria-live="polite"><strong>' + gallery.onCount + (gallery.onCount === 1 ? " extra ligado" : " extras ligados") + "</strong> na loja. O que você ligar aqui aparece na página da loja.</p>" +
+    '<div class="field-group"><label class="field-label" for="look-plan-select">Ver como plano (simulação)</label><select id="look-plan-select" class="field-select">' + planOptionsHtml + "</select></div>" +
+    '<p class="look-counter" aria-live="polite"><strong>' + escapeHtmlText(counterText) + "</strong>. O que você ligar aqui aparece na página da loja. Datas comemorativas ficam à parte: não entram na conta do plano.</p>" +
     groupsHtml +
     '<div class="look-actions"><a class="primary-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver a loja como o cliente vê</a></div>' +
     '<div class="demo-footer-note">Simulação: as escolhas valem só até recarregar a página.</div>';
@@ -92,7 +103,11 @@ function renderStoreLookScreen(screenRootElement) {
 }
 
 function applyStoreLookChange(screenRootElement, changeResult, toastText) {
-  if (changeResult.code !== "SUCCESS_EFFECT_UPDATED") { showToastMessage("Não deu para mudar esse efeito."); renderStoreLookScreen(screenRootElement); return; }
+  if (changeResult.code !== "SUCCESS_EFFECT_UPDATED") {
+    showToastMessage(changeResult.code === "ERROR_PLAN_LIMIT_REACHED" ? "O plano já está com " + changeResult.extrasLimit + " extras ligados. Desligue um antes." :
+      changeResult.code === "ERROR_PLAN_LOCKED" ? "Esse efeito vem em outro plano." : "Não deu para mudar esse efeito.");
+    renderStoreLookScreen(screenRootElement); return;
+  }
   replaceDemoFoodBusiness(changeResult.business);
   var keptScrollY = window.scrollY;
   renderStoreLookScreen(screenRootElement);
@@ -104,6 +119,13 @@ function wireStoreLookScreen(screenRootElement, today) {
   document.getElementById("look-business-select").addEventListener("change", function (changeEvent) {
     MERCHANT_PANEL_BUSINESS_SLUG = changeEvent.target.value;
     renderStoreLookScreen(screenRootElement);
+  });
+  document.getElementById("look-plan-select").addEventListener("change", function (changeEvent) {
+    var switchResult = setMerchantPlanInBusiness(findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG), changeEvent.target.value);
+    if (switchResult.code !== "SUCCESS_PLAN_UPDATED") { showToastMessage("Não deu para trocar o plano."); return; }
+    replaceDemoFoodBusiness(switchResult.business);
+    renderStoreLookScreen(screenRootElement);
+    showToastMessage("Pronto: a loja agora aparece como plano " + MERCHANT_PLAN_LABELS[changeEvent.target.value] + ".");
   });
   screenRootElement.querySelectorAll('input[name="look-cover"]').forEach(function (coverInput) {
     coverInput.addEventListener("change", function () {

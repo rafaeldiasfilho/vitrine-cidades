@@ -2,10 +2,11 @@
 /* Merchant plans (Grátis / Plus / Pro): which features a business gets. Pure, no DOM.
    Demo only: in the prototype the plan is a field in the fictitious data, so the lock is visual, not a real paywall. */
 
-/* 2026-12-07, owner's call: plan screens are archived while the app concept is reworked (docs/CONTEXT.md).
+/* 2026-12-07, owner's call: plan screens were archived while the app concept was reworked (docs/CONTEXT.md); 2026-12-10 they came
+   back with the effects gallery (ROADMAP-TELAS item 5), so the flag is false.
    true hides the #/planos screen, links to it, the plan band on store pages and the "ver como plano" switches.
    The code stays; set false to bring them back. The state before archiving is main commit 5c0bd6a. */
-var PLAN_SCREENS_ARCHIVED = true;
+var PLAN_SCREENS_ARCHIVED = false;
 
 function arePlanScreensArchived() { return PLAN_SCREENS_ARCHIVED === true; }
 
