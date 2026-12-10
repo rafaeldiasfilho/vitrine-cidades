@@ -116,10 +116,12 @@ function summarizeSearchMisses(storedReports) {
   return { totalMisses: misses.length, visibleTerms: visibleTerms };
 }
 
-function buildCityManagerOverview(businesses, categories, storedReports, storedDecisions) {
+/* resolveStatus (optional) lets approved claim requests count; without it only the profile's own state is read. */
+function buildCityManagerOverview(businesses, categories, storedReports, storedDecisions, resolveStatus) {
+  var statusOf = typeof resolveStatus === "function" ? resolveStatus : readVerificationStatus;
   var businessList = Array.isArray(businesses) ? businesses : [];
   var statusCounts = { not_claimed: 0, claimed: 0, documents_checked: 0 };
-  businessList.forEach(function (business) { statusCounts[readVerificationStatus(business)] += 1; });
+  businessList.forEach(function (business) { statusCounts[statusOf(business)] += 1; });
   var categoryRows = (Array.isArray(categories) ? categories : []).map(function (category) {
     var shopsCount = businessList.filter(function (business) { return business.categorySlug === category.categorySlug; }).length;
     return { categorySlug: category.categorySlug, categoryName: category.categoryName, categoryEmoji: category.categoryEmoji,

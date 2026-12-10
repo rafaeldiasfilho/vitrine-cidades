@@ -28,9 +28,9 @@ function buildManagerTilesHtml(overview) {
     '<details class="manager-definitions"><summary>Como cada número é calculado</summary><dl>' + definitionRows + "</dl></details>";
 }
 
-function buildManagerProfilesHtml(businesses) {
+function buildManagerProfilesHtml(businesses, profileClaims) {
   var rows = businesses.map(function (business) {
-    var statusKey = readVerificationStatus(business);
+    var statusKey = resolveProfileStatus(business, profileClaims);
     var statusInfo = VERIFICATION_STATUS_LABELS[statusKey];
     var checkedText = statusKey === "documents_checked" && business.verifiedAtIso ? " · " + formatDateTimeFromIso(business.verifiedAtIso) : "";
     return '<div class="manager-row manager-row-wrap"><strong>' + escapeHtmlText(business.businessName) + "</strong>" +
@@ -106,15 +106,23 @@ function buildManagerLogHtml(decisions) {
 
 function renderCityManagerScreen(screenRootElement) {
   var decisions = loadManagerDecisions();
-  var overview = buildCityManagerOverview(getAllDemoBusinesses(), DEMO_CATEGORIES, loadCommunityReports(), decisions);
+  var profileClaims = loadProfileClaims();
+  var overview = buildCityManagerOverview(getAllDemoBusinesses(), DEMO_CATEGORIES, loadCommunityReports(), decisions,
+    function (business) { return resolveProfileStatus(business, profileClaims); });
   screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Painel do gestor da cidade</h1></div>' +
     '<p class="owner-tiles-note">Demonstração: mostra só o que foi guardado neste aparelho. Na versão de verdade, vem de todos os moradores da cidade.</p>' +
     buildManagerTilesHtml(overview) +
     buildQueueSectionHtml("Relatos de informação incorreta", "error", overview.errorItems, "Nenhum aviso de erro recebido. Quando um morador tocar em “Informar erro”, ele aparece aqui.") +
     buildQueueSectionHtml("Sugestões de estabelecimentos", "suggestion", overview.suggestionItems, "Nenhuma sugestão recebida. Quando um morador usar “Sugira um estabelecimento”, ela aparece aqui.") +
-    buildManagerCategoriesHtml(overview) + buildManagerSearchMissesHtml(overview) + buildManagerProfilesHtml(getAllDemoBusinesses()) +
+    buildClaimQueueHtml(profileClaims) + buildManagerCategoriesHtml(overview) + buildManagerSearchMissesHtml(overview) + buildManagerProfilesHtml(getAllDemoBusinesses(), profileClaims) +
     buildManagerLogHtml(decisions) +
     '<div class="demo-footer-note">O gestor decide o que fazer com cada aviso. Nada muda no perfil do comércio sozinho, e cada decisão fica registrada com nome e hora.</div>';
+  screenRootElement.querySelectorAll("[data-claim-id]").forEach(function (claimButton) {
+    claimButton.addEventListener("click", function () {
+      submitProfileClaimDecision(claimButton.getAttribute("data-claim-id"), claimButton.getAttribute("data-claim-status"));
+      renderCityManagerScreen(screenRootElement);
+    });
+  });
   screenRootElement.querySelectorAll("[data-queue-key]").forEach(function (actionButton) {
     actionButton.addEventListener("click", function () {
       submitQueueDecision(actionButton.getAttribute("data-queue-kind"), actionButton.getAttribute("data-queue-key"),
