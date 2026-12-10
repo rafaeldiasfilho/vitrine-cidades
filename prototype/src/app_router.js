@@ -31,7 +31,7 @@ function getBusinessOpenStatusNow(business) {
   var referenceDate = new Date();
   var openStatus = getBusinessOpenStatus(business.weeklyHours, referenceDate);
   if (Array.isArray(business.pharmacyProducts)) {
-    openStatus = applyDutyToOpenStatus(openStatus, business.businessSlug, DEMO_PHARMACY_DUTY_ROTATION, referenceDate);
+    openStatus = applyDutyToOpenStatus(openStatus, business.businessSlug, DEMO_PHARMACY_DUTY_ROSTER, referenceDate);
   }
   openStatus.operating = resolveOperatingState(business, openStatus, readOperatingConfirmation(business.businessSlug), referenceDate);
   return openStatus;

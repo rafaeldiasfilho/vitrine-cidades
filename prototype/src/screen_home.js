@@ -2,7 +2,7 @@
 /* Home: awning header, on-duty pharmacy banner, categories, open now, highlights. */
 
 function buildDutyBannerHtml() {
-  var dutyResult = findPharmacyOnDutyForDate(DEMO_PHARMACY_DUTY_ROTATION, new Date());
+  var dutyResult = findPharmacyOnDutyForDate(DEMO_PHARMACY_DUTY_ROSTER, new Date());
   if (dutyResult.code !== "SUCCESS_DUTY_FOUND") { return ""; }
   var dutyPharmacy = findDemoBusinessBySlug(dutyResult.pharmacySlug);
   if (!dutyPharmacy) { return ""; }
@@ -13,7 +13,9 @@ function buildDutyBannerHtml() {
   return '<div class="duty-banner"><a class="duty-banner-link" href="#/farmacias">' +
     '<span class="duty-banner-label">Farmácia de plantão hoje</span>' +
     '<span class="duty-banner-name">' + escapeHtmlText(dutyPharmacy.businessName) + "</span>" +
-    '<span class="duty-banner-address">' + escapeHtmlText(dutyPharmacy.addressLine) + " — toque para ver a semana</span></a>" +
+    '<span class="duty-banner-address">' + escapeHtmlText(dutyPharmacy.addressLine) + " — toque para ver a semana</span>" +
+    '<span class="duty-banner-address">Semana de ' + escapeHtmlText(formatDutyPeriodLabel(dutyResult.periodStartDate, dutyResult.periodEndDate)) +
+    " · escala atualizada em " + escapeHtmlText(formatDutyUpdatedDate(DEMO_PHARMACY_DUTY_ROSTER)) + "</span></a>" +
     callButtonHtml + "</div>";
 }
 

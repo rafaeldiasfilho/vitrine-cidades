@@ -135,3 +135,7 @@ button.store-trust-fact:hover { background: var(--paper); }
 .city-option-list { list-style: none; margin: var(--space-3) 0; padding: 0; }
 .city-option { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 48px; padding: 8px 4px; border-bottom: 1px solid var(--line); font-weight: 600; }
 .city-option-tag { font-size: var(--text-small); color: var(--ink-soft); font-weight: 600; }
+
+/* Plantão: fonte da escala e imagem para o status do WhatsApp (spec v1.1, 9.1 e 11.2). */
+.duty-source-note { font-size: var(--text-small); color: var(--ink-soft); margin: 12px 0 0; }
+.duty-card-canvas { display: block; width: min(100%, 270px); aspect-ratio: 1080 / 1920; height: auto; margin: 0 auto 12px; border: 1px solid var(--line); border-radius: 12px; }
