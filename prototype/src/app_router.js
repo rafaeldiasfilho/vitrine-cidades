@@ -268,6 +268,7 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
   else if (routeName === "planos" && !arePlanScreensArchived()) { renderPlansScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "o-que-voce-paga") { renderWhatYouPayScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "aparencia") { renderStoreLookScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (OWNER_DASHBOARD_ROUTE_NAMES.indexOf(routeName) !== -1) { renderOwnerDashboardScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement, routeParam); markActiveNavigationTab("cart"); }
   else if (routeName === "enviar") { renderOrderSendScreen(screenRootElement); markActiveNavigationTab("cart"); }

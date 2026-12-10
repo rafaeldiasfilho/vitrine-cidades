@@ -59,8 +59,15 @@ function buildShelfShowcaseHtml(business) {
     }).join("") + "</div></section>";
 }
 
+/* Date decoration (ROADMAP-TELAS item 4): only in its month, only when the merchant turned it on in "Aparência da loja". */
+function buildSeasonGarlandHtml(business) {
+  if (!isStoreExtraEffectOn(business, "natal", new Date())) { return ""; }
+  return '<div class="season-garland"><span class="season-garland-wire" aria-hidden="true">' + buildSeasonBulbsHtml(12) + "</span>" +
+    '<span class="season-garland-text">Boas festas!</span><span class="season-garland-sub">' + escapeHtmlText(business.businessName) + " deseja um feliz Natal.</span></div>";
+}
+
 function buildPlanShowcasesHtml(business) {
-  var showcaseHtml = buildPlanDemoBandHtml(business) + buildPlanToolsHtml(business);
+  var showcaseHtml = buildSeasonGarlandHtml(business) + buildPlanDemoBandHtml(business) + buildPlanToolsHtml(business);
   if (isStoreExtraEffectOn(business, "prateleira")) { return showcaseHtml + buildShelfShowcaseHtml(business); }
   return showcaseHtml;
 }

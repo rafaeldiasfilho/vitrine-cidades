@@ -53,7 +53,7 @@ var DEMO_FOOD_BUSINESSES = [
     verificationStatus: "claimed",
     productAdStyle: { backdrop: "light", tone: "rosa", frame: "tall", badge: "none" },
     merchantPlan: "plus",
-    storeEffects: ["prateleira"],
+    storeEffects: ["prateleira", "natal"], /* "natal" only shows in December (store_effect_logic.js) */
     businessName: "Doces da Dona Cida",
     categorySlug: "comida-caseira",
     shortDescription: "Bolos, doces de festa e marmitas por encomenda",
