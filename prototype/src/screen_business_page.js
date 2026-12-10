@@ -55,7 +55,7 @@ function buildBusinessHeadHtml(business, openStatus) {
 
 /* Spec v1.1, seção 6: the page always says whether the hours were confirmed today, or are just the usual ones. */
 function closedNoticeTail(business) {
-  if (business && Array.isArray(business.serviceSections)) { return "Dá para pedir um horário; a resposta vem quando o comércio abrir."; }
+  if (business && Array.isArray(business.serviceSections)) { return describeServiceRequestKind(business).closedTail; }
   if (business && Array.isArray(business.pharmacyProducts)) { return "Para falar com a farmácia, use o telefone quando ela abrir."; }
   return "Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.";
 }
