@@ -12,7 +12,13 @@ var DEMO_CATEGORIES = [
   { categorySlug: "comida-caseira", categoryName: "Comida caseira", categoryEmoji: "🍰", categoryKind: "food" },
   { categorySlug: "sorveterias", categoryName: "Sorveterias", categoryEmoji: "🍦", categoryKind: "food" },
   { categorySlug: "japonesa", categoryName: "Comida japonesa", categoryEmoji: "🍣", categoryKind: "food" },
-  { categorySlug: "farmacias", categoryName: "Farmácias", categoryEmoji: "💊", categoryKind: "pharmacy" }
+  { categorySlug: "farmacias", categoryName: "Farmácias", categoryEmoji: "💊", categoryKind: "pharmacy" },
+  { categorySlug: "beleza", categoryName: "Salão e beleza", categoryEmoji: "💇", categoryKind: "services" }
+];
+
+/* Seletor de cidade (spec v1.1, seção 4.1): começa só com Ibirá; as outras cidades entram quando houver comércios nelas. */
+var DEMO_CITY_OPTIONS = [
+  { citySlug: "ibira-demo", cityName: "Ibirá", stateCode: "SP", isAvailable: true }
 ];
 
 /* Weekly rotation: each pharmacy covers Monday through Sunday, in order. */
@@ -31,5 +37,5 @@ var DEMO_CITY_PICKS = [
 ];
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { DEMO_CITY: DEMO_CITY, DEMO_CATEGORIES: DEMO_CATEGORIES, DEMO_PHARMACY_DUTY_ROTATION: DEMO_PHARMACY_DUTY_ROTATION, DEMO_CITY_PICKS: DEMO_CITY_PICKS };
+  module.exports = { DEMO_CITY: DEMO_CITY, DEMO_CATEGORIES: DEMO_CATEGORIES, DEMO_CITY_OPTIONS: DEMO_CITY_OPTIONS, DEMO_PHARMACY_DUTY_ROTATION: DEMO_PHARMACY_DUTY_ROTATION, DEMO_CITY_PICKS: DEMO_CITY_PICKS };
 }
