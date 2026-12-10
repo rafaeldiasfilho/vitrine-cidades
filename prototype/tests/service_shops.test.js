@@ -73,7 +73,8 @@ test("a demonstração nunca manda o pedido de horário para o número fictício
 
 test("loja fechada: o aviso fala em pedir horário, não em montar pedido; farmácia não fala de cardápio", () => {
   const page = readProjectFile("src/screen_business_page.js");
-  assert.match(page, /pedir um horário; a resposta vem quando o comércio abrir/);
+  assert.match(readProjectFile("src/service_request_logic.js"), /pedir um horário; a resposta vem quando o comércio abrir/);
+  assert.match(page, /describeServiceRequestKind\(business\)\.closedTail/);
   assert.match(page, /function closedNoticeTail\(business\)/);
 });
 
