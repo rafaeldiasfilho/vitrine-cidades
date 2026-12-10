@@ -100,6 +100,23 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   await page.goto(indexUrl + "#/administrador");
   check("#/administrador abre o mesmo painel", await page.locator(".owner-dashboard").count() === 1);
 
+  /* Aparência da loja: the merchant turns the Natal decoration on (December) and the store page shows it. */
+  await page.goto(indexUrl + "#/aparencia");
+  await page.waitForSelector(".look-card");
+  await page.selectOption("#look-business-select", "lanchonete-do-trevo-demo");
+  check("aparência mostra capa, extras e datas", await page.locator(".look-group").count() === 3);
+  await page.locator('label[for="look-natal"]').click();
+  check("ligar o enfeite de Natal marca o cartão", await page.locator('label[for="look-natal"].is-on').count() === 1);
+  await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
+  await page.waitForSelector(".menu-product-row");
+  check("a loja mostra o enfeite de Natal que o dono ligou", await page.locator(".season-garland").count() === 1);
+  await page.goto(indexUrl + "#/aparencia");
+  await page.waitForSelector(".look-card");
+  await page.locator('label[for="look-prateleira"]').click();
+  await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
+  await page.waitForSelector(".menu-product-row");
+  check("desligar a prateleira tira a prateleira da loja", await page.locator(".shelf-showcase").count() === 0);
+
   await page.goto(indexUrl + "#/buscar");
   await page.fill("#search-query-input", "trevo");
   check("buscar pelo nome mostra a loja uma vez", await page.locator("#search-results-area .storefront").count() === 1);

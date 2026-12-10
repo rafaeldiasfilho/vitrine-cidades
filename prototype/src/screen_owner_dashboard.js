@@ -27,7 +27,8 @@ function buildOwnerAreaTabsHtml(activeTab, businessSlug) {
   var slugPath = businessSlug ? "/" + encodeURIComponent(businessSlug) : "";
   var tabs = [
     { tabName: "sales", label: "Pedidos", href: "#/dono" + slugPath },
-    { tabName: "menu", label: arePlanScreensArchived() ? "Cardápio" : "Cardápio e plano", href: "#/painel" }
+    { tabName: "menu", label: arePlanScreensArchived() ? "Cardápio" : "Cardápio e plano", href: "#/painel" },
+    { tabName: "look", label: "Aparência", href: "#/aparencia" }
   ];
   return '<nav class="owner-tabs" aria-label="Painel do dono">' + tabs.map(function (tab) {
     return '<a class="owner-tab' + (tab.tabName === activeTab ? " is-current" : "") + '" href="' + tab.href + '"' +
