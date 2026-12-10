@@ -68,8 +68,14 @@ function renderSearchScreen(screenRootElement, initialQueryText) {
 
   var searchInputElement = document.getElementById("search-query-input");
   var searchResultsElement = document.getElementById("search-results-area");
+  var searchMissTimer = null;
   function showResultsFor(queryText) {
     searchResultsElement.innerHTML = queryText.trim() === "" ? buildSearchNoticeBoardHtml() : buildSearchResultsHtml(queryText);
+    /* The city manager learns what people look for and do not find: noted only when they stop typing. */
+    window.clearTimeout(searchMissTimer);
+    if (searchResultsElement.querySelector(".empty-state-emoji")) {
+      searchMissTimer = window.setTimeout(function () { submitSearchMiss(queryText); }, 1500);
+    }
   }
   function rememberQueryInAddress(queryText) {
     var trimmedQuery = queryText.trim();

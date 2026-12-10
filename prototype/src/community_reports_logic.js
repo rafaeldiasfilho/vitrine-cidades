@@ -24,7 +24,7 @@ var ERROR_REPORT_REASONS = [
 ];
 
 function createEmptyCommunityReports() {
-  return { errors: [], suggestions: [], interests: [] };
+  return { errors: [], suggestions: [], interests: [], searchMisses: [] };
 }
 
 function cleanReportText(anyText, maxLength) {
@@ -83,6 +83,20 @@ function addStoreSuggestion(storedReports, suggestionInput, nowMs) {
   return { code: "SUCCESS_SUGGESTION_SAVED", reports: reports };
 }
 
+/* A search that found nothing: only the typed term is kept (no person, no device id). Terms that look like a phone,
+   an e-mail or a document number are dropped, because a person could be identified by them. */
+var SEARCH_MISS_TERM_MIN_LENGTH = 3;
+var SEARCH_MISS_TERM_MAX_LENGTH = 40;
+
+function addSearchMiss(storedReports, termText, nowMs) {
+  var term = cleanReportText(termText, SEARCH_MISS_TERM_MAX_LENGTH + 20).toLowerCase();
+  if (term.length < SEARCH_MISS_TERM_MIN_LENGTH || term.length > SEARCH_MISS_TERM_MAX_LENGTH) { return { code: "ERROR_SEARCH_MISS_TERM_INVALID", reports: storedReports }; }
+  if (/\d{4,}|\d[\d\s().-]{6,}\d|@|https?:|www\./.test(term)) { return { code: "ERROR_SEARCH_MISS_TERM_PERSONAL", reports: storedReports }; }
+  var reports = pruneCommunityReports(storedReports, nowMs);
+  reports.searchMisses.push({ atMs: nowMs, termText: term });
+  return { code: "SUCCESS_SEARCH_MISS_SAVED", reports: reports };
+}
+
 /* One "tenho interesse" per product per day on this device: tapping twice does not inflate the total. */
 function addInterest(storedReports, businessSlug, productSlug, nowMs) {
   if (typeof businessSlug !== "string" || businessSlug === "" || typeof productSlug !== "string" || productSlug === "") {
@@ -132,7 +146,7 @@ if (typeof module !== "undefined" && module.exports) {
     COMMUNITY_REPORT_RETENTION_DAYS: COMMUNITY_REPORT_RETENTION_DAYS, ERROR_REPORT_REASONS: ERROR_REPORT_REASONS,
     createEmptyCommunityReports: createEmptyCommunityReports, validateErrorReportInput: validateErrorReportInput,
     validateStoreSuggestionInput: validateStoreSuggestionInput, pruneCommunityReports: pruneCommunityReports,
-    addErrorReport: addErrorReport, addStoreSuggestion: addStoreSuggestion, addInterest: addInterest,
+    addErrorReport: addErrorReport, addStoreSuggestion: addStoreSuggestion, addInterest: addInterest, addSearchMiss: addSearchMiss,
     hasInterestToday: hasInterestToday, summarizeReportsForBusiness: summarizeReportsForBusiness, describeErrorReason: describeErrorReason
   };
 }

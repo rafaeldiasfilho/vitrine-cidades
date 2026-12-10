@@ -26,6 +26,12 @@ function submitStoreSuggestion(suggestionInput) {
   return result.code;
 }
 
+function submitSearchMiss(termText) {
+  var result = addSearchMiss(loadCommunityReports(), termText, Date.now());
+  if (result.code === "SUCCESS_SEARCH_MISS_SAVED") { saveCommunityReports(result.reports); }
+  return result.code;
+}
+
 function submitInterest(businessSlug, productSlug) {
   var result = addInterest(loadCommunityReports(), businessSlug, productSlug, Date.now());
   if (result.code === "SUCCESS_INTEREST_SAVED") { saveCommunityReports(result.reports); }

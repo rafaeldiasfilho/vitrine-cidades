@@ -19,7 +19,7 @@ function endWithPeriod(sentenceText) {
 
 var PAGE_META_FIXED_TITLES = {
   buscar: "Buscar", farmacias: "Farmácia de plantão", carrinho: "Sacola", "seu-comercio": "Seu comércio aqui",
-  divulgar: "Divulgar a loja", planos: "Planos", "o-que-voce-paga": "O que a loja paga", enviar: "Enviar pedidos", "meus-pedidos": "Meus pedidos", sugerir: "Sugerir um estabelecimento", painel: "Painel do comerciante", "pedido-gerado": "Pedido pronto"
+  divulgar: "Divulgar a loja", planos: "Planos", "o-que-voce-paga": "O que a loja paga", enviar: "Enviar pedidos", "meus-pedidos": "Meus pedidos", sugerir: "Sugerir um estabelecimento", gestor: "Painel do gestor da cidade", painel: "Painel do comerciante", "pedido-gerado": "Pedido pronto"
 };
 
 /* Title and description for a screen. context: { cityName, business (for loja), category (for categoria) }. */

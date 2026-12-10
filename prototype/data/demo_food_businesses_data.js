@@ -4,6 +4,7 @@
 var DEMO_FOOD_BUSINESSES = [
   {
     businessSlug: "lanchonete-do-trevo-demo",
+    verificationStatus: "documents_checked", verifiedAtIso: "2026-12-01",
     storeEffect: "cortina", /* the merchant's pick in the effects gallery (store_effect_logic.js) */
     productAdStyle: { backdrop: "wood", tone: "carvao", frame: "wide", badge: "none" },
     merchantPlan: "pro",
@@ -49,6 +50,7 @@ var DEMO_FOOD_BUSINESSES = [
   },
   {
     businessSlug: "doces-da-dona-cida-demo",
+    verificationStatus: "claimed",
     productAdStyle: { backdrop: "light", tone: "rosa", frame: "tall", badge: "none" },
     merchantPlan: "plus",
     storeEffects: ["prateleira"],
@@ -91,6 +93,7 @@ var DEMO_FOOD_BUSINESSES = [
   },
   {
     businessSlug: "sorveteria-geladinho-demo",
+    verificationStatus: "claimed",
     productAdStyle: { backdrop: "pattern", tone: "ceu", frame: "square", badge: "none" },
     merchantPlan: "free",
     businessName: "Sorveteria Geladinho",
@@ -132,6 +135,7 @@ var DEMO_FOOD_BUSINESSES = [
   {
     /* Pro demo: the short product video and the story image (the sushi belt was removed, spec v1.1). */
     businessSlug: "sushi-hana-demo",
+    verificationStatus: "documents_checked", verifiedAtIso: "2026-12-01",
     productAdStyle: { backdrop: "dark", tone: "carvao", frame: "square", badge: "none" },
     merchantPlan: "pro",
     businessName: "Sushi Hana",
