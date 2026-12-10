@@ -13,7 +13,7 @@ function escapeHtmlText(anyText) {
 }
 
 function getAllDemoBusinesses() {
-  return DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES);
+  return DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES, DEMO_RETAIL_BUSINESSES);
 }
 
 function findDemoBusinessBySlug(businessSlug) {
@@ -57,6 +57,7 @@ function buildStoreColorStyle(business) {
 function buildBusinessRowHtml(business) {
   var deliveryText = business.deliveryAvailable ? "entrega " + describeDeliveryFee(business.deliveryFeeCents).feeText : "só retirada";
   if (Array.isArray(business.serviceSections)) { deliveryText = describeServiceRequestKind(business).listLabel; } /* service shop: no delivery, no pickup */
+  if (Array.isArray(business.catalogSections)) { deliveryText = "pergunte pelo WhatsApp"; } /* retail: no stock in real time, no delivery promise */
   return '<a class="storefront" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
     buildStoreBrandStripHtml(business) + '<span class="storefront-body">' +
     '<span class="business-row-emoji store-color-fill" aria-hidden="true">' + business.coverEmoji + "</span>" +
@@ -237,11 +238,12 @@ function renderCurrentRoute(routeChangeEvent) {
   var parsedRoute = parseRouteFromHash(window.location.hash);
   var routeName = parsedRoute.routeName;
   var routeParam = parsedRoute.routeParam;
+  var routeExtra = parsedRoute.routeExtra || "";
   hideToastMessage();
   runRouteCleanups();
   screenRootElement.setAttribute("data-route-name", routeName || "inicio"); /* the computer layout sizes each screen by it */
   try {
-    renderRouteScreen(screenRootElement, routeName, routeParam);
+    renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra);
   } catch (renderError) {
     console.error(renderError);
     renderScreenErrorFallback(screenRootElement);
@@ -255,10 +257,10 @@ function renderCurrentRoute(routeChangeEvent) {
   if (routeChangeEvent && routeChangeEvent.type === "hashchange") { focusScreenHeading(screenRootElement); }
 }
 
-function renderRouteScreen(screenRootElement, routeName, routeParam) {
+function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra) {
   if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
   else if (routeName === "categoria") { renderCategoryScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
-  else if (routeName === "loja") { renderBusinessScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
+  else if (routeName === "loja") { renderBusinessScreen(screenRootElement, routeParam, routeExtra); markActiveNavigationTab("home"); }
   else if (routeName === "buscar") { renderSearchScreen(screenRootElement, routeParam); markActiveNavigationTab("search"); }
   else if (routeName === "farmacias") { renderPharmacyDutyScreen(screenRootElement); markActiveNavigationTab("pharmacy"); }
   else if (routeName === "carrinho") { renderCartScreen(screenRootElement); markActiveNavigationTab("cart"); }

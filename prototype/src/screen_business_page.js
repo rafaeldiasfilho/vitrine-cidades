@@ -33,6 +33,8 @@ function buildBusinessHeadHtml(business, openStatus) {
   var serviceRow = Array.isArray(business.pharmacyProducts) ? ["phone", business.phoneLine] : ["delivery", deliveryText];
   /* Service shop (spec v1.1, 4.5): where it serves, not delivery or pickup. */
   if (Array.isArray(business.serviceSections)) { serviceRow = ["area", business.serviceArea]; }
+  /* Retail (spec v1.1, 4.5): how to buy (at the counter, ask first), never a delivery promise. */
+  if (Array.isArray(business.catalogSections)) { serviceRow = ["area", business.shoppingNote]; }
   var factRows = [["hours", buildTodayHoursText(business)], serviceRow, ["address", business.addressLine]];
   /* The facade, head, chips and share button sit in .store-hero: on a computer a shop with photos shows them instead of the facade. */
   /* Every shop opens with its own brand cover (light on Grátis, full on Plus/Pro); the painted facade is only a safety net. */
@@ -56,6 +58,7 @@ function buildBusinessHeadHtml(business, openStatus) {
 /* Spec v1.1, seção 6: the page always says whether the hours were confirmed today, or are just the usual ones. */
 function closedNoticeTail(business) {
   if (business && Array.isArray(business.serviceSections)) { return describeServiceRequestKind(business).closedTail; }
+  if (business && Array.isArray(business.catalogSections)) { return "Dá para ver o catálogo e preparar a pergunta; a loja responde quando abrir."; }
   if (business && Array.isArray(business.pharmacyProducts)) { return "Para falar com a farmácia, use o telefone quando ela abrir."; }
   return "Dá para ver o cardápio e montar o pedido, mas ele só é enviado quando o comércio abrir.";
 }
@@ -92,6 +95,31 @@ function wireStoreShareButton(screenRootElement, business) {
     navigator.share({ title: business.businessName, text: business.businessName + ": cardápio e pedido pelo WhatsApp", url: shareUrl })
       .catch(function () { /* closed the share menu: nothing to do */ });
   });
+}
+
+/* A share link (product or category): the phone's share menu where there is one, otherwise WhatsApp with the link. */
+function buildShareLinkHtml(shareText, shareUrl, shareTitle, labelText) {
+  var whatsappLink = buildWhatsappShareLinkWithoutNumber(shareText);
+  if (whatsappLink.code !== "SUCCESS_LINK_BUILT") { return ""; }
+  return '<a class="ghost-button share-link-button" href="' + escapeHtmlText(whatsappLink.linkUrl) + '" target="_blank" rel="noopener" data-share-link-url="' +
+    escapeHtmlText(shareUrl) + '" data-share-link-title="' + escapeHtmlText(shareTitle) + '" data-share-link-text="' + escapeHtmlText(shareText) + '">' + escapeHtmlText(labelText) + "</a>";
+}
+
+function wireShareLinks(rootElement) {
+  if (typeof navigator.share !== "function") { return; }
+  rootElement.querySelectorAll("[data-share-link-url]").forEach(function (shareLink) {
+    shareLink.addEventListener("click", function (clickEvent) {
+      clickEvent.preventDefault();
+      navigator.share({ title: shareLink.getAttribute("data-share-link-title"), text: shareLink.getAttribute("data-share-link-text").split("\n")[0], url: shareLink.getAttribute("data-share-link-url") })
+        .catch(function () { /* closed the share menu: nothing to do */ });
+    });
+  });
+}
+
+function buildProductShareLinkHtml(business, menuProduct) {
+  var linkResult = buildProductLinkUrl(PUBLIC_STORE_BASE_URL, business.businessSlug, menuProduct.productSlug);
+  if (linkResult.code !== "SUCCESS_LINK_BUILT") { return ""; }
+  return buildShareLinkHtml(buildProductShareMessage(menuProduct.productName, business.businessName, linkResult.linkUrl), linkResult.linkUrl, menuProduct.productName, "Compartilhar este produto");
 }
 
 function buildMenuSectionsHtml(business) {
@@ -191,7 +219,7 @@ function buildStoreBrandScopeClassName(business) {
   return brandView.code === "SUCCESS_BRAND_RESOLVED" ? " store-brand store-brand-" + brandView.theme : "";
 }
 
-function renderBusinessScreen(screenRootElement, businessSlug) {
+function renderBusinessScreen(screenRootElement, businessSlug, sharedProductSlug) {
   var business = findDemoBusinessBySlug(businessSlug);
   if (!business) {
     screenRootElement.innerHTML = '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🏪</div><h1 class="screen-title">Comércio não encontrado</h1>' +
@@ -202,13 +230,14 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   var openStatus = getBusinessOpenStatusNow(business);
   var isPharmacyBusiness = Array.isArray(business.pharmacyProducts);
   var isServiceBusiness = Array.isArray(business.serviceSections);
+  var isRetailBusiness = Array.isArray(business.catalogSections);
   var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
   /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
   screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + buildStoreBrandScopeClassName(business) + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
     buildLeftoverCardHtml(business) + buildStoreTrustHtml(business) +
-    (isServiceBusiness ? buildServiceListHtml(business) : isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
+    (isServiceBusiness ? buildServiceListHtml(business) : isRetailBusiness ? buildRetailCatalogHtml(business) : isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
       '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + buildReportErrorButtonHtml(business) + "</div>" +
-    (isPharmacyBusiness || isServiceBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
+    (isPharmacyBusiness || isServiceBusiness || isRetailBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
   wireDesktopCartPanel(screenRootElement);
 
   wireMenuSectionTabs(screenRootElement);
@@ -218,7 +247,14 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   wireCommunityReports(screenRootElement, business);
   wireProfileClaim(screenRootElement, business);
   if (isServiceBusiness) { wireServicePage(screenRootElement, business); }
+  if (isRetailBusiness) { wireRetailPage(screenRootElement, business); }
   wirePlanShowcases(screenRootElement, business);
+  /* A shared product link opens the shop and the product itself; a sold-out or missing product just shows the shop. */
+  if (sharedProductSlug && !isPharmacyBusiness && !isServiceBusiness) {
+    var sharedProduct = findMenuProductBySlug(business, sharedProductSlug);
+    if (sharedProduct && sharedProduct.soldOut) { showToastMessage("Esse produto está esgotado hoje."); }
+    else if (sharedProduct) { openProductSheet(business, sharedProduct); }
+  }
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {
       var menuProduct = findMenuProductBySlug(business, productButton.getAttribute("data-product-slug"));
@@ -259,6 +295,7 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     '<p class="muted-text">' + escapeHtmlText(menuProduct.productDescription) + "</p>" +
     (menuProduct.orderOnlyMinDays ? '<p class="muted-text"><span class="info-tag">sob encomenda</span> pedir com ' + menuProduct.orderOnlyMinDays + " dias de antecedência.</p>" : "") +
     (addonsHtml ? '<h3 class="section-heading" style="margin-left:0">Adicionais</h3>' + addonsHtml : "") +
+    (Array.isArray(business.pharmacyProducts) ? "" : '<div class="product-share-row">' + buildProductShareLinkHtml(business, menuProduct) + "</div>") +
     '<div class="field-group" style="margin:14px 0"><label class="field-label" for="sheet-note-input">Alguma observação?</label>' +
     '<input id="sheet-note-input" class="field-input" placeholder="Ex.: sem cebola"></div>' +
     '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px">' +
@@ -269,6 +306,7 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     '<span class="confirm-button-done" aria-hidden="true">Adicionado ✓</span></span></button></div></div>';
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(sheetOverlayElement);
+  wireShareLinks(sheetOverlayElement);
   document.body.classList.add("sheet-open");
   /* The phone's back button closes the sheet and stays on the store: the sheet gets its own history entry. */
   var hasSheetHistoryEntry = false;
