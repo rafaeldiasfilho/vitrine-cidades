@@ -55,14 +55,14 @@ test("o Studio da Bia é uma loja de serviços: sem cardápio, sem entrega, sem 
 test("a página da loja de serviços não tem sacola nem botão de pedir comida, e tem 'Pedir horário'", () => {
   const page = readProjectFile("src/screen_business_page.js");
   assert.match(page, /isServiceBusiness \? buildServiceListHtml\(business\)/);
-  assert.match(page, /isPharmacyBusiness \|\| isServiceBusiness \? "" : buildDesktopCartPanelHtml/);
+  assert.match(page, /isPharmacyBusiness \|\| isServiceBusiness (\|\| isRetailBusiness )?\? "" : buildDesktopCartPanelHtml/);
   assert.match(page, /if \(isServiceBusiness\) \{ wireServicePage\(screenRootElement, business\); \}/);
   const screen = readProjectFile("src/screen_service_page.js");
   assert.match(screen, /Pedir horário/);
   assert.doesNotMatch(screen, /addProductToCurrentCart|openProductSheet/);
   assert.match(screen, /não mostra horário livre nem cobra nada/);
-  assert.match(readProjectFile("src/app_router.js"), /DEMO_FOOD_BUSINESSES\.concat\(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES\)/);
-  assert.match(readProjectFile("src/owner_daily_state.js"), /DEMO_SERVICE_BUSINESSES\]\.forEach/);
+  assert.match(readProjectFile("src/app_router.js"), /DEMO_FOOD_BUSINESSES\.concat\(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES[,)]/);
+  assert.match(readProjectFile("src/owner_daily_state.js"), /DEMO_SERVICE_BUSINESSES(, DEMO_RETAIL_BUSINESSES)?\]\.forEach/);
 });
 
 test("a demonstração nunca manda o pedido de horário para o número fictício do salão", () => {
