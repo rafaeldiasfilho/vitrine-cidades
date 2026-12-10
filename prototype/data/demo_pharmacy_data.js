@@ -7,6 +7,7 @@
 var DEMO_PHARMACIES = [
   {
     businessSlug: "farmacia-central-demo",
+    verificationStatus: "documents_checked", verifiedAtIso: "2026-12-01",
     merchantPlan: "plus",
     businessName: "Farmácia Central",
     categorySlug: "farmacias",
@@ -33,6 +34,7 @@ var DEMO_PHARMACIES = [
   },
   {
     businessSlug: "farmacia-sao-bento-demo",
+    verificationStatus: "claimed",
     businessName: "Farmácia São Bento",
     categorySlug: "farmacias",
     shortDescription: "A mais antiga da cidade, atendimento de família",
@@ -57,6 +59,7 @@ var DEMO_PHARMACIES = [
   },
   {
     businessSlug: "drogaria-da-praca-demo",
+    verificationStatus: "not_claimed",
     businessName: "Drogaria da Praça",
     categorySlug: "farmacias",
     shortDescription: "Perfumaria e o dia a dia da casa",

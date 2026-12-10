@@ -6,6 +6,7 @@
 var DEMO_SERVICE_BUSINESSES = [
   {
     businessSlug: "studio-da-bia-demo",
+    verificationStatus: "not_claimed",
     merchantPlan: "free",
     businessName: "Studio da Bia",
     categorySlug: "beleza",
