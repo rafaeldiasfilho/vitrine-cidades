@@ -78,6 +78,21 @@ function buildStoreLinkUrl(publicAppUrl, businessSlug) {
   return { code: "SUCCESS_LINK_BUILT", linkUrl: baseUrl + "#/loja/" + businessSlug };
 }
 
+/* Link to one product of a shop: opens the shop and the product sheet (spec v1.1, 11.1). */
+function buildProductLinkUrl(publicAppUrl, businessSlug, productSlug) {
+  var storeLink = buildStoreLinkUrl(publicAppUrl, businessSlug);
+  if (storeLink.code !== "SUCCESS_LINK_BUILT") { return storeLink; }
+  if (typeof productSlug !== "string" || !/^[a-z0-9-]+$/.test(productSlug)) { return { code: "ERROR_INVALID_SLUG" }; }
+  return { code: "SUCCESS_LINK_BUILT", linkUrl: storeLink.linkUrl + "/" + productSlug };
+}
+
+function buildCategoryLinkUrl(publicAppUrl, categorySlug) {
+  if (typeof categorySlug !== "string" || !/^[a-z0-9-]+$/.test(categorySlug)) { return { code: "ERROR_INVALID_SLUG" }; }
+  var baseUrl = String(publicAppUrl || "").replace(/#.*$/, "");
+  if (!/^https:\/\//.test(baseUrl)) { return { code: "ERROR_INVALID_BASE_URL" }; }
+  return { code: "SUCCESS_LINK_BUILT", linkUrl: baseUrl + "#/categoria/" + categorySlug };
+}
+
 /* Wraps text into lines of at most maxChars, breaking at spaces (a single long word stays whole). */
 function wrapTextIntoLines(text, maxChars) {
   var lines = [];
@@ -134,7 +149,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     PLAN_DEMO_STORES: PLAN_DEMO_STORES, MERCHANT_FEATURE_LABELS: MERCHANT_FEATURE_LABELS,
     buildPlanComparison: buildPlanComparison, buildPlanDemoNote: buildPlanDemoNote, listShowcaseProducts: listShowcaseProducts,
-    buildStoreLinkUrl: buildStoreLinkUrl, wrapTextIntoLines: wrapTextIntoLines, buildStoryImageLayout: buildStoryImageLayout,
+    buildStoreLinkUrl: buildStoreLinkUrl, buildProductLinkUrl: buildProductLinkUrl, buildCategoryLinkUrl: buildCategoryLinkUrl, wrapTextIntoLines: wrapTextIntoLines, buildStoryImageLayout: buildStoryImageLayout,
     buildVideoChapterSegments: buildVideoChapterSegments,
     findVideoChapterIndex: findVideoChapterIndex, formatVideoClock: formatVideoClock
   };

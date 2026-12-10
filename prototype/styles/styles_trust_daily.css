@@ -183,3 +183,8 @@ button.store-trust-fact:hover { background: var(--paper); }
 .profile-badge summary::-webkit-details-marker { display: none; }
 .profile-badge-meaning { margin: 4px 0 8px; color: var(--ink-soft); }
 .profile-claim-button { margin: 0; min-height: 44px; width: 100%; }
+
+/* Compartilhar produto e categoria (spec v1.1, 11.1). */
+.product-share-row, .category-share-row { margin: 12px 16px; }
+.product-share-row { margin: 8px 0 0; }
+.share-link-button { margin: 0; min-height: 44px; display: inline-flex; align-items: center; }

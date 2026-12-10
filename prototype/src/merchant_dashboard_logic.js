@@ -395,6 +395,32 @@ function buildOrdersCsvText(orders) {
 /* ---------- funnel, payment split, month goal, tips ---------- */
 
 /* Visits → opened a product → ordered, with the share kept at each step. */
+/* Every number on the owner's screen: name, definition, the event that creates it and its limit (spec v1.1, 17.4).
+   needs is the lowest access the number appears with: "base", "trends" or "reports". */
+var OWNER_METRIC_DEFINITIONS = [
+  { metricKey: "revenue", needs: "base", metricName: "Faturamento", definition: "Soma do valor dos pedidos que você marcou como entregues no período.",
+    originEvent: "Você marca o pedido como entregue.", limitation: "Não é dinheiro recebido pelo app: a Vitrine não recebe pagamento. Pedido que não foi marcado não entra." },
+  { metricKey: "orders", needs: "base", metricName: "Pedidos", definition: "Quantidade de pedidos que você marcou como entregues no período.",
+    originEvent: "Você marca o pedido como entregue.", limitation: "Carrinho montado, WhatsApp aberto e pedido recebido não contam; só o que você conclui." },
+  { metricKey: "ticket", needs: "base", metricName: "Ticket médio", definition: "Faturamento dividido pela quantidade de pedidos entregues.",
+    originEvent: "Calculado a partir dos dois números acima.", limitation: "Com poucos pedidos, um pedido grande muda muito a média." },
+  { metricKey: "visits", needs: "trends", metricName: "Visitas na loja", definition: "Quantas vezes alguém abriu a página da sua loja.",
+    originEvent: "A página da loja é aberta.", limitation: "A mesma pessoa pode contar mais de uma vez; não é número de pessoas." },
+  { metricKey: "productClicks", needs: "trends", metricName: "Produtos mais vistos", definition: "Quantas vezes cada produto foi aberto no cardápio.",
+    originEvent: "Alguém toca no produto.", limitation: "Abrir o produto não quer dizer que a pessoa pediu. WhatsApp aberto não quer dizer mensagem enviada." },
+  { metricKey: "funnel", needs: "trends", metricName: "Da visita ao pedido", definition: "Quantos seguem da visita, para abrir um produto, para um pedido entregue.",
+    originEvent: "Visita, produto aberto e pedido entregue.", limitation: "Cada passo é uma contagem separada; pedidos entregues podem ter começado fora do app." },
+  { metricKey: "chart", needs: "trends", metricName: "Pedidos entregues por dia ou semana", definition: "Os pedidos entregues do período, agrupados por dia (ou por semana em 90 dias).",
+    originEvent: "Você marca o pedido como entregue.", limitation: "Conta o dia em que você marcou, não o dia em que o cliente pediu." },
+  { metricKey: "peak", needs: "reports", metricName: "Horário de movimento", definition: "Dias e horas em que mais pedidos foram entregues.",
+    originEvent: "Você marca o pedido como entregue.", limitation: "Mostra quando você marca, que pode ser depois do pedido." }
+];
+
+function listOwnerMetricDefinitions(access) {
+  var allowed = { base: true, trends: !!(access && access.canSeeTrends), reports: !!(access && access.canSeeReports) };
+  return OWNER_METRIC_DEFINITIONS.filter(function (metric) { return allowed[metric.needs]; });
+}
+
 function buildVisitFunnel(summary) {
   var steps = [
     { stepLabel: "Visitaram a loja", stepCount: summary.storeVisits },
@@ -549,6 +575,7 @@ function resolveOwnerDashboardRoute(routeParam, foodBusinessSlugs, allBusinessSl
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     resolveOwnerDashboardRoute: resolveOwnerDashboardRoute,
+    OWNER_METRIC_DEFINITIONS: OWNER_METRIC_DEFINITIONS, listOwnerMetricDefinitions: listOwnerMetricDefinitions,
     DASHBOARD_HISTORY_DAYS: DASHBOARD_HISTORY_DAYS, ACTIVITY_EVENT_LIMIT: ACTIVITY_EVENT_LIMIT,
     createSeededRandom: createSeededRandom, buildDateKey: buildDateKey, generateDemoSalesHistory: generateDemoSalesHistory,
     validateStoredActivityEvents: validateStoredActivityEvents, buildOrderActivityEvent: buildOrderActivityEvent,

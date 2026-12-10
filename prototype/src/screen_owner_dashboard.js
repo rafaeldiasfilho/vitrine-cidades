@@ -96,7 +96,17 @@ function buildPeriodTilesHtml(history, access) {
       '<span class="owner-tile-value">' + tile.value + "</span>" + buildChangeBadgeHtml(tile.now, tile.before, access.canSeeReports) +
       (access.canSeeTrends ? buildSparklineSvg(tile.trend) : "") + "</div>";
   }).join("") + "</div>" +
-    (access.canSeeReports ? '<p class="owner-tiles-note">As setas comparam com os ' + periodDays + " dias anteriores.</p>" : "");
+    (access.canSeeReports ? '<p class="owner-tiles-note">As setas comparam com os ' + periodDays + " dias anteriores.</p>" : "") +
+    buildOwnerMetricDefinitionsHtml(access);
+}
+
+/* Spec v1.1, 17.4: no number without its name, what it measures, where it comes from and what it does not say. */
+function buildOwnerMetricDefinitionsHtml(access) {
+  return '<details class="manager-definitions owner-definitions"><summary>Como cada número é calculado</summary><dl>' +
+    listOwnerMetricDefinitions(access).map(function (metric) {
+      return "<dt>" + escapeHtmlText(metric.metricName) + "</dt><dd>" + escapeHtmlText(metric.definition) +
+        " <em>Origem:</em> " + escapeHtmlText(metric.originEvent) + " <em>Limite:</em> " + escapeHtmlText(metric.limitation) + "</dd>";
+    }).join("") + "</dl></details>";
 }
 
 function buildPeriodSwitchHtml(access) {

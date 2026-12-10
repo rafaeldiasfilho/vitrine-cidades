@@ -97,6 +97,31 @@ function wireStoreShareButton(screenRootElement, business) {
   });
 }
 
+/* A share link (product or category): the phone's share menu where there is one, otherwise WhatsApp with the link. */
+function buildShareLinkHtml(shareText, shareUrl, shareTitle, labelText) {
+  var whatsappLink = buildWhatsappShareLinkWithoutNumber(shareText);
+  if (whatsappLink.code !== "SUCCESS_LINK_BUILT") { return ""; }
+  return '<a class="ghost-button share-link-button" href="' + escapeHtmlText(whatsappLink.linkUrl) + '" target="_blank" rel="noopener" data-share-link-url="' +
+    escapeHtmlText(shareUrl) + '" data-share-link-title="' + escapeHtmlText(shareTitle) + '" data-share-link-text="' + escapeHtmlText(shareText) + '">' + escapeHtmlText(labelText) + "</a>";
+}
+
+function wireShareLinks(rootElement) {
+  if (typeof navigator.share !== "function") { return; }
+  rootElement.querySelectorAll("[data-share-link-url]").forEach(function (shareLink) {
+    shareLink.addEventListener("click", function (clickEvent) {
+      clickEvent.preventDefault();
+      navigator.share({ title: shareLink.getAttribute("data-share-link-title"), text: shareLink.getAttribute("data-share-link-text").split("\n")[0], url: shareLink.getAttribute("data-share-link-url") })
+        .catch(function () { /* closed the share menu: nothing to do */ });
+    });
+  });
+}
+
+function buildProductShareLinkHtml(business, menuProduct) {
+  var linkResult = buildProductLinkUrl(PUBLIC_STORE_BASE_URL, business.businessSlug, menuProduct.productSlug);
+  if (linkResult.code !== "SUCCESS_LINK_BUILT") { return ""; }
+  return buildShareLinkHtml(buildProductShareMessage(menuProduct.productName, business.businessName, linkResult.linkUrl), linkResult.linkUrl, menuProduct.productName, "Compartilhar este produto");
+}
+
 function buildMenuSectionsHtml(business) {
   var sectionsHtml = business.menuSections.map(function (menuSection, sectionIndex) {
     var productRows = menuSection.products.map(function (menuProduct) {
@@ -194,7 +219,7 @@ function buildStoreBrandScopeClassName(business) {
   return brandView.code === "SUCCESS_BRAND_RESOLVED" ? " store-brand store-brand-" + brandView.theme : "";
 }
 
-function renderBusinessScreen(screenRootElement, businessSlug) {
+function renderBusinessScreen(screenRootElement, businessSlug, sharedProductSlug) {
   var business = findDemoBusinessBySlug(businessSlug);
   if (!business) {
     screenRootElement.innerHTML = '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🏪</div><h1 class="screen-title">Comércio não encontrado</h1>' +
@@ -224,6 +249,12 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   if (isServiceBusiness) { wireServicePage(screenRootElement, business); }
   if (isRetailBusiness) { wireRetailPage(screenRootElement, business); }
   wirePlanShowcases(screenRootElement, business);
+  /* A shared product link opens the shop and the product itself; a sold-out or missing product just shows the shop. */
+  if (sharedProductSlug && !isPharmacyBusiness && !isServiceBusiness) {
+    var sharedProduct = findMenuProductBySlug(business, sharedProductSlug);
+    if (sharedProduct && sharedProduct.soldOut) { showToastMessage("Esse produto está esgotado hoje."); }
+    else if (sharedProduct) { openProductSheet(business, sharedProduct); }
+  }
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
     productButton.addEventListener("click", function () {
       var menuProduct = findMenuProductBySlug(business, productButton.getAttribute("data-product-slug"));
@@ -264,6 +295,7 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     '<p class="muted-text">' + escapeHtmlText(menuProduct.productDescription) + "</p>" +
     (menuProduct.orderOnlyMinDays ? '<p class="muted-text"><span class="info-tag">sob encomenda</span> pedir com ' + menuProduct.orderOnlyMinDays + " dias de antecedência.</p>" : "") +
     (addonsHtml ? '<h3 class="section-heading" style="margin-left:0">Adicionais</h3>' + addonsHtml : "") +
+    (Array.isArray(business.pharmacyProducts) ? "" : '<div class="product-share-row">' + buildProductShareLinkHtml(business, menuProduct) + "</div>") +
     '<div class="field-group" style="margin:14px 0"><label class="field-label" for="sheet-note-input">Alguma observação?</label>' +
     '<input id="sheet-note-input" class="field-input" placeholder="Ex.: sem cebola"></div>' +
     '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px">' +
@@ -274,6 +306,7 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     '<span class="confirm-button-done" aria-hidden="true">Adicionado ✓</span></span></button></div></div>';
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(sheetOverlayElement);
+  wireShareLinks(sheetOverlayElement);
   document.body.classList.add("sheet-open");
   /* The phone's back button closes the sheet and stays on the store: the sheet gets its own history entry. */
   var hasSheetHistoryEntry = false;
