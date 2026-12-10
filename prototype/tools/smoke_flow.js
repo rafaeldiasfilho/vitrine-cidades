@@ -116,6 +116,17 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
   await page.waitForSelector(".menu-product-row");
   check("desligar a prateleira tira a prateleira da loja", await page.locator(".shelf-showcase").count() === 0);
+  /* Plans are back: in Grátis the extras are locked, and the loja stops drawing the date decoration. */
+  await page.goto(indexUrl + "#/aparencia");
+  await page.waitForSelector(".look-card");
+  await page.selectOption("#look-business-select", "lanchonete-do-trevo-demo");
+  await page.selectOption("#look-plan-select", "free");
+  check("Grátis: os extras ficam trancados na Aparência", await page.locator('input[data-look-extra="story"]:disabled').count() === 1);
+  await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
+  await page.waitForSelector(".menu-product-row");
+  check("Grátis: a loja não mostra mais o enfeite de Natal", await page.locator(".season-garland").count() === 0);
+  await page.goto(indexUrl + "#/planos");
+  check("a tela Planos fala da aparência da loja", await page.locator(".plan-option-features").first().innerText().then((text) => /capa/i.test(text)));
 
   await page.goto(indexUrl + "#/buscar");
   await page.fill("#search-query-input", "trevo");

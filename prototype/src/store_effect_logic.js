@@ -49,7 +49,7 @@ function resolveStoreExtraEffects(business, referenceDate) {
     if (!isStoreEffectInSeason(effectName, referenceDate)) { return; }
     extraNames.push(effectName);
   });
-  return extraNames;
+  return typeof filterStoreExtrasByPlan === "function" ? filterStoreExtrasByPlan(business, extraNames) : extraNames;
 }
 
 function isStoreExtraEffectOn(business, effectName, referenceDate) {
@@ -63,6 +63,7 @@ function resolveStoreEffect(business) {
   var pickedEffect = STORE_EFFECT_CATALOG[pickedName];
   if (!pickedEffect) { return { code: "SUCCESS_DEFAULT_EFFECT", effectName: STORE_EFFECT_DEFAULT }; }
   if (pickedEffect.isPromotional && business.categorySlug === "farmacias") { return { code: "ERROR_EFFECT_NOT_ALLOWED", effectName: STORE_EFFECT_DEFAULT }; }
+  if (typeof isStoreCoverAllowedByPlan === "function" && !isStoreCoverAllowedByPlan(business, pickedName)) { return { code: "ERROR_EFFECT_NOT_IN_PLAN", effectName: STORE_EFFECT_DEFAULT }; }
   return { code: "SUCCESS_EFFECT_PICKED", effectName: pickedName };
 }
 

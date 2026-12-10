@@ -22,6 +22,10 @@
 .look-control input { width: 26px; height: 26px; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
 .look-state { font-size: 13px; color: var(--ink-soft); }
 .look-card.is-on .look-state { color: var(--accent-text); font-weight: 700; }
+.look-card.is-locked { background: var(--paper); cursor: not-allowed; }
+.look-card.is-locked .look-preview { filter: grayscale(1); opacity: 0.55; }
+.look-card.is-locked .look-control input { cursor: not-allowed; }
+.look-note-lock { color: var(--ink); font-weight: 600; }
 .look-actions { text-align: center; margin: 18px 14px 8px; }
 
 /* ---------- previews (88 x 66, the shop's own photos or emoji) ---------- */

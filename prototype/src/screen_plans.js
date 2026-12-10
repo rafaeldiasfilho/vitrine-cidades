@@ -3,10 +3,11 @@
    to the demo stores that show it (adapted from the pricing-plan-selector prompt). Prices are still open. */
 
 var PLANS_SCREEN_SELECTED = "pro";
+/* Only the panel features stay on the plan cards; the old effect-style features are now the gallery lines above. */
+var PLAN_PANEL_FEATURE_LABELS = [MERCHANT_FEATURE_LABELS.sales_summary, MERCHANT_FEATURE_LABELS.weekly_stats, MERCHANT_FEATURE_LABELS.sales_reports];
 
 function buildPlanCardHtml(planRow, planIndex, planRows) {
   var isSelected = planRow.planName === PLANS_SCREEN_SELECTED;
-  var previousLabel = planIndex > 0 ? planRows[planIndex - 1].planLabel : "";
   var storesHtml = planRow.demoStores.map(function (demoStore) {
     var business = findDemoBusinessBySlug(demoStore.businessSlug);
     if (!business) { return ""; }
@@ -23,8 +24,12 @@ function buildPlanCardHtml(planRow, planIndex, planRows) {
     '<span class="plan-option-limit">' + escapeHtmlText(planRow.productLimitText) + "</span></span>" +
     '<span class="plan-option-price">' + (planRow.planName === "free" ? "R$ 0" : "preço a definir") + "</span></label>" +
     '<div class="plan-option-body"' + (isSelected ? "" : " hidden") + ">" +
-    '<p class="plan-option-lead">' + (previousLabel ? "Tudo do " + escapeHtmlText(previousLabel) + ", mais:" : "Para começar:") + "</p>" +
-    '<ul class="plan-option-features">' + planRow.addedFeatureLabels.map(function (featureLabel) {
+    '<p class="plan-option-lead">Aparência da loja neste plano:</p>' +
+    '<ul class="plan-option-features">' + listStoreEffectPlanSummaryLines(planRow.planName).map(function (featureLabel) {
+      return '<li><span class="plan-check" aria-hidden="true">✓</span>' + escapeHtmlText(featureLabel) + "</li>";
+    }).join("") + "</ul>" +
+    '<p class="plan-option-lead">' + (planIndex > 0 ? "No painel, além do " + escapeHtmlText(planRows[planIndex - 1].planLabel) + ":" : "No painel:") + "</p>" +
+    '<ul class="plan-option-features">' + planRow.addedFeatureLabels.filter(function (featureLabel) { return PLAN_PANEL_FEATURE_LABELS.indexOf(featureLabel) !== -1; }).map(function (featureLabel) {
       return '<li><span class="plan-check" aria-hidden="true">✓</span>' + escapeHtmlText(featureLabel) + "</li>";
     }).join("") + "</ul>" +
     (storesHtml ? '<p class="plan-option-lead">Veja numa loja de exemplo:</p>' + storesHtml : "") + "</div></div>";
@@ -34,12 +39,12 @@ function renderPlansScreen(screenRootElement) {
   var planRows = buildPlanComparison(MERCHANT_PLAN_PRODUCT_LIMITS);
   screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/" aria-label="Voltar">←</a>' +
     '<h1 class="screen-title">Planos para o seu comércio</h1></div>' +
-    '<p class="muted-text plans-intro">Escolha um plano para ver o que ele traz. Cada um tem lojas de exemplo para você tocar e testar.</p>' +
+    '<p class="muted-text plans-intro">Veja o que cada plano libera na aparência da loja e no painel. Cada um tem lojas de exemplo para você tocar e testar, e em "Aparência" você troca os efeitos.</p>' +
     '<fieldset class="plan-options"><legend class="visually-hidden">Planos</legend>' +
     planRows.map(function (planRow, planIndex) { return buildPlanCardHtml(planRow, planIndex, planRows); }).join("") + "</fieldset>" +
     '<p class="demo-footer-note">Farmácias ficam sem destaque, vídeo e story em qualquer plano (regra da Anvisa para propaganda de medicamentos). ' +
     "Preços ainda em definição; tudo aqui é demonstração com lojas fictícias.</p>" +
-    '<div style="text-align:center; margin:0 0 18px"><a class="ghost-button" href="#/painel">Testar no painel: "Ver como plano"</a></div>';
+    '<div style="text-align:center; margin:0 0 18px"><a class="ghost-button" href="#/aparencia">Testar em "Aparência": ver como plano</a></div>';
   screenRootElement.querySelectorAll('input[name="plan-choice"]').forEach(function (radioInput) {
     radioInput.addEventListener("change", function () {
       PLANS_SCREEN_SELECTED = radioInput.value;

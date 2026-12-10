@@ -113,3 +113,81 @@ test("the garland and the previews stop with reduced motion", () => {
   assert.match(css, /prefers-reduced-motion: reduce\)[\s\S]*animation: none/);
   assert.match(css, /\.season-garland/);
 });
+
+/* ---------- item 5: what each plan unlocks (owner's choice of 10/12) ---------- */
+Object.assign(globalThis, require("../src/store_effect_plan_logic.js"));
+const plan = require("../src/store_effect_plan_logic.js");
+const withPlan = (planName, extra) => Object.assign({ categorySlug: "lanchonetes", merchantPlan: planName, storeEffects: [], storeEffect: "suave" }, extra);
+
+test("Grátis has only the soft cover: no extras, no date effect, no curtain", () => {
+  const freeShop = withPlan("free", { storeEffects: ["prateleira", "video", "story", "natal"], storeEffect: "cortina" });
+  assert.deepEqual(effectLogic.resolveStoreExtraEffects(freeShop, DECEMBER_DAY), []);
+  assert.equal(effectLogic.resolveStoreEffect(freeShop).effectName, "suave");
+  assert.equal(picker.setStoreExtraEffectInBusiness(withPlan("free"), "prateleira", true, DECEMBER_DAY).code, "ERROR_PLAN_LOCKED");
+  assert.equal(picker.setStoreExtraEffectInBusiness(withPlan("free"), "natal", true, DECEMBER_DAY).code, "ERROR_PLAN_LOCKED");
+  assert.equal(picker.setStoreCoverEffectInBusiness(withPlan("free"), "cortina").code, "ERROR_PLAN_LOCKED");
+  assert.equal(picker.setStoreCoverEffectInBusiness(withPlan("free"), "suave").code, "SUCCESS_EFFECT_UPDATED");
+});
+
+test("Plus takes up to 3 extras of its pick, and the date effect comes on top", () => {
+  const plusShop = withPlan("plus", { storeEffects: ["prateleira", "video", "story", "natal"] });
+  assert.deepEqual(effectLogic.resolveStoreExtraEffects(plusShop, DECEMBER_DAY), ["prateleira", "video", "story", "natal"], "3 counted + the date");
+  const crowded = withPlan("plus", { storeEffects: ["prateleira", "video", "story", "teste_extra", "natal"] });
+  effectLogic.STORE_EFFECT_CATALOG.teste_extra = { effectKind: "tool", effectLabel: "x", effectHint: "", isPromotional: false, suitsCategories: [] };
+  try {
+    assert.deepEqual(effectLogic.resolveStoreExtraEffects(crowded, DECEMBER_DAY), ["prateleira", "video", "story", "natal"], "the 4th counted extra is not drawn");
+    const full = withPlan("plus", { storeEffects: ["prateleira", "video", "story"] });
+    assert.equal(picker.setStoreExtraEffectInBusiness(full, "teste_extra", true, DECEMBER_DAY).code, "ERROR_PLAN_LIMIT_REACHED");
+  } finally { delete effectLogic.STORE_EFFECT_CATALOG.teste_extra; }
+  assert.equal(picker.setStoreExtraEffectInBusiness(withPlan("plus", { storeEffects: ["prateleira", "video"] }), "natal", true, DECEMBER_DAY).code, "SUCCESS_EFFECT_UPDATED");
+  assert.equal(picker.setStoreCoverEffectInBusiness(withPlan("plus"), "cortina").code, "ERROR_PLAN_LOCKED", "the photo cover is Pro");
+});
+
+test("Pro gets every effect and swapping is always free (turning off never needs the plan)", () => {
+  const proShop = withPlan("pro", { storeEffects: ["prateleira", "video", "story", "natal"], storeEffect: "cortina" });
+  assert.deepEqual(effectLogic.resolveStoreExtraEffects(proShop, DECEMBER_DAY), ["prateleira", "video", "story", "natal"]);
+  assert.equal(effectLogic.resolveStoreEffect(proShop).effectName, "cortina");
+  const downgraded = Object.assign({}, proShop, { merchantPlan: "free" });
+  assert.equal(picker.setStoreExtraEffectInBusiness(downgraded, "prateleira", false, DECEMBER_DAY).code, "SUCCESS_EFFECT_UPDATED");
+});
+
+test("a shop with no known plan is not limited (plain test objects)", () => {
+  assert.deepEqual(effectLogic.resolveStoreExtraEffects({ categorySlug: "lanchonetes", storeEffects: ["video", "story"] }, DECEMBER_DAY), ["video", "story"]);
+});
+
+test("the demo shops keep what they show on today, plan by plan", () => {
+  DEMO_FOOD_BUSINESSES.forEach((shop) => {
+    const stored = (shop.storeEffects || []).filter((name) => effectLogic.STORE_EFFECT_CATALOG[name].effectKind !== "seasonal");
+    const drawn = effectLogic.resolveStoreExtraEffects(shop, JULY_DAY);
+    assert.deepEqual(drawn, stored, shop.businessSlug + " loses nothing to its own plan");
+  });
+});
+
+test("the gallery locks what the plan does not open, and says which plan opens it", () => {
+  const freeGallery = picker.buildStoreEffectGallery(withPlan("free"), DECEMBER_DAY, {});
+  const items = freeGallery.groups.reduce((all, group) => all.concat(group.items), []);
+  assert.equal(items.find((item) => item.effectName === "prateleira").planLock.neededPlanLabel, "Plus");
+  assert.equal(items.find((item) => item.effectName === "cortina").planLock.neededPlanLabel, "Pro");
+  assert.equal(items.find((item) => item.effectName === "suave").planLock.isLocked, false);
+  assert.match(items.find((item) => item.effectName === "natal").planLock.reasonText, /Plus/);
+  const plusFull = picker.buildStoreEffectGallery(withPlan("plus", { storeEffects: ["prateleira", "video", "story"] }), DECEMBER_DAY, {});
+  assert.equal(plusFull.planCounter.countedOn, 3);
+  assert.equal(plusFull.planCounter.extrasLimit, 3);
+  const onItem = plusFull.groups.reduce((all, group) => all.concat(group.items), []).find((item) => item.effectName === "video");
+  assert.equal(onItem.planLock.isLocked, false, "what is on can always be turned off");
+});
+
+test("plan summary lines match the rules", () => {
+  assert.match(plan.listStoreEffectPlanSummaryLines("free").join(" "), /Sem extras/);
+  assert.match(plan.listStoreEffectPlanSummaryLines("plus").join(" "), /Até 3 extras/);
+  assert.match(plan.listStoreEffectPlanSummaryLines("pro").join(" "), /Todas as capas/);
+  assert.deepEqual(plan.listStoreEffectPlanSummaryLines("ouro"), []);
+});
+
+test("item 5 is wired: plan switch in Aparência, the plans screen speaks of the gallery, the rules file loads in order", () => {
+  const indexHtml = readFile("index.html");
+  assert.ok(indexHtml.indexOf("store_effect_logic.js") < indexHtml.indexOf("store_effect_plan_logic.js"));
+  assert.ok(indexHtml.indexOf("store_effect_plan_logic.js") < indexHtml.indexOf("store_effect_picker_logic.js"));
+  assert.match(readFile("src/screen_store_look.js"), /id="look-plan-select"/);
+  assert.match(readFile("src/screen_plans.js"), /Aparência da loja neste plano/);
+});
