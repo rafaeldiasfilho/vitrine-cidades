@@ -18,6 +18,7 @@ var ERROR_REPORT_REASONS = [
   { reasonKey: "wrong_phone", reasonLabel: "O telefone está errado" },
   { reasonKey: "wrong_address", reasonLabel: "O endereço está errado" },
   { reasonKey: "old_price", reasonLabel: "O preço está desatualizado" },
+  { reasonKey: "wrong_duty", reasonLabel: "A farmácia de plantão está errada" },
   { reasonKey: "closed_for_good", reasonLabel: "A loja fechou de vez" },
   { reasonKey: "other", reasonLabel: "Outro problema" }
 ];

@@ -36,7 +36,8 @@ test("checkout draft: a payment the business does not take falls back to the pla
   assert.equal(pickDraftPaymentMethod(createEmptyCheckoutDraft(), ["Pix"]), "");
 });
 
-const SAMPLE_ROTATION = { anchorMondayDate: "2026-11-09", periodDays: 7, pharmacySlugsInOrder: ["pharmacy-a", "pharmacy-b"] };
+const SAMPLE_ROTATION = { sourceLabel: "associação", responsibleName: "Maria", updatedAtIso: "2026-11-08", isConfirmed: true,
+  entries: [{ pharmacySlug: "pharmacy-a", startDate: "2026-11-09", endDate: "2026-11-15" }, { pharmacySlug: "pharmacy-b", startDate: "2026-11-16", endDate: "2026-11-22" }] };
 const DAYTIME_HOURS = { sun: [], mon: [["08:00", "18:00"]], tue: [["08:00", "18:00"]], wed: [["08:00", "18:00"]],
   thu: [["08:00", "18:00"]], fri: [["08:00", "18:00"]], sat: [] };
 

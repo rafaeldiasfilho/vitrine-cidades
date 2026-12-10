@@ -36,9 +36,10 @@ function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
 }
 
 function buildDutyTodayCardHtml() {
-  var todayDutyResult = findPharmacyOnDutyForDate(DEMO_PHARMACY_DUTY_ROTATION, new Date());
+  var todayDutyResult = findPharmacyOnDutyForDate(DEMO_PHARMACY_DUTY_ROSTER, new Date());
   if (todayDutyResult.code !== "SUCCESS_DUTY_FOUND") {
-    return '<div class="empty-state">A escala de plantão ainda não foi cadastrada. Confirme por telefone com a sua farmácia.</div>';
+    return '<div class="empty-state">' + escapeHtmlText(describeDutyCardError(todayDutyResult.code)) +
+      " Não vamos chutar quem está de plantão: confirme por telefone com a sua farmácia.</div>";
   }
   var dutyPharmacy = findDemoBusinessBySlug(todayDutyResult.pharmacySlug);
   if (!dutyPharmacy) {
@@ -52,13 +53,16 @@ function buildDutyTodayCardHtml() {
     '<h2 class="duty-banner-name" style="font-size:22px">' + escapeHtmlText(dutyPharmacy.businessName) + "</h2>" +
     '<div class="business-head-meta">' + escapeHtmlText(dutyPharmacy.addressLine) + "<br>" + escapeHtmlText(dutyPharmacy.phoneLine) +
     "<br>Semana de " + formatDateRangeAsPt(todayDutyResult.periodStartDate, todayDutyResult.periodEndDate) + "</div>" +
-    callButtonHtml + buildDutyShareButtonHtml(dutyPharmacy, todayDutyResult.periodEndDate) + '<div style="display:flex; gap:8px; margin-top:12px">' +
+    callButtonHtml + buildDutyShareButtonHtml(dutyPharmacy, todayDutyResult.periodEndDate) +
+    '<button type="button" class="ghost-button" data-duty-card-open>Criar imagem para o status do WhatsApp</button>' +
+    '<p class="duty-source-note">' + escapeHtmlText(describeDutyRosterSource(DEMO_PHARMACY_DUTY_ROSTER)) + "</p>" +
+    '<div class="report-error-line"><button type="button" class="report-error-button" data-report-error-slug="' + escapeHtmlText(dutyPharmacy.businessSlug) + '">A escala está errada? Informar erro</button></div>' + '<div style="display:flex; gap:8px; margin-top:12px">' +
     '<a class="ghost-button" href="' + buildGoogleMapsSearchLink(dutyPharmacy.addressLine) + '" target="_blank" rel="noopener">Como chegar</a>' +
-    '<a class="ghost-button" href="#/loja/' + dutyPharmacy.businessSlug + '">Ver preços</a></div></div>';
+    '<a class="ghost-button" href="#/loja/' + dutyPharmacy.businessSlug + '">Ver a farmácia</a></div></div>';
 }
 
 function buildUpcomingWeeksHtml() {
-  var upcomingResult = listUpcomingDutyPeriods(DEMO_PHARMACY_DUTY_ROTATION, new Date(), 4);
+  var upcomingResult = listUpcomingDutyPeriods(DEMO_PHARMACY_DUTY_ROSTER, new Date(), 4);
   if (upcomingResult.code !== "SUCCESS_PERIODS_LISTED") { return ""; }
   var weekRows = upcomingResult.periods.map(function (dutyPeriod, periodIndex) {
     var dutyPharmacy = findDemoBusinessBySlug(dutyPeriod.pharmacySlug);
@@ -69,10 +73,20 @@ function buildUpcomingWeeksHtml() {
   return '<h2 class="section-heading">Próximas semanas</h2><div class="business-list">' + weekRows + "</div>";
 }
 
+function wireDutyTodayCard(screenRootElement) {
+  var cardOpenButton = screenRootElement.querySelector("[data-duty-card-open]");
+  var todayDutyResult = findPharmacyOnDutyForDate(DEMO_PHARMACY_DUTY_ROSTER, new Date());
+  if (!cardOpenButton || todayDutyResult.code !== "SUCCESS_DUTY_FOUND") { return; }
+  var dutyPharmacy = findDemoBusinessBySlug(todayDutyResult.pharmacySlug);
+  cardOpenButton.addEventListener("click", function () { openDutyCardSheet(DEMO_PHARMACY_DUTY_ROSTER, dutyPharmacy, cardOpenButton); });
+  wireCommunityReports(screenRootElement, dutyPharmacy);
+}
+
 function renderPharmacyDutyScreen(screenRootElement) {
   screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Farmácia de plantão</h1></div>' +
     buildDutyTodayCardHtml() + buildUpcomingWeeksHtml() +
     '<h2 class="section-heading">Todas as farmácias</h2>' +
     buildStorefrontStreetHtml(DEMO_PHARMACIES) +
-    '<div class="demo-footer-note">A escala é cadastrada uma vez e o app calcula sozinho. Em caso de dúvida, confirme por telefone antes de sair de casa.</div>';
+    '<div class="demo-footer-note">A escala vem de uma fonte informada e confirmada; o app não adivinha. Em caso de dúvida, confirme por telefone antes de sair de casa.</div>';
+  wireDutyTodayCard(screenRootElement);
 }

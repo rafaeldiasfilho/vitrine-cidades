@@ -29,11 +29,12 @@ prototype/
   tools/asset_version_stamp.js carimba ?v=<hash> nos CSS/JS do index.html
   tools/smoke_flow.js         fluxo principal num iPhone simulado (Playwright)
   tools/demo_video_render.js  gera o vídeo curto da loja Pro
-  data/demo_city_data.js          cidade, categorias, rodízio de plantão
+  data/demo_city_data.js          cidade, categorias, escala de plantão (DEMO_PHARMACY_DUTY_ROSTER)
   data/demo_food_businesses_data.js
   data/demo_pharmacy_data.js
   src/business_hours_logic.js     aberto/fechado + próxima abertura
-  src/pharmacy_duty_logic.js      plantão por rodízio
+  src/pharmacy_duty_logic.js      plantão lido de uma escala confirmada, com fonte e data (nunca inferido)
+  src/duty_card_logic.js          cartão 1080x1920 do plantão para o status do WhatsApp (só com escala válida)
   src/cart_logic.js               carrinho, totais, formatação de preço
   src/order_whatsapp_message_logic.js
   src/price_comparison_logic.js

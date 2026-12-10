@@ -1,60 +1,65 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { findPharmacyOnDutyForDate, listUpcomingDutyPeriods, countDaysBetweenDates, parseIsoDateAtNoon } = require("../src/pharmacy_duty_logic.js");
+const L = require("../src/pharmacy_duty_logic.js");
+const { findPharmacyOnDutyForDate, listUpcomingDutyPeriods, describeDutyRosterSource, checkDutyRosterIsUsable, buildDutyEndDayLabel, formatDutyPeriodLabel } = L;
 
-const SAMPLE_ROTATION = {
-  anchorMondayDate: "2026-11-09",
-  periodDays: 7,
-  pharmacySlugsInOrder: ["pharmacy-a", "pharmacy-b", "pharmacy-c"]
+const SAMPLE_ROSTER = {
+  sourceLabel: "associação de farmácias", responsibleName: "Maria", updatedAtIso: "2026-11-08", isConfirmed: true,
+  entries: [
+    { pharmacySlug: "pharmacy-b", startDate: "2026-11-16", endDate: "2026-11-22" },
+    { pharmacySlug: "pharmacy-a", startDate: "2026-11-09", endDate: "2026-11-15" },
+    { pharmacySlug: "pharmacy-c", startDate: "2026-11-23", endDate: "2026-11-29" }
+  ]
 };
 
-test("anchor week belongs to the first pharmacy", () => {
-  const dutyResult = findPharmacyOnDutyForDate(SAMPLE_ROTATION, new Date(2026, 10, 12, 15, 0));
-  assert.equal(dutyResult.code, "SUCCESS_DUTY_FOUND");
-  assert.equal(dutyResult.pharmacySlug, "pharmacy-a");
-  assert.equal(countDaysBetweenDates(parseIsoDateAtNoon("2026-11-09"), dutyResult.periodStartDate), 0);
+test("duty is whoever the roster says for that day, with both ends of the period included", () => {
+  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 9, 8, 0)).pharmacySlug, "pharmacy-a");
+  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 15, 23, 59)).pharmacySlug, "pharmacy-a");
+  const secondWeek = findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 16, 0, 5));
+  assert.equal(secondWeek.code, "SUCCESS_DUTY_FOUND");
+  assert.equal(secondWeek.pharmacySlug, "pharmacy-b");
+  assert.equal(secondWeek.periodEndDate.getDate(), 22);
 });
 
-test("rotation cycles: third week goes to the third pharmacy, fourth wraps back to the first", () => {
-  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROTATION, new Date(2026, 10, 25, 9, 0)).pharmacySlug, "pharmacy-c");
-  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROTATION, new Date(2026, 11, 2, 9, 0)).pharmacySlug, "pharmacy-a");
+test("the app never infers: a day the roster does not cover has no duty pharmacy", () => {
+  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 30, 9, 0)).code, "ERROR_NO_DUTY_FOR_DATE");
+  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 2, 9, 0)).code, "ERROR_NO_DUTY_FOR_DATE");
 });
 
-test("a date before the anchor still resolves (negative modulo)", () => {
-  const dutyResult = findPharmacyOnDutyForDate(SAMPLE_ROTATION, new Date(2026, 10, 5, 9, 0));
-  assert.equal(dutyResult.code, "SUCCESS_DUTY_FOUND");
-  assert.equal(dutyResult.pharmacySlug, "pharmacy-c");
+test("an unconfirmed roster, one without source or update date, or an old one is never shown as current", () => {
+  const today = new Date(2026, 10, 12, 9, 0);
+  assert.equal(findPharmacyOnDutyForDate(Object.assign({}, SAMPLE_ROSTER, { isConfirmed: false }), today).code, "ERROR_ROSTER_NOT_CONFIRMED");
+  assert.equal(findPharmacyOnDutyForDate(Object.assign({}, SAMPLE_ROSTER, { sourceLabel: " " }), today).code, "ERROR_ROSTER_WITHOUT_SOURCE");
+  assert.equal(findPharmacyOnDutyForDate(Object.assign({}, SAMPLE_ROSTER, { responsibleName: "" }), today).code, "ERROR_ROSTER_WITHOUT_SOURCE");
+  assert.equal(findPharmacyOnDutyForDate(Object.assign({}, SAMPLE_ROSTER, { updatedAtIso: "" }), today).code, "ERROR_ROSTER_WITHOUT_UPDATE_DATE");
+  const staleRoster = Object.assign({}, SAMPLE_ROSTER, { updatedAtIso: "2026-08-01" });
+  assert.equal(findPharmacyOnDutyForDate(staleRoster, today).code, "ERROR_ROSTER_TOO_OLD");
+  assert.equal(checkDutyRosterIsUsable(SAMPLE_ROSTER, today), "");
 });
 
-test("upcoming periods list starts on the current week and keeps the order", () => {
-  const listResult = listUpcomingDutyPeriods(SAMPLE_ROTATION, new Date(2026, 10, 10, 9, 0), 4);
+test("missing or broken rosters return error codes", () => {
+  assert.equal(findPharmacyOnDutyForDate(null, new Date()).code, "ERROR_MISSING_DUTY_ROSTER");
+  assert.equal(findPharmacyOnDutyForDate({ entries: [{ pharmacySlug: "a", startDate: "x", endDate: "y" }] }, new Date()).code, "ERROR_INVALID_DUTY_ROSTER");
+  assert.equal(findPharmacyOnDutyForDate({ entries: [{ pharmacySlug: "a", startDate: "2026-11-10", endDate: "2026-11-01" }] }, new Date()).code, "ERROR_INVALID_DUTY_ROSTER");
+});
+
+test("upcoming periods start with the current one, keep date order and stop where the roster ends", () => {
+  const listResult = listUpcomingDutyPeriods(SAMPLE_ROSTER, new Date(2026, 10, 12, 9, 0), 4);
   assert.equal(listResult.code, "SUCCESS_PERIODS_LISTED");
-  assert.deepEqual(listResult.periods.map((period) => period.pharmacySlug), ["pharmacy-a", "pharmacy-b", "pharmacy-c", "pharmacy-a"]);
+  assert.deepEqual(listResult.periods.map((period) => period.pharmacySlug), ["pharmacy-a", "pharmacy-b", "pharmacy-c"]);
+  assert.equal(listUpcomingDutyPeriods(SAMPLE_ROSTER, new Date(2026, 10, 12, 9, 0), 2).periods.length, 2);
+  assert.equal(listUpcomingDutyPeriods(SAMPLE_ROSTER, new Date(2026, 11, 20, 9, 0), 4).periods.length, 0);
 });
 
-test("missing rotation and empty list return error codes", () => {
-  assert.equal(findPharmacyOnDutyForDate(null, new Date()).code, "ERROR_MISSING_DUTY_ROTATION");
-  assert.equal(findPharmacyOnDutyForDate({ anchorMondayDate: "2026-11-09", periodDays: 7, pharmacySlugsInOrder: [] }, new Date()).code, "ERROR_EMPTY_PHARMACY_LIST");
+test("source line names the source, the date of the last update and who updated it", () => {
+  assert.equal(describeDutyRosterSource(SAMPLE_ROSTER), "Fonte: associação de farmácias. Atualizada em 8 de novembro por Maria.");
+  assert.equal(describeDutyRosterSource(null), "");
 });
 
-test("invalid anchor date returns an error code", () => {
-  const brokenRotation = { anchorMondayDate: "not-a-date", periodDays: 7, pharmacySlugsInOrder: ["pharmacy-a"] };
-  assert.equal(findPharmacyOnDutyForDate(brokenRotation, new Date()).code, "ERROR_INVALID_ANCHOR_DATE");
-});
-
-test("duty end-day label comes from the period end date, not a fixed weekday", () => {
-  const { buildDutyEndDayLabel } = require("../src/pharmacy_duty_logic.js");
-  assert.equal(buildDutyEndDayLabel(new Date(2026, 10, 15, 12, 0)), "De plantão até domingo"); // 2026-11-15 is a Sunday (getDay() === 0)
-  assert.equal(buildDutyEndDayLabel(new Date(2026, 10, 11, 12, 0)), "De plantão até quarta"); // 2026-11-11 is a Wednesday (getDay() === 3)
+test("duty end-day label and period label come from the dates", () => {
+  assert.equal(buildDutyEndDayLabel(new Date(2026, 10, 15, 12, 0)), "De plantão até domingo");
   assert.equal(buildDutyEndDayLabel(null), "De plantão");
-});
-
-test("upcoming duty periods cross a month boundary with correct dates", () => {
-  const listResult = listUpcomingDutyPeriods(SAMPLE_ROTATION, new Date(2026, 10, 25, 9, 0), 3); // 2026-11-25 is a Wednesday
-  assert.equal(listResult.code, "SUCCESS_PERIODS_LISTED");
-  const periodText = listResult.periods.map((period) => period.periodStartDate.getDate() + "/" + (period.periodStartDate.getMonth() + 1) +
-    "-" + period.periodEndDate.getDate() + "/" + (period.periodEndDate.getMonth() + 1));
-  assert.deepEqual(periodText, ["23/11-29/11", "30/11-6/12", "7/12-13/12"]);
-  assert.deepEqual(listResult.periods.map((period) => period.pharmacySlug), ["pharmacy-c", "pharmacy-a", "pharmacy-b"]);
+  assert.equal(formatDutyPeriodLabel(new Date(2026, 10, 9, 12), new Date(2026, 10, 15, 12)), "9 a 15 de novembro");
+  assert.equal(formatDutyPeriodLabel(new Date(2026, 10, 30, 12), new Date(2026, 11, 6, 12)), "30 de novembro a 6 de dezembro");
 });
