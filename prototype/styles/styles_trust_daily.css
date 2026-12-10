@@ -165,3 +165,10 @@ button.store-trust-fact:hover { background: var(--paper); }
 .retail-variations { font-size: var(--text-small); color: var(--ink-soft); }
 .retail-availability { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
 .retail-availability-sold_out { color: var(--ink-soft); }
+
+/* Selo do perfil e pedido para assumir (loja e #/gestor). */
+.profile-badge { margin: 12px 16px 0; font-size: var(--text-small); }
+.profile-badge summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; }
+.profile-badge summary::-webkit-details-marker { display: none; }
+.profile-badge-meaning { margin: 4px 0 8px; color: var(--ink-soft); }
+.profile-claim-button { margin: 0; min-height: 44px; width: 100%; }

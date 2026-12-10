@@ -52,7 +52,7 @@ function buildBusinessHeadHtml(business, openStatus) {
     '<div class="payment-chip-row">' + business.paymentMethods.map(function (paymentMethod) {
       return '<span class="payment-chip">' + escapeHtmlText(paymentMethod) + "</span>";
     }).join("") + "</div>" + buildStorePromiseSealHtml(business) + buildStoreShareButtonHtml(business)) +
-    buildOperatingNoticeHtml(openStatus, business);
+    buildOperatingNoticeHtml(openStatus, business) + buildProfileBadgeHtml(business);
 }
 
 /* Spec v1.1, seção 6: the page always says whether the hours were confirmed today, or are just the usual ones. */
@@ -220,6 +220,7 @@ function renderBusinessScreen(screenRootElement, businessSlug) {
   wireStoreShareButton(screenRootElement, business);
   wireStoreTrust(screenRootElement, business);
   wireCommunityReports(screenRootElement, business);
+  wireProfileClaim(screenRootElement, business);
   if (isServiceBusiness) { wireServicePage(screenRootElement, business); }
   if (isRetailBusiness) { wireRetailPage(screenRootElement, business); }
   wirePlanShowcases(screenRootElement, business);
