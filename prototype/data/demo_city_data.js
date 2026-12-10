@@ -14,6 +14,7 @@ var DEMO_CATEGORIES = [
   { categorySlug: "japonesa", categoryName: "Comida japonesa", categoryEmoji: "🍣", categoryKind: "food" },
   { categorySlug: "farmacias", categoryName: "Farmácias", categoryEmoji: "💊", categoryKind: "pharmacy" },
   { categorySlug: "beleza", categoryName: "Salão e beleza", categoryEmoji: "💇", categoryKind: "services" },
+  { categorySlug: "oficinas", categoryName: "Oficinas e consertos", categoryEmoji: "🔧", categoryKind: "services" },
   { categorySlug: "varejo", categoryName: "Roupas e utilidades", categoryEmoji: "🛍️", categoryKind: "retail" }
 ];
 

@@ -25,11 +25,11 @@ function makeReports() {
 
 test("every demo business has a verification state and the counts add up", () => {
   const overview = M.buildCityManagerOverview(ALL_BUSINESSES, DEMO_CATEGORIES, R.createEmptyCommunityReports(), M.createEmptyManagerDecisions());
-  assert.equal(overview.registeredCount, 9);
-  assert.equal(overview.statusCounts.not_claimed + overview.statusCounts.claimed + overview.statusCounts.documents_checked, 9);
+  assert.equal(overview.registeredCount, ALL_BUSINESSES.length);
+  assert.equal(overview.statusCounts.not_claimed + overview.statusCounts.claimed + overview.statusCounts.documents_checked, ALL_BUSINESSES.length);
   assert.equal(overview.checkedCount, overview.statusCounts.documents_checked);
   assert.ok(overview.statusCounts.not_claimed >= 1, "the demo shows at least one profile created by the platform and not claimed");
-  assert.equal(overview.withHoursCount, 9);
+  assert.equal(overview.withHoursCount, ALL_BUSINESSES.length);
   ALL_BUSINESSES.forEach((business) => assert.ok(M.VERIFICATION_STATUS_LABELS[business.verificationStatus], business.businessSlug));
 });
 
@@ -88,7 +88,7 @@ test("old decisions and log lines are dropped after the retention period", () =>
 test("categories with fewer than 2 shops are flagged as thin offer", () => {
   const overview = M.buildCityManagerOverview(ALL_BUSINESSES, DEMO_CATEGORIES, R.createEmptyCommunityReports(), M.createEmptyManagerDecisions());
   const thinSlugs = overview.thinCategories.map((row) => row.categorySlug).sort();
-  assert.deepEqual(thinSlugs, ["beleza", "comida-caseira", "japonesa", "lanchonetes", "sorveterias", "varejo"].sort());
+  assert.deepEqual(thinSlugs, ["beleza", "comida-caseira", "japonesa", "lanchonetes", "oficinas", "sorveterias", "varejo"].sort());
   assert.equal(overview.categoryRows.find((row) => row.categorySlug === "farmacias").isThin, false);
   const withEmptyCategory = M.buildCityManagerOverview([], [{ categorySlug: "oficina", categoryName: "Oficina", categoryEmoji: "🔧" }], null, null);
   assert.equal(withEmptyCategory.thinCategories[0].shopsCount, 0);

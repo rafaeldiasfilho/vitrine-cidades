@@ -56,7 +56,7 @@ function buildStoreColorStyle(business) {
 /* A shop card: a strip in its brand's colours (no more striped awning), its emoji, name and status. */
 function buildBusinessRowHtml(business) {
   var deliveryText = business.deliveryAvailable ? "entrega " + describeDeliveryFee(business.deliveryFeeCents).feeText : "só retirada";
-  if (Array.isArray(business.serviceSections)) { deliveryText = "horário pelo WhatsApp"; } /* service shop: no delivery, no pickup */
+  if (Array.isArray(business.serviceSections)) { deliveryText = describeServiceRequestKind(business).listLabel; } /* service shop: no delivery, no pickup */
   if (Array.isArray(business.catalogSections)) { deliveryText = "pergunte pelo WhatsApp"; } /* retail: no stock in real time, no delivery promise */
   return '<a class="storefront" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
     buildStoreBrandStripHtml(business) + '<span class="storefront-body">' +
