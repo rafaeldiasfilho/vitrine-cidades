@@ -120,3 +120,18 @@ button.store-trust-fact:hover { background: var(--paper); }
 .report-reasons { border: 0; padding: 0; margin: 12px 0 0; }
 .suggest-store { padding: 0 16px 24px; }
 .owner-subtitle { font-size: var(--text-small); margin: 12px 0 4px; color: var(--ink-soft); }
+
+/* Lojas de serviços e seletor de cidade. */
+.service-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--card); }
+.service-row + .service-row { border-top: 1px solid var(--line); }
+.service-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.service-row-name { font-weight: 700; font-family: var(--font-display); }
+.service-row-price { font-weight: 600; font-size: var(--text-small); }
+.service-price-quote { color: var(--ink-soft); }
+.service-request-button { flex: none; min-height: 44px; }
+.service-footer-note { margin-top: var(--space-4); }
+.service-message-preview { margin: var(--space-3) 0; white-space: pre-wrap; }
+.city-selector-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; margin: 0 0 var(--space-2); border: 1px solid var(--field-line); border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; }
+.city-option-list { list-style: none; margin: var(--space-3) 0; padding: 0; }
+.city-option { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 48px; padding: 8px 4px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.city-option-tag { font-size: var(--text-small); color: var(--ink-soft); font-weight: 600; }

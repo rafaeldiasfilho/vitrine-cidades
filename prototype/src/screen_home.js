@@ -91,6 +91,7 @@ function buildHighlightedBusinessesHtml() {
 function renderHomeScreen(screenRootElement) {
   screenRootElement.innerHTML =
     '<header class="home-awning">' +
+    buildCitySelectorButtonHtml() +
     '<h1 class="home-city-name">Vitrine de ' + escapeHtmlText(DEMO_CITY.cityName) + "</h1>" +
     '<div class="home-awning-subtitle">O comércio da cidade inteira na sua mão</div>' +
     '<a class="awning-merchant-link" href="#/seu-comercio">Tem um comércio? Veja sua loja aqui →</a></header>' +
@@ -111,4 +112,5 @@ function renderHomeScreen(screenRootElement) {
   var railElement = screenRootElement.querySelector(".open-now-rail");
   if (railElement) { attachClotheslineSway(railElement); }
   wireCityMoments(screenRootElement);
+  wireCitySelector(screenRootElement);
 }

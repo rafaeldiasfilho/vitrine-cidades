@@ -470,7 +470,7 @@ function buildShopWithoutDashboardHtml(business) {
     '<h1 class="screen-title">Painel do dono</h1></div>' +
     '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">📊</div>' +
     '<p class="owner-no-dashboard-title"><strong>' + escapeHtmlText(business.businessName) + "</strong> ainda não tem painel de pedidos.</p>" +
-    "<p>No protótipo, o painel é só para lanchonetes, doces, sorveterias e restaurantes. Farmácias ficam só como vitrine por enquanto.</p></div>" +
+    "<p>No protótipo, o painel é só para lanchonetes, doces, sorveterias e restaurantes. Farmácias e salões ficam só como vitrine por enquanto (salão recebe pedidos de horário direto no WhatsApp).</p></div>" +
     '<a class="primary-button empty-state-action" href="#/dono/' + encodeURIComponent(DEMO_FOOD_BUSINESSES[0].businessSlug) + '">Ver o painel de exemplo</a>';
 }
 

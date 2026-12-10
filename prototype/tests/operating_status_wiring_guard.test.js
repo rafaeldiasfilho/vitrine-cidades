@@ -29,6 +29,6 @@ test("a lista, a placa da porta e a página da loja usam o estado de confiança,
   assert.match(router, /openStatus\.operating = resolveOperatingState\(/);
   assert.match(router, /operating\.chipText/);
   assert.doesNotMatch(router, /chip-open">aberto</);
-  assert.match(readProjectFile("src/screen_business_page.js"), /buildOperatingNoticeHtml\(openStatus\)/);
+  assert.match(readProjectFile("src/screen_business_page.js"), /buildOperatingNoticeHtml\(openStatus, business\)/);
   assert.match(readProjectFile("src/business_hours_logic.js"), /confirmado hoje/);
 });
