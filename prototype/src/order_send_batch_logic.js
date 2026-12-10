@@ -18,8 +18,9 @@ function canBusinessReceiveAppOrders(business) {
 }
 
 /* batchInput: { cartState, businesses (array), acceptsNowBySlug ({ slug: { accepts, nextOpeningLabel } }),
-   customer ({ customerName, deliveryAddressLine, deliveryReferenceText, orderWhenText, orderNoteText }), storeChoices ({ slug: { deliveryMode,
-   paymentMethodName, changeForText } }), cityName }. A form error comes back with the store it belongs to (businessSlug). */
+   customer ({ customerName, deliveryAddressLine, deliveryReferenceText }), storeChoices ({ slug: { deliveryMode,
+   paymentMethodName, changeForText, orderWhenText, orderNoteText } }), cityName }. "Para quando?" and the note are per
+   store (bug 10/12: one note for the whole bag reached every store). A form error comes back with the store it belongs to (businessSlug). */
 function buildOrderSendBatch(batchInput) {
   var safeInput = batchInput || {};
   var cartGroups = sendBatchApi.groupCartItemsByBusiness(safeInput.cartState);
@@ -46,7 +47,7 @@ function buildOrderSendBatch(batchInput) {
       deliveryAddressLine: customer.deliveryAddressLine, deliveryReferenceText: customer.deliveryReferenceText,
       paymentMethodName: storeChoice.paymentMethodName || "",
       customerName: customer.customerName, deliveryFeeCents: business.deliveryFeeCents,
-      orderWhenText: customer.orderWhenText, orderNoteText: customer.orderNoteText, items: cartGroup.items
+      orderWhenText: storeChoice.orderWhenText || "", orderNoteText: storeChoice.orderNoteText || "", items: cartGroup.items
     };
     var messageResult = sendBatchApi.buildOrderWhatsappMessage(messageDetails);
     if (messageResult.code !== "SUCCESS_MESSAGE_BUILT") { return { code: messageResult.code, businessSlug: business.businessSlug }; }
@@ -60,7 +61,7 @@ function buildOrderSendBatch(batchInput) {
     var isDelivery = deliveryMode === "delivery";
     sendSteps.push({
       businessSlug: business.businessSlug, businessName: business.businessName, deliveryMode: deliveryMode,
-      paymentMethodName: storeChoice.paymentMethodName, changeForCents: changeResult.changeForCents, itemsTotalCents: cartGroup.subtotalCents, totalCents: messageResult.totalCents,
+      paymentMethodName: storeChoice.paymentMethodName, orderWhenText: messageDetails.orderWhenText, orderNoteText: messageDetails.orderNoteText, changeForCents: changeResult.changeForCents, itemsTotalCents: cartGroup.subtotalCents, totalCents: messageResult.totalCents,
       isFeeToAgree: isDelivery && !Number.isInteger(business.deliveryFeeCents),
       deliveryFeeCents: isDelivery && Number.isInteger(business.deliveryFeeCents) ? business.deliveryFeeCents : (isDelivery ? null : 0),
       messageText: messageResult.messageText, items: cartGroup.items.slice(), canUseApp: canBusinessReceiveAppOrders(business),

@@ -32,14 +32,15 @@ test("the menu panel and the dashboard share the owner tabs, and home links to t
   assert.match(readProjectFile("src/screen_home.js"), /href="#\/dono"/);
 });
 
-test("product clicks and generated orders are recorded for the dashboard, without customer data", () => {
+test("product clicks and delivered orders are recorded for the dashboard, without customer data", () => {
   const businessPageSource = readProjectFile("src/screen_business_page.js");
   const sheetStart = businessPageSource.indexOf("function openProductSheet(");
   assert.match(businessPageSource.slice(sheetStart, sheetStart + 200), /recordProductClickActivity\(business, menuProduct\)/);
-  const sendSource = readProjectFile("src/screen_order_send.js");
-  assert.match(sendSource, /if \(business\) \{ recordGeneratedOrderActivity\(business, findSendStep\(businessSlug\)\); \}/);
-  const recorderStart = sendSource.indexOf("function recordGeneratedOrderActivity");
-  const recorderSource = sendSource.slice(recorderStart, sendSource.indexOf("\n}\n", recorderStart));
+  /* 2026-12-10: an app order is recorded when the store marks it delivered, not when the customer sends it. */
+  const inboxSource = readProjectFile("src/screen_owner_inbox.js");
+  assert.match(inboxSource, /recordCompletedAppOrderActivity\(business, actionResult\.appOrder\)/);
+  const recorderStart = inboxSource.indexOf("function recordCompletedAppOrderActivity");
+  const recorderSource = inboxSource.slice(recorderStart, inboxSource.indexOf("\n}\n", recorderStart));
   assert.doesNotMatch(recorderSource, /checkout-name-input|checkout-address-input|customerName|deliveryAddressLine/);
 });
 

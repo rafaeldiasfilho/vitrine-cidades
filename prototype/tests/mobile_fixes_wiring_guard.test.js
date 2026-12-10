@@ -10,9 +10,12 @@ function readProjectFile(relativePath) { return fs.readFileSync(path.join(__dirn
 
 test("bug cart erased the form on quantity change: checkout fields are refilled from the draft and saved on input", () => {
   const checkoutSource = readProjectFile("src/screen_cart_checkout.js");
-  for (const draftKey of ["customerName", "deliveryAddressLine", "orderNoteText"]) {
+  for (const draftKey of ["customerName", "deliveryAddressLine", "deliveryReferenceText"]) {
     assert.match(checkoutSource, new RegExp("escapeHtmlText\\(CHECKOUT_DRAFT\\." + draftKey + "\\)"), draftKey);
   }
+  /* 2026-12-10: "Para quando?" and the note moved into each store card and are refilled from that store's choices. */
+  assert.match(checkoutSource, /escapeHtmlText\(storeChoice\.orderWhenText\)/);
+  assert.match(checkoutSource, /escapeHtmlText\(storeChoice\.orderNoteText\)/);
   assert.match(checkoutSource, /pickDraftPaymentMethod\(\{ paymentMethodName: savedChoice\.paymentMethodName \|\| "" \}, business\.paymentMethods\)/);
   assert.match(checkoutSource, /CHECKOUT_DRAFT = updateCheckoutDraft\(/);
   const indexSource = readProjectFile("index.html");
