@@ -11,9 +11,10 @@ const {
   isBatchInSyncWithCart
 } = require("../src/order_send_batch_logic.js");
 const {
-  buildAppOrderFromStep, applyAppOrderAction, listAppOrderActions, describeAppOrderForCustomer, validateStoredAppOrders,
+  buildAppOrderFromStep, applyAppOrderAction, listAppOrderActions, validateStoredAppOrders,
   upsertAppOrder, listInboxOrdersForBusiness, makeAppOrderCode, APP_ORDER_KEEP_MS
 } = require("../src/app_order_inbox_logic.js");
+const { describeAppOrderForCustomer } = require("../src/app_order_track_logic.js");
 
 const TREVO = { businessSlug: "trevo", businessName: "Lanchonete do Trevo", deliveryAvailable: true, pickupAvailable: true, deliveryFeeCents: 500, paymentMethods: ["Pix", "Dinheiro"] };
 const GELADINHO = { businessSlug: "geladinho", businessName: "Sorveteria Geladinho", deliveryAvailable: true, pickupAvailable: true, deliveryFeeCents: null, paymentMethods: ["Pix", "Dinheiro"] };
@@ -96,25 +97,23 @@ test("pharmacies take orders only by WhatsApp (no medicine list kept in an app i
   assert.equal(markBatchStepSent(pharmacyBatch, "farmacia", "app", NOW_MS, "ABCD").code, "ERROR_APP_NOT_AVAILABLE");
 });
 
-test("app order: built from a step, answered by the store, followed by the customer", () => {
+test("app order: built from a step, marked by the store step by step, followed by the customer", () => {
   const trevoStep = buildOrderSendBatch(batchInput()).batch.steps[0];
   const orderResult = buildAppOrderFromStep(trevoStep, { customerName: "Maria", deliveryAddressLine: "Rua XV, 210" }, NOW_MS, "K7Q2");
   assert.equal(orderResult.code, "SUCCESS_APP_ORDER_BUILT");
   let appOrder = orderResult.appOrder;
-  assert.equal(appOrder.status, "received");
+  assert.equal(appOrder.status, "sent");
   assert.equal(appOrder.items[0].detailText, "com Bacon");
   assert.equal(appOrder.items[0].totalCents, 2100);
   assert.equal(describeAppOrderForCustomer(appOrder).statusKind, "waiting");
-  assert.deepEqual(listAppOrderActions(appOrder).map((orderAction) => orderAction.actionLabel), ["Aceitar · 15 min", "Aceitar · 30 min", "Aceitar · 45 min", "Recusar"]);
+  assert.deepEqual(listAppOrderActions(appOrder).map((orderAction) => orderAction.actionName), ["receive", "cancel"]);
   assert.equal(applyAppOrderAction(appOrder, "dispatch", NOW_MS).code, "ERROR_ACTION_NOT_ALLOWED");
-  assert.equal(applyAppOrderAction(appOrder, "accept", NOW_MS, 20).code, "ERROR_ACTION_NOT_ALLOWED");
-  appOrder = applyAppOrderAction(appOrder, "accept", NOW_MS + 60000, 30).appOrder;
-  assert.match(describeAppOrderForCustomer(appOrder).detailText, /30 min/);
+  appOrder = applyAppOrderAction(applyAppOrderAction(appOrder, "receive", NOW_MS + 60000).appOrder, "prepare", NOW_MS + 90000).appOrder;
   appOrder = applyAppOrderAction(appOrder, "dispatch", NOW_MS + 120000).appOrder;
   assert.equal(appOrder.status, "on_the_way");
   assert.match(describeAppOrderForCustomer(appOrder).detailText, /Rua XV, 210/);
   appOrder = applyAppOrderAction(appOrder, "finish", NOW_MS + 180000).appOrder;
-  assert.equal(appOrder.status, "delivered");
+  assert.equal(appOrder.status, "completed");
   assert.deepEqual(listAppOrderActions(appOrder), []);
 });
 
@@ -122,15 +121,16 @@ test("app order for pickup says 'pronto para retirar' and keeps no address", () 
   const pickupStep = buildOrderSendBatch(batchInput({ storeChoices: { trevo: { deliveryMode: "pickup", paymentMethodName: "Pix" }, geladinho: { deliveryMode: "pickup", paymentMethodName: "Pix" } } })).batch.steps[0];
   let appOrder = buildAppOrderFromStep(pickupStep, { customerName: "Maria", deliveryAddressLine: "Rua XV, 210" }, NOW_MS, "K7Q2").appOrder;
   assert.equal(appOrder.deliveryAddressLine, "");
-  appOrder = applyAppOrderAction(applyAppOrderAction(appOrder, "accept", NOW_MS, 15).appOrder, "dispatch", NOW_MS).appOrder;
+  for (const actionName of ["receive", "prepare", "dispatch"]) { appOrder = applyAppOrderAction(appOrder, actionName, NOW_MS).appOrder; }
   assert.equal(appOrder.status, "ready_for_pickup");
   assert.equal(describeAppOrderForCustomer(appOrder).statusText, "Pronto para retirar");
 });
 
-test("refused order tells the customer to talk to the store", () => {
+test("cancelled order tells the customer to talk to the store", () => {
   const trevoStep = buildOrderSendBatch(batchInput()).batch.steps[0];
-  const appOrder = applyAppOrderAction(buildAppOrderFromStep(trevoStep, { customerName: "Maria", deliveryAddressLine: "Rua A" }, NOW_MS, "K7Q2").appOrder, "refuse", NOW_MS).appOrder;
+  const appOrder = applyAppOrderAction(buildAppOrderFromStep(trevoStep, { customerName: "Maria", deliveryAddressLine: "Rua A" }, NOW_MS, "K7Q2").appOrder, "cancel", NOW_MS).appOrder;
   assert.equal(describeAppOrderForCustomer(appOrder).statusKind, "refused");
+  assert.match(describeAppOrderForCustomer(appOrder).detailText, /Fale com a loja/);
 });
 
 test("stored app orders: broken entries and orders older than 2 days are dropped (name and address are not kept)", () => {
@@ -149,7 +149,7 @@ test("inbox: new orders first, finished ones apart, upsert replaces by code", ()
   const firstOrder = buildAppOrderFromStep(trevoStep, { customerName: "Ana", deliveryAddressLine: "Rua A" }, NOW_MS, "AAAA").appOrder;
   const secondOrder = buildAppOrderFromStep(trevoStep, { customerName: "Bia", deliveryAddressLine: "Rua B" }, NOW_MS + 1000, "BBBB").appOrder;
   let appOrders = upsertAppOrder(upsertAppOrder([], firstOrder).appOrders, secondOrder).appOrders;
-  appOrders = upsertAppOrder(appOrders, applyAppOrderAction(firstOrder, "refuse", NOW_MS + 2000).appOrder).appOrders;
+  appOrders = upsertAppOrder(appOrders, applyAppOrderAction(firstOrder, "cancel", NOW_MS + 2000).appOrder).appOrders;
   assert.equal(appOrders.length, 2);
   const inboxOrders = listInboxOrdersForBusiness(appOrders, "trevo");
   assert.deepEqual(inboxOrders.openOrders.map((appOrder) => appOrder.orderCode), ["BBBB"]);

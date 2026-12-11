@@ -55,18 +55,19 @@ const PATROL_SETUP_SCRIPTS = {
     startOrderSendBatch(batchResult.batch, customer);
   },
   appOrders: function () {
-    /* Dois pedidos pelo app no Trevo: um novo e um aceito (a caixa do dono e "Meus pedidos" mostram os dois). */
+    /* Três pedidos pelo app no Trevo: um novo, um em preparação e um entregue (a caixa do dono, "Meus pedidos" e a tela do pedido). */
     var trevo = findDemoBusinessBySlug("lanchonete-do-trevo-demo");
-    var customer = { customerName: "Ana", deliveryAddressLine: "Rua A, 10", orderWhenText: "agora", orderNoteText: "sem troco" };
-    ["ANAA", "ANAB"].forEach(function (orderCode, orderIndex) {
+    var customer = { customerName: "Ana", deliveryAddressLine: "Rua A, 10", deliveryReferenceText: "perto da praça" };
+    ["ANAA", "ANAB", "ANAC"].forEach(function (orderCode, orderIndex) {
       var cartState = addItemToCartState(createEmptyCartState(), trevo.businessSlug, trevo.menuSections[0].products[orderIndex], 1, [], "").cartState;
       var choices = {};
-      choices[trevo.businessSlug] = { deliveryMode: "delivery", paymentMethodName: trevo.paymentMethods[0] };
+      choices[trevo.businessSlug] = { deliveryMode: "delivery", paymentMethodName: trevo.paymentMethods[0], orderWhenText: "agora", orderNoteText: "sem cebola" };
       var accepts = {};
       accepts[trevo.businessSlug] = { accepts: true };
       var sendStep = buildOrderSendBatch({ cartState: cartState, businesses: [trevo], acceptsNowBySlug: accepts, customer: customer, storeChoices: choices, cityName: DEMO_CITY.cityName }).batch.steps[0];
       var appOrder = buildAppOrderFromStep(sendStep, customer, Date.now() - orderIndex * 60000, orderCode).appOrder;
-      if (orderIndex === 1) { appOrder = applyAppOrderAction(appOrder, "accept", Date.now(), 30).appOrder; }
+      var actionNames = [[], ["receive", "prepare"], ["receive", "prepare", "dispatch", "finish"]][orderIndex];
+      actionNames.forEach(function (actionName) { appOrder = applyAppOrderAction(appOrder, actionName, Date.now()).appOrder; });
       saveAppOrder(appOrder);
     });
   },

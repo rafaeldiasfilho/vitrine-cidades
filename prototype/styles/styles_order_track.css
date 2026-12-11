@@ -1,0 +1,39 @@
+/* Tracking one app order (#/pedido/<código>) and the per-store "Para quando?" (2026-12-10). The steps are what the
+   store marked by hand: a filled dot with its time, or an empty dot with "ainda não marcado". */
+
+.order-track-step.is-cancelled { border-top-color: var(--tag-rx-ink); color: var(--tag-rx-ink); }
+.my-order-open { display: flex; justify-content: center; width: 100%; margin: var(--space-2) 0 0; }
+
+.track-head { margin: 0 var(--space-4) var(--space-3); padding: var(--space-3) 14px; border-radius: var(--radius-card); background: var(--sun-soft); color: var(--ink); }
+.track-head[data-status-kind="accepted"], .track-head[data-status-kind="moving"], .track-head[data-status-kind="done"] { background: var(--chip-open-bg); }
+.track-head[data-status-kind="refused"] { background: var(--tag-rx-bg); }
+.track-store { margin: 0 0 4px; font-size: var(--text-meta); color: var(--ink-soft); }
+.track-store a { color: inherit; font-weight: 700; }
+.track-status { margin: 0 0 4px; font-family: var(--font-display); font-size: 24px; font-weight: 800; line-height: 1.15; }
+.track-detail { margin: 0; font-size: var(--text-body); }
+
+.track-timeline { list-style: none; margin: 0 var(--space-4) var(--space-3); padding: 0; }
+.track-step { position: relative; display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: var(--space-2); min-height: 44px; color: var(--ink-soft); }
+.track-step + .track-step::before { content: ""; position: absolute; left: 10px; top: -22px; height: 44px; width: 2px; background: var(--line); z-index: 0; }
+.track-step.is-reached + .track-step.is-reached::before { background: var(--wa-green); }
+.track-step-dot { position: relative; z-index: 1; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); box-sizing: border-box; }
+.track-step.is-reached { color: var(--ink); }
+.track-step.is-reached .track-step-dot { border-color: var(--wa-green); background: var(--wa-green); }
+.track-step.is-current .track-step-label { font-weight: 800; }
+.track-step.is-current .track-step-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--wa-green) 25%, transparent); }
+.track-step.is-cancelled .track-step-dot { border-color: var(--tag-rx-ink); background: var(--tag-rx-ink); box-shadow: none; }
+.track-step.is-cancelled { color: var(--tag-rx-ink); }
+.track-step-time { font-size: var(--text-small); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.track-step:not(.is-reached) .track-step-time { font-style: italic; }
+
+.track-handmade-note { margin: 0 var(--space-4) var(--space-3); padding: 10px 14px; border-left: 4px solid var(--line); font-size: var(--text-meta); color: var(--ink-soft); }
+.track-receipt .receipt-row span:last-child { text-align: right; }
+
+/* Store inbox: the optional cancel reasons */
+.inbox-cancel { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.inbox-cancel .ghost-button { width: 100%; margin: 0; min-height: 44px; text-align: left; justify-content: flex-start; }
+.inbox-cancel .link-button { align-self: center; min-height: 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .track-step.is-current .track-step-dot { transition: box-shadow 0.3s ease; }
+}
