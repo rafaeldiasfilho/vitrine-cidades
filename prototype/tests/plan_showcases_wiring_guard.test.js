@@ -72,7 +72,8 @@ test("index.html loads every script that exists, logic before the screens that u
 test("router and links reach the Planos screen", () => {
   assert.match(readProjectFile("src/app_router.js"), /routeName === "planos"(?: && !arePlanScreensArchived\(\))?\) \{ renderPlansScreen/);
   assert.match(readProjectFile("src/screen_home.js"), /href="#\/planos"/);
-  assert.match(readProjectFile("src/screen_plan_showcases.js"), /href="#\/planos"/);
+  /* 10/12: the store band links to its own plan, #/planos/<plano> (built in buildPlanDemoNote). */
+  assert.match(readProjectFile("src/screen_plan_showcases.js"), /href="' \+ planNote\.plansLinkHash/);
 });
 
 test("every JS animation in the showcases checks the reduced-motion preference", () => {

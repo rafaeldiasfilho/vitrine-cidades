@@ -35,7 +35,9 @@ function buildPlanCardHtml(planRow, planIndex, planRows) {
     (storesHtml ? '<p class="plan-option-lead">Veja numa loja de exemplo:</p>' + storesHtml : "") + "</div></div>";
 }
 
-function renderPlansScreen(screenRootElement) {
+function renderPlansScreen(screenRootElement, routeParam) {
+  /* #/planos/<plano> (the plan band on a demo store) opens that plan; plain #/planos keeps the last one chosen. */
+  if (MERCHANT_PLAN_ORDER.indexOf(routeParam) !== -1) { PLANS_SCREEN_SELECTED = routeParam; }
   var planRows = buildPlanComparison(MERCHANT_PLAN_PRODUCT_LIMITS);
   screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/" aria-label="Voltar">←</a>' +
     '<h1 class="screen-title">Planos para o seu comércio</h1></div>' +
@@ -44,7 +46,7 @@ function renderPlansScreen(screenRootElement) {
     planRows.map(function (planRow, planIndex) { return buildPlanCardHtml(planRow, planIndex, planRows); }).join("") + "</fieldset>" +
     '<p class="demo-footer-note">Farmácias ficam sem destaque, vídeo e story em qualquer plano (regra da Anvisa para propaganda de medicamentos). ' +
     "Preços ainda em definição; tudo aqui é demonstração com lojas fictícias.</p>" +
-    '<div style="text-align:center; margin:0 0 18px"><a class="ghost-button" href="#/aparencia">Testar em "Aparência": ver como plano</a></div>';
+    '<div class="plans-try-look"><a class="ghost-button" href="#/aparencia">Testar os efeitos de cada plano em "Aparência"</a></div>';
   screenRootElement.querySelectorAll('input[name="plan-choice"]').forEach(function (radioInput) {
     radioInput.addEventListener("change", function () {
       PLANS_SCREEN_SELECTED = radioInput.value;

@@ -87,6 +87,7 @@ if (typeof module !== "undefined" && module.exports) {
     resolveMerchantPlan: resolveMerchantPlan, listMerchantPlanFeatures: listMerchantPlanFeatures,
     isMerchantFeatureEnabled: isMerchantFeatureEnabled, countMerchantProducts: countMerchantProducts,
     checkMerchantProductLimit: checkMerchantProductLimit, buildMerchantPlanClassNames: buildMerchantPlanClassNames,
-    setMerchantPlanInBusiness: setMerchantPlanInBusiness, arePlanScreensArchived: arePlanScreensArchived
+    setMerchantPlanInBusiness: setMerchantPlanInBusiness, arePlanScreensArchived: arePlanScreensArchived,
+    isPharmacyBusiness: isPharmacyBusiness
   };
 }

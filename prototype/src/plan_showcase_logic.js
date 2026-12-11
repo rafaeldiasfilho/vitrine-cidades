@@ -4,7 +4,8 @@
 
 var merchantPlanApi = (typeof module !== "undefined" && module.exports) ? require("./merchant_plan_logic.js") : {
   MERCHANT_PLAN_ORDER: MERCHANT_PLAN_ORDER, MERCHANT_PLAN_LABELS: MERCHANT_PLAN_LABELS,
-  listMerchantPlanFeatures: listMerchantPlanFeatures, resolveMerchantPlan: resolveMerchantPlan, isMerchantFeatureEnabled: isMerchantFeatureEnabled
+  listMerchantPlanFeatures: listMerchantPlanFeatures, resolveMerchantPlan: resolveMerchantPlan, isMerchantFeatureEnabled: isMerchantFeatureEnabled,
+  isPharmacyBusiness: isPharmacyBusiness
 };
 
 /* Demo stores for each plan, shown on the "Planos" screen. All fictional. */
@@ -49,14 +50,18 @@ function buildPlanDemoNote(business) {
   var planLabel = merchantPlanApi.MERCHANT_PLAN_LABELS[planName];
   var nextPlan = merchantPlanApi.MERCHANT_PLAN_ORDER[merchantPlanApi.MERCHANT_PLAN_ORDER.indexOf(planName) + 1] || null;
   var upsellLabels = [];
-  if (nextPlan) {
+  /* Dona Lurdes 10/12: a pharmacy is a directory page with no products, so nothing above its plan is offered there. */
+  if (nextPlan && !merchantPlanApi.isPharmacyBusiness(business)) {
     var currentFeatures = merchantPlanApi.listMerchantPlanFeatures(planName);
     upsellLabels = merchantPlanApi.listMerchantPlanFeatures(nextPlan).filter(function (featureName) {
       if (currentFeatures.indexOf(featureName) !== -1) { return false; }
       return merchantPlanApi.isMerchantFeatureEnabled(Object.assign({}, business, { merchantPlan: nextPlan }), featureName);
     }).map(function (featureName) { return MERCHANT_FEATURE_LABELS[featureName] || featureName; });
   }
-  return { planName: planName, planLabel: planLabel, nextPlanLabel: nextPlan ? merchantPlanApi.MERCHANT_PLAN_LABELS[nextPlan] : null, upsellLabels: upsellLabels };
+  /* A profile nobody claimed has no owner who picked a plan, so it shows no plan band ("Não reivindicado" + "plano Grátis" contradicted). */
+  var isUnclaimed = Boolean(business) && business.verificationStatus === "not_claimed";
+  return { planName: planName, planLabel: planLabel, nextPlanLabel: nextPlan ? merchantPlanApi.MERCHANT_PLAN_LABELS[nextPlan] : null, upsellLabels: upsellLabels,
+    showBand: !isUnclaimed, plansLinkHash: "#/planos/" + planName };
 }
 
 /* Products the store marked for its showcase (the shelf and the story image). Sold-out ones are left out. */

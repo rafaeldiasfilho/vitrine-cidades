@@ -65,6 +65,7 @@
 
 /* "Planos" screen: radio list; the chosen plan opens its features and demo stores. */
 .plans-intro { margin: 0 var(--space-4) var(--space-3); }
+.plans-try-look { text-align: center; margin: 0 0 18px; }
 .plan-options { border: 0; margin: 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); }
 .plan-option { border: 2px solid var(--line); border-radius: var(--radius-card); background: var(--card); overflow: hidden; transition: border-color 200ms ease-out; }
 .plan-option.is-selected { border-color: var(--awning); }
