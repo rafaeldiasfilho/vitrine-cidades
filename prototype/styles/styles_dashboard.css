@@ -276,10 +276,17 @@
 .week-columns-summary, .month-columns-summary { margin: var(--space-2) 0 0; }
 
 /* ---- Pro: the period before, a light wider column behind each one ---- */
-.chart-bar-previous { fill: color-mix(in srgb, var(--ink-soft) 22%, var(--card)); }
+.chart-bar-previous { fill: color-mix(in srgb, var(--ink-soft) 34%, var(--card)); }
+/* Bug 10/12: on the dark card the previous-period mark almost disappeared. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chart-bar-previous { fill: color-mix(in srgb, var(--ink-soft) 55%, var(--card)); }
+  :root:not([data-theme="light"]) .chart-legend-swatch.is-previous { background: color-mix(in srgb, var(--ink-soft) 55%, var(--card)); }
+}
+:root[data-theme="dark"] .chart-bar-previous { fill: color-mix(in srgb, var(--ink-soft) 55%, var(--card)); }
+:root[data-theme="dark"] .chart-legend-swatch.is-previous { background: color-mix(in srgb, var(--ink-soft) 55%, var(--card)); }
 .chart-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-2) 0 0; font-size: 13px; color: var(--ink-soft); }
 .chart-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .chart-legend-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
 .chart-legend-swatch.is-current { background: var(--accent-text); }
-.chart-legend-swatch.is-previous { background: color-mix(in srgb, var(--ink-soft) 22%, var(--card)); }
+.chart-legend-swatch.is-previous { background: color-mix(in srgb, var(--ink-soft) 34%, var(--card)); }
 .chart-tooltip-previous { opacity: 0.8; }

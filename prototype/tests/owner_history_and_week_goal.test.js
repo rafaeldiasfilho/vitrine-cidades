@@ -132,3 +132,22 @@ test("tela: meta da semana para todos os planos, gráfico de 7 dias no Grátis, 
   assert.match(screen, /vitrine-demo-week-goal-v1/);
   assert.doesNotMatch(screen.replace("não são venda", ""), /\bvend(a|as|eu)\b/i);
 });
+
+/* Revisão da Dona Lurdes (10/12): bugs achados antes do merge. */
+test("regressão: no Pro, o período anterior volta semanas inteiras (quarta contra quarta, não contra segunda fechada)", () => {
+  const screen = readProjectFile("src/screen_owner_dashboard.js");
+  assert.match(screen, /function computePreviousPeriodOffsetDays\(periodDays\) \{ return Math\.ceil\(periodDays \/ 7\) \* 7; \}/);
+  assert.match(screen, /buildChartSeries\(history, computePreviousPeriodOffsetDays\(OWNER_DASHBOARD_PERIOD_DAYS\)\)/);
+  const history = dashboard.generateDemoSalesHistory(buildStore(), FRIDAY_EVENING, 120);
+  const current = dashboard.buildDailySalesSeries(history, 30, 1);
+  const previous = dashboard.buildDailySalesSeries(history, 30, 1 + Math.ceil(30 / 7) * 7);
+  current.forEach((dayPoint, index) => assert.equal(previous[index].weekdayLabel, dayPoint.weekdayLabel));
+});
+
+test("regressão: rótulo do eixo perto de 'ontem' some, a meta batida não passa de 100% e salvar devolve o foco", () => {
+  const screen = readProjectFile("src/screen_owner_dashboard.js");
+  assert.match(screen, /points\.length - 1 - pointIndex < labelEvery\)\)/);
+  assert.match(screen, /'<p class="goal-pace">' \+ Math\.min\(100, week\.progressPercent\)/);
+  assert.match(screen, /weekGoalTitle\.focus\(\)/);
+  assert.match(readProjectFile("styles/styles_dashboard.css"), /:root\[data-theme="dark"\] \.chart-bar-previous/);
+});

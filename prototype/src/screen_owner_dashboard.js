@@ -220,7 +220,7 @@ function buildWeekGoalHtml(business, history, referenceDate) {
     '<ol class="week-days">' + daysHtml + "</ol>" +
     '<div class="goal-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, week.progressPercent) + '" aria-label="Meta da semana: ' + week.progressPercent + '%">' +
     '<span class="goal-meter-fill' + (week.isGoalReached ? " is-reached" : "") + '" style="width:' + Math.min(100, week.progressPercent) + '%"></span></div>' +
-    '<p class="goal-pace">' + week.progressPercent + "%. " + escapeHtmlText(paceText) + "</p>" +
+    '<p class="goal-pace">' + Math.min(100, week.progressPercent) + "%. " + escapeHtmlText(paceText) + "</p>" +
     '<p class="week-goal-legend"><span class="week-legend-box" aria-hidden="true"></span>Dia cheio: chegou a ' + pluralOrders(dailyPace) + ", o ritmo da meta.</p>" +
     '<details class="goal-edit"><summary>' + (week.isGoalSet ? "Mudar a meta da semana" : "Definir a meta da semana (sugestão: " + pluralOrders(week.suggestedGoalOrders) + ")") + "</summary>" +
     '<form class="goal-form" id="owner-week-goal-form" novalidate><label class="field-label" for="owner-week-goal-input">Pedidos entregues na semana</label>' +
@@ -349,11 +349,15 @@ function buildChartSeries(history, extraOffsetDays) {
   return { unitLabel: "semana", points: weekPoints };
 }
 
+/* Bug 10/12 (Dona Lurdes): going back 30 days put a Wednesday against a closed Monday. The shift is rounded up to
+   whole weeks, so every column is compared with the same weekday. */
+function computePreviousPeriodOffsetDays(periodDays) { return Math.ceil(periodDays / 7) * 7; }
+
 /* Pro: the period right before, same length, laid behind each column so the owner sees "more or less than before". */
 function buildChartSeriesForAccess(history, access) {
   var chartSeries = buildChartSeries(history, 0);
   if (!access.comparePreviousPeriod) { return chartSeries; }
-  var previousSeries = buildChartSeries(history, OWNER_DASHBOARD_PERIOD_DAYS);
+  var previousSeries = buildChartSeries(history, computePreviousPeriodOffsetDays(OWNER_DASHBOARD_PERIOD_DAYS));
   if (previousSeries.points.length !== chartSeries.points.length) { return chartSeries; }
   chartSeries.previousPoints = previousSeries.points;
   return chartSeries;
@@ -373,7 +377,7 @@ function buildSalesChartTableHtml(chartSeries) {
 function buildChartLegendHtml(chartSeries) {
   if (!chartSeries.previousPoints) { return ""; }
   return '<p class="chart-legend"><span class="chart-legend-item"><span class="chart-legend-swatch is-current" aria-hidden="true"></span>Este período</span>' +
-    '<span class="chart-legend-item"><span class="chart-legend-swatch is-previous" aria-hidden="true"></span>' + OWNER_DASHBOARD_PERIOD_DAYS + " dias antes</span></p>";
+    '<span class="chart-legend-item"><span class="chart-legend-swatch is-previous" aria-hidden="true"></span>' + computePreviousPeriodOffsetDays(OWNER_DASHBOARD_PERIOD_DAYS) + " dias antes, mesmo dia da semana</span></p>";
 }
 
 function drawSalesChart(chartElement, chartSeries) {
@@ -419,7 +423,8 @@ function drawSalesChart(chartElement, chartSeries) {
   var labelEvery = Math.ceil(points.length / 5);
   var xLabelsHtml = points.map(function (point, pointIndex) {
     var isLast = pointIndex === points.length - 1;
-    if (!isLast && (pointIndex % labelEvery !== 0 || points.length - 1 - pointIndex < labelEvery / 2)) { return ""; }
+    /* Bug 10/12: with 30 days, "4 dez" sat on top of "ontem"; a label too close to the last one is left out. */
+    if (!isLast && (pointIndex % labelEvery !== 0 || points.length - 1 - pointIndex < labelEvery)) { return ""; }
     var labelX = plotLeft + pointIndex * slotWidth + slotWidth / 2;
     return '<text class="chart-tick" x="' + labelX + '" y="' + (chartHeight - 6) + '" text-anchor="' + (isLast ? "end" : "middle") + '">' +
       (isLast && chartSeries.unitLabel === "dia" ? "ontem" : escapeHtmlText(point.label)) + "</text>";
@@ -803,6 +808,8 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
       }
       saveOwnerWeekGoal(business.businessSlug, weekParse.goalOrders);
       renderOwnerDashboardScreen(screenRootElement, business.businessSlug, true);
+      var weekGoalTitle = document.getElementById("owner-week-goal-title");
+      if (weekGoalTitle) { weekGoalTitle.setAttribute("tabindex", "-1"); weekGoalTitle.focus(); } /* keyboard users stay on the card they just saved */
       showToastMessage("Meta da semana salva: " + pluralOrders(weekParse.goalOrders) + ".");
     });
   }

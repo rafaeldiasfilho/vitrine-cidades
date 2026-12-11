@@ -418,7 +418,7 @@ var OWNER_METRIC_DEFINITIONS = [
     originEvent: "Você marca o pedido como entregue.", limitation: "Hoje não entra porque o dia ainda não acabou; ele fica na fita de hoje." },
   { metricKey: "weekGoal", needs: "base", metricName: "Meta da semana", definition: "Quantos pedidos entregues você quer de segunda a domingo, e quantos já foram.",
     originEvent: "Você marca o pedido como entregue; a meta é você quem escreve.", limitation: "Sem meta escrita, a sugestão é a média das 4 últimas semanas mais 10%. Conta pedidos, não dinheiro." },
-  { metricKey: "previousPeriod", needs: "reports", metricName: "Período anterior no gráfico", definition: "A marca clara atrás de cada coluna é o mesmo dia (ou semana) do período logo antes.",
+  { metricKey: "previousPeriod", needs: "reports", metricName: "Período anterior no gráfico", definition: "A marca clara atrás de cada coluna é o mesmo dia da semana (ou a mesma semana) no período logo antes.",
     originEvent: "Os mesmos pedidos entregues, só que do período anterior.", limitation: "Feriado, chuva ou loja fechada num dos dois períodos mudam a comparação." },
   { metricKey: "monthlyHistory", needs: "reports", metricName: "Pedidos entregues por mês", definition: "Valor dos pedidos entregues em cada mês dos últimos 12, e a diferença para o mês anterior.",
     originEvent: "Você marca o pedido como entregue.", limitation: "O mês atual ainda não fechou e não é comparado. Não é dinheiro recebido pelo app." }
