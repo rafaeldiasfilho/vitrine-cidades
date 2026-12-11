@@ -51,7 +51,8 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
     /Revisar e enviar \(2 lojas\)/.test(await page.locator("#generate-order-button").innerText()));
   await page.fill("#checkout-name-input", "Ana");
   await page.fill("#checkout-address-input", "Rua A, 10");
-  await page.fill("#checkout-when-input", "agora");
+  await page.fill("#checkout-when-input-sorveteria-geladinho-demo", "agora");
+  await page.fill("#checkout-note-input-lanchonete-do-trevo-demo", "sem cebola");
   await page.click("#generate-order-button");
   check("sem pagamento, o erro aparece na loja certa", (await page.evaluate(() => document.activeElement && document.activeElement.id)) === "checkout-payment-select-lanchonete-do-trevo-demo");
   await page.selectOption("#checkout-payment-select-lanchonete-do-trevo-demo", { index: 1 });
@@ -74,18 +75,37 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   const messageText = await page.evaluate(() => (typeof LAST_GENERATED_ORDER === "object" && LAST_GENERATED_ORDER ? LAST_GENERATED_ORDER.messageText : ""));
   check("mensagem de WhatsApp só da sorveteria, com nome e 'para quando'", /Nome: Ana/.test(messageText) && /Casquinha/.test(messageText) &&
     !/X-salada/.test(messageText) && /Para quando: agora/.test(messageText));
+  check("observação do Trevo não vai para a sorveteria", !/sem cebola/.test(messageText));
   await page.click("#mark-sent-button");
   await page.waitForFunction(() => location.hash === "#/enviar", null, { timeout: 3000 }).catch(() => {});
   check("as duas lojas enviadas e a sacola vazia", /2 de 2/.test(await page.locator(".send-progress-text").innerText()) && await page.evaluate(() => CURRENT_CART_STATE.items.length === 0));
 
   await page.goto(indexUrl + "#/dono/lanchonete-do-trevo-demo");
   await page.waitForSelector("#owner-inbox");
-  check("painel do dono recebe o pedido pelo app", await page.locator('#owner-inbox .inbox-order[data-status="received"]').count() === 1);
-  await page.locator('#owner-inbox [data-inbox-action="accept"][data-ready-minutes="30"]').click();
-  check("aceitar muda o pedido para aceito", await page.locator('#owner-inbox .inbox-order[data-status="accepted"]').count() === 1);
+  check("painel do dono recebe o pedido pelo app", await page.locator('#owner-inbox .inbox-order[data-status="sent"]').count() === 1);
+  check("caixa do dono mostra a observação só do Trevo", /sem cebola/.test(await page.locator("#owner-inbox .inbox-order").first().innerText()));
+  check("pedido enviado ainda não conta no painel", await page.locator(".cash-tape .test-tag").count() === 0);
+  await page.locator('#owner-inbox [data-inbox-action="receive"]').click();
+  check("'Recebi o pedido' muda para recebido", await page.locator('#owner-inbox .inbox-order[data-status="received"]').count() === 1);
   await page.goto(indexUrl + "#/meus-pedidos");
   await page.waitForSelector(".my-order");
-  check("cliente vê 'Aceito' em Meus pedidos", /Aceito/.test(await page.locator(".my-order").first().innerText()));
+  check("cliente vê 'Recebido pela loja' em Meus pedidos", /Recebido pela loja/.test(await page.locator(".my-order").first().innerText()));
+  await page.click(".my-order-open");
+  await page.waitForSelector(".track-timeline");
+  check("tela do pedido mostra os passos com a hora que a loja marcou", await page.locator(".track-step.is-reached").count() === 2 &&
+    /ainda não marcado/.test(await page.locator(".track-timeline").innerText()));
+  check("tela do pedido não promete prazo", !/\d+\s*min|fica pronto em/i.test(await page.locator("#screen-root").innerText()));
+
+  await page.goto(indexUrl + "#/dono/lanchonete-do-trevo-demo");
+  await page.waitForSelector("#owner-inbox");
+  for (const actionName of ["prepare", "dispatch", "finish"]) { await page.locator('#owner-inbox [data-inbox-action="' + actionName + '"]').click(); }
+  check("dono marca até 'Entregue'", await page.locator('#owner-inbox .inbox-order[data-status="completed"]').count() === 1);
+  await page.goto(indexUrl + "#/pedido/" + await page.evaluate(() => loadAppOrders()[0].orderCode));
+  await page.waitForSelector("#track-reorder-button");
+  await page.click("#track-reorder-button");
+  await page.waitForFunction(() => location.hash === "#/carrinho", null, { timeout: 3000 }).catch(() => {});
+  check("'Pedir de novo' volta os itens para a sacola sem enviar", await page.evaluate(() => CURRENT_CART_STATE.items.some((cartItem) => cartItem.businessSlug === "lanchonete-do-trevo-demo")) &&
+    await page.evaluate(() => loadAppOrders().length === 1));
 
   await page.goto(indexUrl + "#/dono/lanchonete-do-trevo-demo");
   await page.waitForSelector(".cash-tape");

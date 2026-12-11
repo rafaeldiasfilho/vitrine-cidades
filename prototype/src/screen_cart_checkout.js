@@ -5,10 +5,11 @@
 
 /* In memory only (gone on reload): what was typed survives quantity changes and leaving the bag. */
 var CHECKOUT_DRAFT = createCheckoutDraftFromDevice(); /* filled only if the customer chose to keep their data on this device */
-var CHECKOUT_STORE_CHOICES = {}; /* { businessSlug: { deliveryMode, paymentMethodName, changeForText } } */
+/* { businessSlug: { deliveryMode, paymentMethodName, changeForText, orderWhenText, orderNoteText } }: "Para quando?" and the
+   note are per store (bug 10/12: one note for the whole bag went to every store). */
+var CHECKOUT_STORE_CHOICES = {};
 var CHECKOUT_DRAFT_KEYS_BY_FIELD_ID = {
-  "checkout-name-input": "customerName", "checkout-address-input": "deliveryAddressLine", "checkout-reference-input": "deliveryReferenceText",
-  "checkout-when-input": "orderWhenText", "checkout-note-input": "orderNoteText"
+  "checkout-name-input": "customerName", "checkout-address-input": "deliveryAddressLine", "checkout-reference-input": "deliveryReferenceText"
 };
 var ORDER_AVAILABILITY_TIMER_ID = null;
 
@@ -42,7 +43,9 @@ function readStoreChoice(business) {
   var savedChoice = CHECKOUT_STORE_CHOICES[business.businessSlug] || {};
   var resolvedMode = resolveDeliveryModeForBusiness(savedChoice.deliveryMode || "delivery", business).deliveryMode || "pickup";
   var savedPayment = pickDraftPaymentMethod({ paymentMethodName: savedChoice.paymentMethodName || "" }, business.paymentMethods);
-  return { deliveryMode: resolvedMode, paymentMethodName: savedPayment, changeForText: typeof savedChoice.changeForText === "string" ? savedChoice.changeForText : "" };
+  var readText = function (choiceKey) { return typeof savedChoice[choiceKey] === "string" ? savedChoice[choiceKey] : ""; };
+  return { deliveryMode: resolvedMode, paymentMethodName: savedPayment, changeForText: readText("changeForText"),
+    orderWhenText: readText("orderWhenText").trim(), orderNoteText: readText("orderNoteText").trim() };
 }
 
 function updateStoreChoice(businessSlug, choiceKey, choiceValue) {
@@ -121,7 +124,20 @@ function buildStoreOptionsHtml(cartEntry) {
     '<div class="field-error-text" id="error-payment-' + businessSlug + '" role="alert"></div></div>' +
     buildStorePaymentExtrasHtml(business, storeChoice) +
     (earliestOrder.earliestDateText ? '<p class="field-hint-text">Encomenda: fica pronta a partir de ' + escapeHtmlText(earliestOrder.earliestDateText) +
-      " (" + earliestOrder.noticeDays + " dias de antecedência). Diga o dia em “Para quando?”.</p>" : "") + "</div>";
+      " (" + earliestOrder.noticeDays + " dias de antecedência). Diga o dia em “Para quando?”.</p>" : "") +
+    buildStoreWhenAndNoteHtml(cartEntry, storeChoice) + "</div>";
+}
+
+/* Only this store reads these two: the sorveteria never gets the lanchonete's "sem cebola". */
+function buildStoreWhenAndNoteHtml(cartEntry, storeChoice) {
+  var slug = escapeHtmlText(cartEntry.business.businessSlug);
+  var hasOrderOnlyItem = cartEntry.cartGroup.items.some(function (cartItem) { return Boolean(cartItem.orderOnlyMinDays); });
+  return '<div class="field-group"><label class="field-label" for="checkout-when-input-' + slug + '">Para quando?</label>' +
+    '<input id="checkout-when-input-' + slug + '" class="field-input" data-store-when="' + slug + '" placeholder="' + (hasOrderOnlyItem ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") +
+    '" autocomplete="off" enterkeyhint="next" maxlength="80" value="' + escapeHtmlText(storeChoice.orderWhenText) + '"></div>' +
+    '<div class="field-group"><label class="field-label" for="checkout-note-input-' + slug + '">Observação para ' + escapeHtmlText(cartEntry.business.businessName) + "</label>" +
+    '<input id="checkout-note-input-' + slug + '" class="field-input" data-store-note="' + slug + '" placeholder="Opcional" autocomplete="off" enterkeyhint="done" maxlength="160" value="' +
+    escapeHtmlText(storeChoice.orderNoteText) + '"></div>';
 }
 
 function buildStoreTotalsHtml(cartEntry) {
@@ -145,11 +161,6 @@ function buildCartStoreCardHtml(cartEntry) {
     buildStoreOptionsHtml(cartEntry) + buildStoreTotalsHtml(cartEntry) + "</section>";
 }
 
-/* Made-to-order items (bolos etc.) need a date: the placeholder asks for one. */
-function cartHasOrderOnlyItem() {
-  return CURRENT_CART_STATE.items.some(function (cartItem) { return Boolean(cartItem.orderOnlyMinDays); });
-}
-
 function anyStoreUsesDelivery(cartEntries) {
   return cartEntries.some(function (cartEntry) { return readStoreChoice(cartEntry.business).deliveryMode === "delivery"; });
 }
@@ -166,10 +177,6 @@ function buildCustomerFieldsHtml(cartEntries) {
     '<div class="field-error-text" id="error-delivery-address" role="alert"></div>' +
     '<label class="field-label" for="checkout-reference-input">Ponto de referência <span class="muted-text">(sem CEP, para o entregador achar)</span></label>' +
     '<input id="checkout-reference-input" class="field-input" placeholder="Ex.: perto da praça, casa de muro verde" autocomplete="off" enterkeyhint="next" maxlength="120" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryReferenceText) + '"></div>' +
-    '<div class="field-group"><label class="field-label" for="checkout-when-input">Para quando?</label>' +
-    '<input id="checkout-when-input" class="field-input" placeholder="' + (cartHasOrderOnlyItem() ? "Ex.: sábado às 15h" : "Opcional: o quanto antes") + '" autocomplete="off" enterkeyhint="next" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderWhenText) + '"></div>' +
-    '<div class="field-group"><label class="field-label" for="checkout-note-input">Observações do pedido</label>' +
-    '<input id="checkout-note-input" class="field-input" placeholder="Opcional" autocomplete="off" enterkeyhint="done" value="' + escapeHtmlText(CHECKOUT_DRAFT.orderNoteText) + '"></div>' +
     '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(joinNamesInPortuguese(receiverNames), appStoresCount > 0)) + "</p>" +
     buildRememberDataHtml();
 }
@@ -302,8 +309,10 @@ function renderCartScreen(screenRootElement) {
       refreshStorePaymentExtras(screenRootElement, findDemoBusinessBySlug(businessSlug));
     });
   });
-  screenRootElement.querySelectorAll("[data-store-change]").forEach(function (changeInput) {
-    changeInput.addEventListener("input", function () { updateStoreChoice(changeInput.getAttribute("data-store-change"), "changeForText", changeInput.value); });
+  [["data-store-change", "changeForText"], ["data-store-when", "orderWhenText"], ["data-store-note", "orderNoteText"]].forEach(function (fieldPair) {
+    screenRootElement.querySelectorAll("[" + fieldPair[0] + "]").forEach(function (storeInput) {
+      storeInput.addEventListener("input", function () { updateStoreChoice(storeInput.getAttribute(fieldPair[0]), fieldPair[1], storeInput.value); });
+    });
   });
   screenRootElement.addEventListener("click", function (clickEvent) {
     var copyButton = clickEvent.target.closest ? clickEvent.target.closest("[data-copy-pix]") : null;
@@ -366,9 +375,7 @@ function readCheckoutCustomer() {
   return {
     customerName: document.getElementById("checkout-name-input").value,
     deliveryAddressLine: document.getElementById("checkout-address-input").value,
-    deliveryReferenceText: document.getElementById("checkout-reference-input").value.trim(),
-    orderWhenText: document.getElementById("checkout-when-input").value.trim(),
-    orderNoteText: document.getElementById("checkout-note-input").value.trim()
+    deliveryReferenceText: document.getElementById("checkout-reference-input").value.trim()
   };
 }
 

@@ -1,7 +1,7 @@
 "use strict";
 /* Send screen (#/enviar): one order per store, one store at a time ("2 de 2"). The app inbox is the way the app
    suggests; WhatsApp stays as the other way (and the only one for pharmacies). A store leaves the bag once its order
-   went. Also the customer's "Meus pedidos" (#/meus-pedidos), which follows the status of orders placed by the app. */
+   went. "Meus pedidos" and the tracking screen are in screen_order_track.js. */
 
 /* In memory only: the batch holds name and address, so a reload drops it (the bag itself stays). */
 var ORDER_SEND_BATCH = null;
@@ -17,23 +17,13 @@ function findSendStep(businessSlug) {
   return ORDER_SEND_BATCH.steps.find(function (sendStep) { return sendStep.businessSlug === businessSlug; }) || null;
 }
 
-/* The owner dashboard shows each order as "seu teste": products, total, delivery and payment only (no name or address). */
-function recordGeneratedOrderActivity(business, sendStep) {
-  var eventResult = buildOrderActivityEvent(business, sendStep.items.map(function (cartItem) {
-    return { productSlug: cartItem.productSlug, productName: cartItem.productName, quantity: cartItem.quantity,
-      unitPriceCents: Math.round(calculateItemTotalCents(cartItem) / cartItem.quantity) };
-  }), sendStep.deliveryMode, sendStep.paymentMethodName, sendStep.totalCents, new Date());
-  if (eventResult.code === "SUCCESS_EVENT_BUILT") { recordMerchantActivityEvent(eventResult.activityEvent); }
-}
-
-/* Marks the store as sent, takes its items out of the bag and records the test order (first send only). */
+/* Marks the store as sent and takes its items out of the bag (first send only). Sending is not a sale: the owner
+   dashboard counts the order only when the store marks it delivered (screen_owner_inbox.js; bug 10/12). */
 function completeSendStep(businessSlug, channel, appOrderCode) {
   var markResult = markBatchStepSent(ORDER_SEND_BATCH, businessSlug, channel, Date.now(), appOrderCode);
   if (markResult.code !== "SUCCESS_STEP_SENT" && markResult.code !== "SUCCESS_STEP_RESENT") { return markResult.code; }
   ORDER_SEND_BATCH = markResult.batch;
   if (markResult.code === "SUCCESS_STEP_SENT") {
-    var business = findDemoBusinessBySlug(businessSlug);
-    if (business) { recordGeneratedOrderActivity(business, findSendStep(businessSlug)); }
     var removeResult = removeBusinessFromCartState(CURRENT_CART_STATE, businessSlug);
     if (removeResult.code === "SUCCESS_BUSINESS_REMOVED") { replaceCurrentCartState(removeResult.cartState); }
   }
@@ -101,7 +91,8 @@ function buildSentStepHtml(sendStep, stepNumber, totalCount) {
     var appOrder = findAppOrderByCode(sendStep.appOrderId);
     var customerStatus = describeAppOrderForCustomer(appOrder);
     footerHtml = '<div class="send-step-head"><span class="send-chip send-chip-done">✓ Enviado pelo app</span><span class="receipt-code">Pedido ' + escapeHtmlText(sendStep.appOrderId) + "</span></div>" +
-      (appOrder ? '<p class="send-step-status" data-status-kind="' + customerStatus.statusKind + '"><strong>' + escapeHtmlText(customerStatus.statusText) + "</strong> " + escapeHtmlText(customerStatus.detailText) + "</p>" : "");
+      (appOrder ? '<p class="send-step-status" data-status-kind="' + customerStatus.statusKind + '"><strong>' + escapeHtmlText(customerStatus.statusText) + "</strong> " + escapeHtmlText(customerStatus.detailText) + "</p>" +
+        '<a class="ghost-button send-step-again" href="#/pedido/' + escapeHtmlText(appOrder.orderCode) + '">Acompanhar este pedido</a>' : "");
   } else {
     footerHtml = '<div class="send-step-head"><span class="send-chip send-chip-done">✓ Enviado no WhatsApp</span><span class="receipt-code">às ' + formatSendClock(sendStep.sentAtMs) + "</span></div>" +
       '<a class="ghost-button send-step-again" href="#/pedido-gerado/' + businessSlug + '">Ver a mensagem ou enviar de novo</a>';
@@ -215,10 +206,10 @@ function renderOrderSendScreen(screenRootElement) {
     '<span style="width:' + Math.round(100 * progress.sentCount / Math.max(1, progress.totalCount)) + '%"></span></div></div>' +
     doneHtml + '<div class="receipt-printer" aria-hidden="true"><span class="receipt-printer-slot"></span></div>' +
     '<ol class="send-steps receipt-stack' + (isFirstPrint ? " is-printing" : "") + '">' + stepsHtml + "</ol>" + buildHeldStoresHtml(ORDER_SEND_BATCH.heldStores) +
-    (progress.isComplete ? "" : '<p class="send-hint">Pelo app, você acompanha aqui se a loja aceitou e quando sai. Pelo WhatsApp, a conversa segue lá. A sacola só esvazia das lojas que já receberam.</p>') +
+    (progress.isComplete ? "" : '<p class="send-hint">Pelo app, você acompanha cada passo que a loja marcar. Pelo WhatsApp, a conversa segue lá. A sacola só esvazia das lojas que já receberam.</p>') +
     '<div class="send-actions">' + (hasAppOrders ? '<a class="' + (progress.isComplete ? "primary-button" : "ghost-button") + '" href="#/meus-pedidos">Acompanhar meus pedidos</a>' : "") +
     (progress.isComplete ? '<a class="ghost-button" href="#/" id="send-new-order-link">Começar outro pedido</a>' : "") + "</div>" +
-    '<div class="demo-footer-note">Demonstração: o pedido pelo app chega no Painel do dono de cada loja, neste mesmo aparelho. Abra em outra aba para aceitar e ver o status mudar aqui.</div>';
+    '<div class="demo-footer-note">Demonstração: o pedido pelo app chega no Painel do dono de cada loja, neste mesmo aparelho. Abra em outra aba para marcar os passos e ver o status mudar aqui.</div>';
 
   screenRootElement.querySelectorAll("[data-send-app]").forEach(function (sendButton) {
     sendButton.addEventListener("click", function () { handleSendByAppClick(screenRootElement, sendButton); });
@@ -226,51 +217,4 @@ function renderOrderSendScreen(screenRootElement) {
   var newOrderLink = document.getElementById("send-new-order-link");
   if (newOrderLink) { newOrderLink.addEventListener("click", resetCheckoutAfterSending); }
   watchAppOrdersFromOtherTabs(function () { if (document.body.contains(screenRootElement)) { renderOrderSendScreen(screenRootElement); } });
-}
-
-/* ---------- Meus pedidos ---------- */
-
-var APP_ORDER_TRACK_STEPS = [
-  { stepKey: "received", stepLabel: "Enviado" }, { stepKey: "accepted", stepLabel: "Aceito" },
-  { stepKey: "moving", stepLabel: "A caminho / pronto" }, { stepKey: "delivered", stepLabel: "Entregue" }
-];
-
-function readTrackStepIndex(appOrder) {
-  var indexByStatus = { received: 0, accepted: 1, on_the_way: 2, ready_for_pickup: 2, delivered: 3 };
-  return appOrder.status in indexByStatus ? indexByStatus[appOrder.status] : -1;
-}
-
-function buildAppOrderTrackHtml(appOrder) {
-  var currentIndex = readTrackStepIndex(appOrder);
-  if (currentIndex < 0) { return ""; }
-  return '<ol class="order-track" aria-label="Andamento">' + APP_ORDER_TRACK_STEPS.map(function (trackStep, stepIndex) {
-    var stepLabel = stepIndex === 2 ? (appOrder.deliveryMode === "delivery" ? "A caminho" : "Pronto") : (stepIndex === 3 && appOrder.deliveryMode !== "delivery" ? "Retirado" : trackStep.stepLabel);
-    return '<li class="order-track-step' + (stepIndex <= currentIndex ? " is-reached" : "") + '"' + (stepIndex === currentIndex ? ' aria-current="step"' : "") + ">" + escapeHtmlText(stepLabel) + "</li>";
-  }).join("") + "</ol>";
-}
-
-function buildCustomerOrderCardHtml(appOrder) {
-  var customerStatus = describeAppOrderForCustomer(appOrder);
-  var itemsText = appOrder.items.map(function (orderItem) { return orderItem.quantity + "× " + orderItem.productName; }).join(", ");
-  return '<li class="my-order" data-status-kind="' + customerStatus.statusKind + '"><div class="send-step-head"><h2 class="send-step-title">' + escapeHtmlText(appOrder.businessName) + "</h2>" +
-    '<span class="send-chip my-order-chip">' + escapeHtmlText(customerStatus.statusText) + "</span></div>" +
-    '<p class="send-step-meta">Pedido ' + escapeHtmlText(appOrder.orderCode) + " · " + formatSendClock(appOrder.placedAtMs) + " · " +
-    formatPriceCentsAsBRL(appOrder.totalCents) + (appOrder.isFeeToAgree ? " + entrega" : "") + "</p>" +
-    '<p class="my-order-items">' + escapeHtmlText(itemsText) + "</p>" + buildAppOrderTrackHtml(appOrder) +
-    '<p class="send-step-status" data-status-kind="' + customerStatus.statusKind + '">' + escapeHtmlText(customerStatus.detailText) + "</p>" +
-    '<a class="link-button my-order-owner-link" href="#/dono/' + escapeHtmlText(appOrder.businessSlug) + '">Ver como a loja recebe (demonstração)</a></li>';
-}
-
-function renderMyOrdersScreen(screenRootElement) {
-  var appOrders = loadAppOrders().slice().sort(function (firstOrder, secondOrder) { return secondOrder.placedAtMs - firstOrder.placedAtMs; });
-  var headerHtml = '<div class="screen-header"><a class="back-button" href="#/" aria-label="Voltar">←</a><h1 class="screen-title">Meus pedidos</h1></div>';
-  if (appOrders.length === 0) {
-    screenRootElement.innerHTML = headerHtml + '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🧾</div>Nenhum pedido pelo app ainda.<br>Pedidos pelo WhatsApp seguem na conversa com a loja.</div>' +
-      '<a class="primary-button empty-state-action" href="#/">Ver comércios</a>';
-  } else {
-    screenRootElement.innerHTML = headerHtml + '<p class="muted-text my-orders-lead">Pedidos feitos pelo app nos últimos 2 dias, neste aparelho.</p>' +
-      '<ol class="send-steps">' + appOrders.map(buildCustomerOrderCardHtml).join("") + "</ol>" +
-      '<div class="demo-footer-note">Demonstração: quem aceita é o Painel do dono de cada loja, neste mesmo aparelho. Com duas abas abertas, o status muda aqui sozinho.</div>';
-  }
-  watchAppOrdersFromOtherTabs(function () { if (document.body.contains(screenRootElement)) { renderMyOrdersScreen(screenRootElement); } });
 }
