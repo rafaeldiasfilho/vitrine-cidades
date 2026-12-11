@@ -75,7 +75,7 @@ O Rafael trouxe a **Especificação Mestra v1.1** (documento longo de produto, c
 1. **Pedido:** continua o pedido pelo app com a sacola de várias lojas (a especificação não conhecia essa decisão). Os toques do dono ("aceitar", "saiu", "entregue") são os "estados marcados pelo comerciante" que a especificação pede, e nada vira venda sem esse toque.
 2. **Efeitos:** a galeria continua, só com efeitos leves. Esteira e órbita saem (a especificação as proíbe pelo nome).
 3. **Visual:** o esqueleto do app passa para a base neutra da especificação (fundo quase branco, botão escuro, letra Inter, contraste conferido). A cor fica na capa de cada loja. Reforma grande, em PR próprio.
-4. **Planos:** seguem arquivados até a fase 3. Quando voltarem, usam a tabela da especificação (Grátis até 12 produtos e 3 produtos com foto; Plus e Pro como hipótese de R$ 39,90 e R$ 79,90) mais a linha "efeitos" da seção 4. O QR da loja já é grátis.
+4. **Planos:** seguem arquivados até a fase 3. Quando voltarem, usam a tabela da especificação (Grátis até 12 produtos e 3 produtos com foto; Plus R$ 140 e Pro R$ 200 por mês (definidos pelo Rafael em 10/12)) mais a linha "efeitos" da seção 4. O QR da loja já é grátis.
 5. **Farmácia:** só diretório (feito em 09/12).
 6. **Painel do dono:** sem a palavra "venda" (feito em 09/12).
 
