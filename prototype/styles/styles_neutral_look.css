@@ -1,5 +1,5 @@
 /* Visual neutro (Especificação Mestra v1.1, seção 8): fundo #F7F7F5, botão preto, fonte Inter, cor só na capa da loja.
-   Aprovado por Rafael em 09/12. Só o modo claro; o escuro fica como está. Carregado por último: troca os tokens de styles_base.css. */
+   Aprovado por Rafael em 09/12. Claro e escuro (o escuro neutro veio em 11/12, no fim do arquivo). Carregado por último: troca os tokens de styles_base.css. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --ink: #111111;
@@ -39,3 +39,58 @@
   :root:not([data-theme="dark"]) .home-awning-subtitle, :root:not([data-theme="dark"]) .awning-merchant-link { color: var(--ink-soft); }
   :root:not([data-theme="dark"]) .section-heading { font-family: var(--font-display); text-transform: none; letter-spacing: -0.01em; font-weight: 700; }
 }
+
+/* Escuro neutro (11/12, pedido do Rafael): o claro já é preto e branco; o escuro deixa de puxar para o azul da Chita.
+   Mesmo desenho do claro, invertido: fundo preto, cartões cinza-grafite, botão claro com letra preta, sem listras nem babado. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #F2F2F0; --ink-soft: #A9A9A3; --paper: #0F0F0F; --card: #1A1A1A; --line: #2C2C2A;
+    --page-bg: #000000; --shell-line: #2C2C2A; --wa-backdrop: #0F0F0F;
+    --awning: #F2F2F0; --awning-deep: #D9D9D5; --on-awning: #111111;
+    --paint: #F2F2F0; --on-paint: #111111;
+    --accent-text: #F2F2F0; --focus-ring: #FFFFFF; --field-line: #7D7D78;
+    --nav-active-bg: #2A2A28; --notice-bg: #171717; --notice-line: #2C2C2A;
+    --chip-closed-bg: #242422; --disabled-bg: #2C2C2A; --disabled-ink: #A9A9A3;
+    --toast-bg: #F2F2F0; --toast-ink: #111111;
+    --sign-open-bg: #F2F2F0; --sign-closed-bg: #000000; --sign-cord: #A9A9A3;
+    --stripe-light: #E6E6E2; --tag-string: #A9A9A3; --tag-paper: #EDEDE8;
+    --wa-green: #45D483;
+    --tile-snack-bg: #1A1A1A; --tile-snack-line: #2C2C2A; --tile-homemade-bg: #1A1A1A; --tile-homemade-line: #2C2C2A;
+    --tile-icecream-bg: #1A1A1A; --tile-icecream-line: #2C2C2A; --tile-japanese-bg: #1A1A1A; --tile-japanese-line: #2C2C2A;
+    --tile-pharmacy-bg: #1A1A1A; --tile-pharmacy-line: #2C2C2A;
+    --font-display: "Inter", system-ui, "Segoe UI", sans-serif; --font-body: "Inter", system-ui, "Segoe UI", sans-serif;
+  }
+  :root:not([data-theme="light"]) .primary-button { box-shadow: none; }
+  :root:not([data-theme="light"]) .home-awning { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); background-image: none; }
+  :root:not([data-theme="light"]) .home-awning::before, :root:not([data-theme="light"]) .home-awning::after { display: none; }
+  :root:not([data-theme="light"]) .home-city-name { color: var(--ink); font-weight: 800; letter-spacing: -0.02em; text-transform: none; }
+  :root:not([data-theme="light"]) .home-awning-subtitle, :root:not([data-theme="light"]) .awning-merchant-link { color: var(--ink-soft); }
+  :root:not([data-theme="light"]) .section-heading { font-family: var(--font-display); text-transform: none; letter-spacing: -0.01em; font-weight: 700; }
+  :root:not([data-theme="light"]) .screen-header::before, :root:not([data-theme="light"]) .bottom-navigation::before { background: var(--line); height: 2px; }
+  :root:not([data-theme="light"]) .screen-header::after, :root:not([data-theme="light"]) .bottom-navigation::after { display: none; }
+}
+:root[data-theme="dark"] {
+  --ink: #F2F2F0; --ink-soft: #A9A9A3; --paper: #0F0F0F; --card: #1A1A1A; --line: #2C2C2A;
+  --page-bg: #000000; --shell-line: #2C2C2A; --wa-backdrop: #0F0F0F;
+  --awning: #F2F2F0; --awning-deep: #D9D9D5; --on-awning: #111111;
+  --paint: #F2F2F0; --on-paint: #111111;
+  --accent-text: #F2F2F0; --focus-ring: #FFFFFF; --field-line: #7D7D78;
+  --nav-active-bg: #2A2A28; --notice-bg: #171717; --notice-line: #2C2C2A;
+  --chip-closed-bg: #242422; --disabled-bg: #2C2C2A; --disabled-ink: #A9A9A3;
+  --toast-bg: #F2F2F0; --toast-ink: #111111;
+  --sign-open-bg: #F2F2F0; --sign-closed-bg: #000000; --sign-cord: #A9A9A3;
+  --stripe-light: #E6E6E2; --tag-string: #A9A9A3; --tag-paper: #EDEDE8;
+  --wa-green: #45D483;
+  --tile-snack-bg: #1A1A1A; --tile-snack-line: #2C2C2A; --tile-homemade-bg: #1A1A1A; --tile-homemade-line: #2C2C2A;
+  --tile-icecream-bg: #1A1A1A; --tile-icecream-line: #2C2C2A; --tile-japanese-bg: #1A1A1A; --tile-japanese-line: #2C2C2A;
+  --tile-pharmacy-bg: #1A1A1A; --tile-pharmacy-line: #2C2C2A;
+  --font-display: "Inter", system-ui, "Segoe UI", sans-serif; --font-body: "Inter", system-ui, "Segoe UI", sans-serif;
+}
+:root[data-theme="dark"] .primary-button { box-shadow: none; }
+:root[data-theme="dark"] .home-awning { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); background-image: none; }
+:root[data-theme="dark"] .home-awning::before, :root[data-theme="dark"] .home-awning::after { display: none; }
+:root[data-theme="dark"] .home-city-name { color: var(--ink); font-weight: 800; letter-spacing: -0.02em; text-transform: none; }
+:root[data-theme="dark"] .home-awning-subtitle, :root[data-theme="dark"] .awning-merchant-link { color: var(--ink-soft); }
+:root[data-theme="dark"] .section-heading { font-family: var(--font-display); text-transform: none; letter-spacing: -0.01em; font-weight: 700; }
+:root[data-theme="dark"] .screen-header::before, :root[data-theme="dark"] .bottom-navigation::before { background: var(--line); height: 2px; }
+:root[data-theme="dark"] .screen-header::after, :root[data-theme="dark"] .bottom-navigation::after { display: none; }

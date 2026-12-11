@@ -153,3 +153,26 @@ test("bug toast from the add button showed on the next screen: the delayed confi
   const confirmCall = pageSource.slice(pageSource.indexOf("confirmButtonThenRun(addButtonElement"));
   assert.match(confirmCall.slice(0, 200), /if \(!sheetOverlayElement\.isConnected\) \{ return; \}/);
 });
+
+test("escuro neutro (11/12): sem tom azulado e todos os pares de texto passam no AA", () => {
+  const neutralCss = readProjectFile("styles/styles_neutral_look.css");
+  const darkBlock = neutralCss.match(/:root\[data-theme="dark"\]\s*\{([\s\S]*?)\}/)[1];
+  const baseCss = readProjectFile("styles/styles_base.css");
+  const baseDark = parseTokens(baseCss.match(/:root\[data-theme="dark"\]\s*\{([\s\S]*?)\}/)[1]);
+  const tokens = Object.assign({}, parseTokens(baseCss.match(/:root\s*\{([\s\S]*?)\}/)[1]), baseDark, parseTokens(darkBlock));
+  for (const name of ["ink", "ink-soft", "paper", "card", "line", "page-bg", "notice-bg", "chip-closed-bg", "nav-active-bg"]) {
+    const hex = tokens[name];
+    const [red, green, blue] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+    assert.ok(blue - red <= 6 && blue - green <= 6, name + " " + hex + " puxa para o azul");
+  }
+  const failures = [];
+  for (const [pairs, minimum] of [[TEXT_PAIRS, 4.5], [GRAPHIC_PAIRS, 3]]) {
+    for (const [foreground, background] of pairs) {
+      if (foreground === "sun" && background === "awning") { continue; } /* o babado amarelo no toldo some no visual neutro */
+      const ratio = contrastRatio(tokens[foreground], tokens[background]);
+      if (ratio < minimum) { failures.push(foreground + "/" + background + " " + ratio.toFixed(2)); }
+    }
+  }
+  assert.deepEqual(failures, []);
+  assert.ok(contrastRatio(tokens["on-awning"], tokens["awning"]) >= 4.5);
+});
