@@ -1,6 +1,6 @@
 "use strict";
 /* "Planos" screen: Grátis / Plus / Pro as a radio list; the chosen plan opens its feature list and links
-   to the demo stores that show it (adapted from the pricing-plan-selector prompt). Prices are still open. */
+   to the demo stores that show it (adapted from the pricing-plan-selector prompt). Prices: Plus 140, Pro 200 per month. */
 
 var PLANS_SCREEN_SELECTED = "pro";
 /* Only the panel features stay on the plan cards; the old effect-style features are now the gallery lines above. */
@@ -22,7 +22,7 @@ function buildPlanCardHtml(planRow, planIndex, planRows) {
     '<span class="plan-option-radio" aria-hidden="true"></span>' +
     '<span class="plan-option-title"><span class="plan-option-name">' + escapeHtmlText(planRow.planLabel) + "</span>" +
     '<span class="plan-option-limit">' + escapeHtmlText(planRow.productLimitText) + "</span></span>" +
-    '<span class="plan-option-price">' + (planRow.planName === "free" ? "R$ 0" : "preço a definir") + "</span></label>" +
+    '<span class="plan-option-price">' + (MERCHANT_PLAN_MONTHLY_PRICES[planRow.planName] === 0 ? "R$ 0" : "R$ " + MERCHANT_PLAN_MONTHLY_PRICES[planRow.planName] + " por mês") + "</span></label>" +
     '<div class="plan-option-body"' + (isSelected ? "" : " hidden") + ">" +
     '<p class="plan-option-lead">Aparência da loja neste plano:</p>' +
     '<ul class="plan-option-features">' + listStoreEffectPlanSummaryLines(planRow.planName).map(function (featureLabel) {
@@ -45,7 +45,7 @@ function renderPlansScreen(screenRootElement, routeParam) {
     '<fieldset class="plan-options"><legend class="visually-hidden">Planos</legend>' +
     planRows.map(function (planRow, planIndex) { return buildPlanCardHtml(planRow, planIndex, planRows); }).join("") + "</fieldset>" +
     '<p class="demo-footer-note">Farmácias ficam sem destaque, vídeo e story em qualquer plano (regra da Anvisa para propaganda de medicamentos). ' +
-    "Preços ainda em definição; tudo aqui é demonstração com lojas fictícias.</p>" +
+    "Tudo aqui é demonstração com lojas fictícias: nenhum plano é cobrado de verdade ainda.</p>" +
     '<div class="plans-try-look"><a class="ghost-button" href="#/aparencia">Testar os efeitos de cada plano em "Aparência"</a></div>';
   screenRootElement.querySelectorAll('input[name="plan-choice"]').forEach(function (radioInput) {
     radioInput.addEventListener("change", function () {
