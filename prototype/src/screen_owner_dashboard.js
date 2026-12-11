@@ -178,6 +178,117 @@ function buildMonthGoalHtml(business, history, referenceDate) {
     '<p class="field-error-text" id="owner-goal-error" role="alert"></p></form></details></section>';
 }
 
+/* ---------- week goal (every plan): orders, Monday to Sunday ---------- */
+
+var OWNER_WEEK_GOAL_STORAGE_KEY = "vitrine-demo-week-goal-v1";
+
+function loadOwnerWeekGoals() {
+  try {
+    var storedGoals = JSON.parse(window.localStorage.getItem(OWNER_WEEK_GOAL_STORAGE_KEY) || "{}");
+    return storedGoals && typeof storedGoals === "object" && !Array.isArray(storedGoals) ? storedGoals : {};
+  } catch (storageError) { return {}; }
+}
+
+function saveOwnerWeekGoal(businessSlug, goalOrders) {
+  var storedGoals = loadOwnerWeekGoals();
+  storedGoals[businessSlug] = goalOrders;
+  try { window.localStorage.setItem(OWNER_WEEK_GOAL_STORAGE_KEY, JSON.stringify(storedGoals)); } catch (storageError) { /* demo goes on */ }
+}
+
+function pluralOrders(orderCount) { return orderCount + (orderCount === 1 ? " pedido" : " pedidos"); }
+
+/* Seven day boxes: a filled box is a day that reached the daily pace of the goal; future days stay empty. */
+function buildWeekGoalHtml(business, history, referenceDate) {
+  var storedGoal = loadOwnerWeekGoals()[business.businessSlug];
+  var week = buildWeekGoalProgress(history, referenceDate, Number.isInteger(storedGoal) ? storedGoal : null);
+  var dailyPace = Math.ceil(week.goalOrders / 7);
+  var daysHtml = week.days.map(function (day) {
+    var reachedPace = day.orderCount !== null && day.orderCount >= dailyPace;
+    var countText = day.orderCount === null ? "–" : String(day.orderCount);
+    var spokenText = day.weekdayLabel + ", " + day.dateLabel + ": " + (day.orderCount === null ? "ainda não chegou" :
+      pluralOrders(day.orderCount) + (day.dayState === "today" ? " até agora" : "") + (reachedPace ? ", no ritmo da meta" : ""));
+    return '<li class="week-day is-' + day.dayState + (reachedPace ? " is-on-pace" : "") + '">' +
+      '<span class="week-day-label" aria-hidden="true">' + (day.dayState === "today" ? "Hoje" : day.weekdayLabel) + "</span>" +
+      '<span class="week-day-count" aria-hidden="true">' + countText + "</span>" +
+      '<span class="visually-hidden">' + escapeHtmlText(spokenText) + "</span></li>";
+  }).join("");
+  var paceText = week.isGoalReached ? "Meta da semana batida. Dá para subir a meta da próxima."
+    : "Faltam " + pluralOrders(week.ordersMissing) + " em " + week.daysLeftIncludingToday + (week.daysLeftIncludingToday === 1 ? " dia (hoje)" : " dias, contando hoje") +
+      ": uns " + week.ordersPerDayNeeded + " por dia.";
+  return '<section class="owner-card owner-goal owner-week-goal" aria-labelledby="owner-week-goal-title"><h2 class="owner-card-title" id="owner-week-goal-title">Meta da semana</h2>' +
+    '<p class="goal-numbers"><span class="goal-value">' + week.weekOrderCount + '</span> <span class="goal-of">de ' + pluralOrders(week.goalOrders) + " entregues, de segunda a domingo</span></p>" +
+    '<ol class="week-days">' + daysHtml + "</ol>" +
+    '<div class="goal-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, week.progressPercent) + '" aria-label="Meta da semana: ' + week.progressPercent + '%">' +
+    '<span class="goal-meter-fill' + (week.isGoalReached ? " is-reached" : "") + '" style="width:' + Math.min(100, week.progressPercent) + '%"></span></div>' +
+    '<p class="goal-pace">' + Math.min(100, week.progressPercent) + "%. " + escapeHtmlText(paceText) + "</p>" +
+    '<p class="week-goal-legend"><span class="week-legend-box" aria-hidden="true"></span>Dia cheio: chegou a ' + pluralOrders(dailyPace) + ", o ritmo da meta.</p>" +
+    '<details class="goal-edit"><summary>' + (week.isGoalSet ? "Mudar a meta da semana" : "Definir a meta da semana (sugestão: " + pluralOrders(week.suggestedGoalOrders) + ")") + "</summary>" +
+    '<form class="goal-form" id="owner-week-goal-form" novalidate><label class="field-label" for="owner-week-goal-input">Pedidos entregues na semana</label>' +
+    '<div class="goal-form-row"><input id="owner-week-goal-input" class="field-input" inputmode="numeric" autocomplete="off" value="' + week.goalOrders +
+    '" aria-describedby="owner-week-goal-error owner-week-goal-hint"><button type="submit" class="ghost-button">Salvar meta</button></div>' +
+    '<p class="field-hint-text" id="owner-week-goal-hint">Nas últimas 4 semanas a média foi de ' + pluralOrders(week.closedWeekAverage) + ".</p>" +
+    '<p class="field-error-text" id="owner-week-goal-error" role="alert"></p></form></details></section>';
+}
+
+/* ---------- history chart for Grátis: the last 7 closed days in plain columns ---------- */
+
+function buildWeekColumnsHtml(history) {
+  var dailySeries = buildDailySalesSeries(history, 7, OWNER_PERIOD_OFFSET_DAYS);
+  var maxOrders = Math.max.apply(null, dailySeries.map(function (dayPoint) { return dayPoint.orderCount; }).concat([1]));
+  var bestDay = dailySeries.reduce(function (best, dayPoint) { return dayPoint.orderCount > best.orderCount ? dayPoint : best; }, dailySeries[0]);
+  var columnsHtml = dailySeries.map(function (dayPoint, dayIndex) {
+    var isYesterday = dayIndex === dailySeries.length - 1;
+    return '<li class="week-column' + (dayPoint === bestDay && dayPoint.orderCount > 0 ? " is-best" : "") + '">' +
+      '<span class="week-column-value">' + dayPoint.orderCount + "</span>" +
+      '<span class="week-column-track"><span class="week-column-bar" style="height:' + Math.round((dayPoint.orderCount / maxOrders) * 100) + '%"></span></span>' +
+      '<span class="week-column-label">' + (isYesterday ? "ontem" : dayPoint.weekdayLabel) + "</span>" +
+      '<span class="visually-hidden">' + escapeHtmlText(dayPoint.weekdayLabel + ", " + dayPoint.dateLabel + ": " + pluralOrders(dayPoint.orderCount)) + "</span></li>";
+  }).join("");
+  var summaryText = bestDay && bestDay.orderCount > 0 ? "Dia mais forte: " + bestDay.weekdayLabel.toLowerCase() + ", " + bestDay.dateLabel + ", com " + pluralOrders(bestDay.orderCount) + "."
+    : "Nenhum pedido entregue nestes 7 dias.";
+  return '<section class="owner-card owner-week-chart" aria-labelledby="owner-week-chart-title"><h2 class="owner-card-title" id="owner-week-chart-title">Pedidos entregues nos últimos 7 dias</h2>' +
+    '<ol class="week-columns">' + columnsHtml + "</ol>" + '<p class="owner-lead week-columns-summary">' + escapeHtmlText(summaryText) + "</p></section>";
+}
+
+/* ---------- last 12 months (Pro) ---------- */
+
+function buildMonthlyHistoryHtml(history, referenceDate, monthCount) {
+  var months = buildMonthlyHistorySeries(history, referenceDate, monthCount);
+  var maxRevenue = Math.max.apply(null, months.map(function (month) { return month.revenueCents; }).concat([1]));
+  var closedMonths = months.filter(function (month) { return !month.isPartial; });
+  var bestMonth = closedMonths.reduce(function (best, month) { return !best || month.revenueCents > best.revenueCents ? month : best; }, null);
+  var lastClosed = closedMonths[closedMonths.length - 1];
+  var columnsHtml = months.map(function (month) {
+    var isBest = month === bestMonth && month.revenueCents > 0;
+    var showValue = isBest; /* one label only: neighbours' labels would run into each other on a phone */
+    return '<li class="month-column' + (month.isPartial ? " is-partial" : "") + (isBest ? " is-best" : "") + '">' +
+      '<span class="month-column-value" aria-hidden="true">' + (showValue ? formatCompactBRL(month.revenueCents).replace("R$ ", "") : "") + "</span>" +
+      '<span class="month-column-track"><span class="month-column-bar" style="height:' + Math.max(2, Math.round((month.revenueCents / maxRevenue) * 100)) + '%"></span></span>' +
+      '<span class="month-column-label" aria-hidden="true">' + month.monthLabel + "</span>" +
+      '<span class="visually-hidden">' + escapeHtmlText(month.monthLabel + " de " + month.year + ": " + formatPriceCentsAsBRL(month.revenueCents) + ", " + pluralOrders(month.orderCount) +
+        (month.isPartial ? ", mês ainda aberto" : "")) + "</span></li>";
+  }).join("");
+  function longMonthName(month) { return new Date(month.year, Number(month.monthKey.slice(5)) - 1, 1).toLocaleDateString("pt-BR", { month: "long" }); }
+  var summaryParts = [];
+  if (bestMonth) { summaryParts.push("Melhor mês: " + longMonthName(bestMonth) + ", " + formatCompactBRL(bestMonth.revenueCents) + "."); }
+  if (lastClosed && lastClosed.changePercent !== null) {
+    var lastClosedName = longMonthName(lastClosed);
+    summaryParts.push(lastClosedName.charAt(0).toUpperCase() + lastClosedName.slice(1) + " fechou " +
+      (lastClosed.changePercent === 0 ? "igual a " : Math.abs(lastClosed.changePercent) + "% " + (lastClosed.changePercent > 0 ? "acima de " : "abaixo de ")) +
+      longMonthName(months[months.indexOf(lastClosed) - 1]) + ".");
+  }
+  var currentMonth = months[months.length - 1];
+  summaryParts.push(longMonthName(currentMonth).charAt(0).toUpperCase() + longMonthName(currentMonth).slice(1) + " até hoje: " + formatCompactBRL(currentMonth.revenueCents) + ".");
+  var tableHtml = '<details class="owner-table-view"><summary>Ver em tabela</summary><table class="owner-table"><thead><tr><th scope="col">Mês</th><th scope="col">Pedidos entregues</th>' +
+    '<th scope="col">Valor</th><th scope="col">Contra o mês anterior</th></tr></thead><tbody>' + months.slice().reverse().map(function (month) {
+      return "<tr><td>" + month.monthLabel + "/" + String(month.year).slice(2) + (month.isPartial ? " (até hoje)" : "") + "</td><td>" + month.orderCount + "</td><td>" +
+        formatPriceCentsAsBRL(month.revenueCents) + "</td><td>" + (month.changePercent === null ? "–" : (month.changePercent > 0 ? "+" : "") + month.changePercent + "%") + "</td></tr>";
+    }).join("") + "</tbody></table></details>";
+  return '<section class="owner-card owner-months" aria-labelledby="owner-months-title"><h2 class="owner-card-title" id="owner-months-title">Últimos 12 meses</h2>' +
+    '<p class="owner-lead">Valor dos pedidos entregues em cada mês. O mês de agora, listrado, ainda não fechou.</p>' +
+    '<ol class="month-columns">' + columnsHtml + "</ol>" + '<p class="owner-lead month-columns-summary">' + escapeHtmlText(summaryParts.join(" ")) + "</p>" + tableHtml + "</section>";
+}
+
 /* ---------- tips, funnel, how people pay ---------- */
 
 function buildOwnerTipsHtml(history) {
@@ -219,8 +330,8 @@ function buildOrderMixHtml(history) {
 /* ---------- sales chart (columns) ---------- */
 
 /* 90 days in daily columns would be hairlines: group them by week instead. */
-function buildChartSeries(history) {
-  var dailySeries = buildDailySalesSeries(history, OWNER_DASHBOARD_PERIOD_DAYS, OWNER_PERIOD_OFFSET_DAYS);
+function buildChartSeries(history, extraOffsetDays) {
+  var dailySeries = buildDailySalesSeries(history, OWNER_DASHBOARD_PERIOD_DAYS, OWNER_PERIOD_OFFSET_DAYS + (extraOffsetDays || 0));
   if (OWNER_DASHBOARD_PERIOD_DAYS <= 31) {
     return { unitLabel: "dia", points: dailySeries.map(function (dayPoint) {
       return { label: dayPoint.dateLabel, longLabel: dayPoint.weekdayLabel + ", " + dayPoint.dateLabel, revenueCents: dayPoint.revenueCents, orderCount: dayPoint.orderCount };
@@ -238,12 +349,35 @@ function buildChartSeries(history) {
   return { unitLabel: "semana", points: weekPoints };
 }
 
+/* Bug 10/12 (Dona Lurdes): going back 30 days put a Wednesday against a closed Monday. The shift is rounded up to
+   whole weeks, so every column is compared with the same weekday. */
+function computePreviousPeriodOffsetDays(periodDays) { return Math.ceil(periodDays / 7) * 7; }
+
+/* Pro: the period right before, same length, laid behind each column so the owner sees "more or less than before". */
+function buildChartSeriesForAccess(history, access) {
+  var chartSeries = buildChartSeries(history, 0);
+  if (!access.comparePreviousPeriod) { return chartSeries; }
+  var previousSeries = buildChartSeries(history, computePreviousPeriodOffsetDays(OWNER_DASHBOARD_PERIOD_DAYS));
+  if (previousSeries.points.length !== chartSeries.points.length) { return chartSeries; }
+  chartSeries.previousPoints = previousSeries.points;
+  return chartSeries;
+}
+
 function buildSalesChartTableHtml(chartSeries) {
+  var previousPoints = chartSeries.previousPoints;
   return '<details class="owner-table-view"><summary>Ver em tabela</summary><table class="owner-table"><thead><tr><th scope="col">' +
-    (chartSeries.unitLabel === "dia" ? "Dia" : "Semana") + '</th><th scope="col">Pedidos entregues</th><th scope="col">Valor</th></tr></thead><tbody>' +
-    chartSeries.points.map(function (point) {
-      return "<tr><td>" + escapeHtmlText(point.longLabel) + "</td><td>" + point.orderCount + "</td><td>" + formatPriceCentsAsBRL(point.revenueCents) + "</td></tr>";
+    (chartSeries.unitLabel === "dia" ? "Dia" : "Semana") + '</th><th scope="col">Pedidos entregues</th><th scope="col">Valor</th>' +
+    (previousPoints ? '<th scope="col">Período anterior</th>' : "") + "</tr></thead><tbody>" +
+    chartSeries.points.map(function (point, pointIndex) {
+      return "<tr><td>" + escapeHtmlText(point.longLabel) + "</td><td>" + point.orderCount + "</td><td>" + formatPriceCentsAsBRL(point.revenueCents) + "</td>" +
+        (previousPoints ? "<td>" + formatPriceCentsAsBRL(previousPoints[pointIndex].revenueCents) + "</td>" : "") + "</tr>";
     }).join("") + "</tbody></table></details>";
+}
+
+function buildChartLegendHtml(chartSeries) {
+  if (!chartSeries.previousPoints) { return ""; }
+  return '<p class="chart-legend"><span class="chart-legend-item"><span class="chart-legend-swatch is-current" aria-hidden="true"></span>Este período</span>' +
+    '<span class="chart-legend-item"><span class="chart-legend-swatch is-previous" aria-hidden="true"></span>' + computePreviousPeriodOffsetDays(OWNER_DASHBOARD_PERIOD_DAYS) + " dias antes, mesmo dia da semana</span></p>";
 }
 
 function drawSalesChart(chartElement, chartSeries) {
@@ -253,7 +387,8 @@ function drawSalesChart(chartElement, chartSeries) {
   var plotLeft = 58, plotRight = 8, plotTop = 22, plotBottom = 26;
   var plotWidth = chartWidth - plotLeft - plotRight;
   var plotHeight = chartHeight - plotTop - plotBottom;
-  var maxReais = Math.max.apply(null, points.map(function (point) { return point.revenueCents / 100; }).concat([1]));
+  var previousPoints = chartSeries.previousPoints || null;
+  var maxReais = Math.max.apply(null, points.concat(previousPoints || []).map(function (point) { return point.revenueCents / 100; }).concat([1]));
   var ticks = buildNiceAxisTicks(maxReais);
   var axisMax = ticks[ticks.length - 1];
   var slotWidth = plotWidth / points.length;
@@ -277,10 +412,19 @@ function drawSalesChart(chartElement, chartSeries) {
       "Q" + (barX + barWidth) + "," + barTop + " " + (barX + barWidth) + "," + (barTop + radius) + "V" + (plotTop + plotHeight) + "Z";
     return '<path class="chart-bar" data-point-index="' + pointIndex + '" d="' + barPath + '"></path>';
   }).join("");
+  /* Previous period: a lighter, wider column behind each one, no rounded top, so the current one stays the figure. */
+  var previousBarsHtml = previousPoints ? previousPoints.map(function (point, pointIndex) {
+    var ghostWidth = Math.min(slotWidth - 1, barWidth + 6);
+    var ghostX = plotLeft + pointIndex * slotWidth + (slotWidth - ghostWidth) / 2;
+    var ghostTop = yFor(point.revenueCents / 100);
+    var ghostHeight = plotTop + plotHeight - ghostTop;
+    return ghostHeight <= 0 ? "" : '<rect class="chart-bar-previous" x="' + ghostX + '" y="' + ghostTop + '" width="' + ghostWidth + '" height="' + ghostHeight + '"></rect>';
+  }).join("") : "";
   var labelEvery = Math.ceil(points.length / 5);
   var xLabelsHtml = points.map(function (point, pointIndex) {
     var isLast = pointIndex === points.length - 1;
-    if (!isLast && (pointIndex % labelEvery !== 0 || points.length - 1 - pointIndex < labelEvery / 2)) { return ""; }
+    /* Bug 10/12: with 30 days, "4 dez" sat on top of "ontem"; a label too close to the last one is left out. */
+    if (!isLast && (pointIndex % labelEvery !== 0 || points.length - 1 - pointIndex < labelEvery)) { return ""; }
     var labelX = plotLeft + pointIndex * slotWidth + slotWidth / 2;
     return '<text class="chart-tick" x="' + labelX + '" y="' + (chartHeight - 6) + '" text-anchor="' + (isLast ? "end" : "middle") + '">' +
       (isLast && chartSeries.unitLabel === "dia" ? "ontem" : escapeHtmlText(point.label)) + "</text>";
@@ -293,7 +437,7 @@ function drawSalesChart(chartElement, chartSeries) {
   chartElement.innerHTML = '<svg class="owner-chart-svg" width="' + chartWidth + '" height="' + chartHeight + '" viewBox="0 0 ' + chartWidth + " " + chartHeight + '"' +
     ' tabindex="0" role="img" aria-label="Valor dos pedidos entregues por ' + chartSeries.unitLabel + '. Use as setas para ouvir cada ' + chartSeries.unitLabel + '. A maior foi ' +
     escapeHtmlText(maxPoint.longLabel) + ", " + formatPriceCentsAsBRL(maxPoint.revenueCents) + '.">' +
-    gridHtml + barsHtml + maxLabelHtml + xLabelsHtml +
+    gridHtml + previousBarsHtml + barsHtml + maxLabelHtml + xLabelsHtml +
     '<rect class="chart-hit" x="' + plotLeft + '" y="' + plotTop + '" width="' + plotWidth + '" height="' + (plotHeight + plotBottom) + '"></rect></svg>' +
     '<div class="chart-tooltip" role="status" aria-live="polite" hidden></div>';
 
@@ -308,7 +452,8 @@ function drawSalesChart(chartElement, chartSeries) {
     });
     tooltipElement.hidden = false;
     tooltipElement.innerHTML = "<strong>" + escapeHtmlText(point.longLabel) + "</strong><span>" + formatPriceCentsAsBRL(point.revenueCents) + "</span><span>" +
-      point.orderCount + (point.orderCount === 1 ? " pedido" : " pedidos") + "</span>";
+      point.orderCount + (point.orderCount === 1 ? " pedido" : " pedidos") + "</span>" +
+      (previousPoints ? '<span class="chart-tooltip-previous">Antes: ' + formatPriceCentsAsBRL(previousPoints[activeIndex].revenueCents) + "</span>" : "");
     var centerX = plotLeft + activeIndex * slotWidth + slotWidth / 2;
     var tooltipWidth = tooltipElement.offsetWidth || 140;
     tooltipElement.style.left = Math.max(0, Math.min(chartWidth - tooltipWidth, centerX - tooltipWidth / 2)) + "px";
@@ -503,16 +648,19 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
   var history = mergeLocalActivityIntoHistory(generateDemoSalesHistory(business, referenceDate), loadMerchantActivityEvents());
   var nextPlanLabel = access.canSeeTrends ? MERCHANT_PLAN_LABELS.pro : MERCHANT_PLAN_LABELS.plus;
 
+  var chartSeries = access.historyChart === "period_chart" ? buildChartSeriesForAccess(history, access) : null;
+  var weekColumnsHtml = access.historyChart === "week_columns" ? buildWeekColumnsHtml(history) : "";
   var trendsHtml = access.canSeeTrends
     ? '<section class="owner-card owner-chart-card" aria-labelledby="owner-chart-title"><h2 class="owner-card-title" id="owner-chart-title">Pedidos entregues por ' +
-      (OWNER_DASHBOARD_PERIOD_DAYS > 31 ? "semana" : "dia") + '</h2><div class="owner-chart" id="owner-sales-chart"></div>' + buildSalesChartTableHtml(buildChartSeries(history)) + "</section>" +
+      (OWNER_DASHBOARD_PERIOD_DAYS > 31 ? "semana" : "dia") + '</h2><div class="owner-chart" id="owner-sales-chart"></div>' + buildChartLegendHtml(chartSeries) + buildSalesChartTableHtml(chartSeries) + "</section>" +
       '<section class="owner-card" aria-labelledby="owner-products-title"><h2 class="owner-card-title" id="owner-products-title">Produtos mais vistos</h2>' +
       '<p class="owner-lead">Cada clique é alguém que abriu o produto no cardápio.</p>' + buildProductRankingHtml(history, access) + "</section>" +
       '<div class="owner-pair">' + buildVisitFunnelHtml(history) + buildOrderMixHtml(history) + "</div>"
-    : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Gráfico de pedidos e cliques por produto", "Veja quais produtos o povo mais olha e quantos pedidos entregou em cada dia do mês.", MERCHANT_PLAN_LABELS.plus) + "</section>";
+    : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Gráfico de 30 e 90 dias e cliques por produto", "Veja quais produtos o povo mais olha e quantos pedidos entregou em cada dia do mês.", MERCHANT_PLAN_LABELS.plus) + "</section>";
+  var monthlyHtml = access.monthlyHistoryMonths > 0 ? buildMonthlyHistoryHtml(history, referenceDate, access.monthlyHistoryMonths) : "";
   var reportsHtml = access.canSeeReports
-    ? '<section class="owner-card" aria-labelledby="owner-peak-title"><h2 class="owner-card-title" id="owner-peak-title">Horário de movimento</h2>' + buildPeakHoursHtml(history) + "</section>"
-    : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Horário de movimento e comparação", "Saiba o dia e a hora que mais chegam pedidos e compare com o período anterior.", MERCHANT_PLAN_LABELS.pro) + "</section>";
+    ? monthlyHtml + '<section class="owner-card" aria-labelledby="owner-peak-title"><h2 class="owner-card-title" id="owner-peak-title">Horário de movimento</h2>' + buildPeakHoursHtml(history) + "</section>"
+    : arePlanScreensArchived() ? "" : '<section class="owner-card">' + buildLockedSectionHtml("Últimos 12 meses, horário de movimento e comparação", "Veja mês a mês o que foi entregue, o dia e a hora que mais chegam pedidos, e o período anterior atrás de cada coluna.", MERCHANT_PLAN_LABELS.pro) + "</section>";
   var csvButtonHtml = access.canSeeReports ? '<button type="button" class="ghost-button" id="owner-csv-button">Baixar planilha</button>' : "";
   var searchHtml = access.canSeeTrends ? '<div class="field-group history-search"><label class="field-label" for="history-search-input">Buscar no histórico</label>' +
     '<input id="history-search-input" class="field-input" type="search" autocomplete="off" placeholder="Produto, código, Pix, entrega…" value="' + escapeHtmlText(OWNER_DASHBOARD_HISTORY_STATE.searchText) + '"></div>' +
@@ -523,10 +671,11 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
 
   screenRootElement.innerHTML = '<div class="owner-dashboard">' + buildOwnerHeaderHtml(business) +
     '<div class="owner-grid">' +
-    '<div class="owner-col-today">' + buildOwnerInboxHtml(business) + buildOwnerCommunityCardHtml(business) + buildCashTapeHtml(business, history, referenceDate) + (access.canSeeTrends ? buildMonthGoalHtml(business, history, referenceDate) : "") +
+    '<div class="owner-col-today">' + buildOwnerInboxHtml(business) + buildOwnerCommunityCardHtml(business) + buildCashTapeHtml(business, history, referenceDate) +
+    (access.canSetWeekGoal ? buildWeekGoalHtml(business, history, referenceDate) : "") + (access.canSeeTrends ? buildMonthGoalHtml(business, history, referenceDate) : "") +
     (access.canSeeReports ? buildOwnerTipsHtml(history) : "") + "</div>" +
     '<div class="owner-col-period"><div class="owner-period-head"><div><h2 class="owner-section-title">Últimos ' + OWNER_DASHBOARD_PERIOD_DAYS + ' dias</h2><p class="owner-period-hint">até ontem, dia fechado</p></div>' + buildPeriodSwitchHtml(access) + "</div>" +
-    buildPeriodTilesHtml(history, access) + trendsHtml + "</div>" +
+    buildPeriodTilesHtml(history, access) + weekColumnsHtml + trendsHtml + "</div>" +
     '<div class="owner-col-wide">' + reportsHtml +
     '<section class="owner-card" aria-labelledby="owner-history-title"><div class="owner-card-head"><h2 class="owner-card-title" id="owner-history-title">Histórico de pedidos</h2>' + csvButtonHtml + "</div>" +
     searchHtml + '<div id="owner-history-list">' + buildHistoryListHtml(history, access) + "</div></section></div>" +
@@ -544,8 +693,7 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
     screenRootElement.querySelector(".cash-tape").classList.add("is-printing");
   }
   var chartElement = document.getElementById("owner-sales-chart");
-  if (chartElement) {
-    var chartSeries = buildChartSeries(history);
+  if (chartElement && chartSeries) {
     drawSalesChart(chartElement, chartSeries);
     var lastChartWidth = chartElement.clientWidth;
     var resizeHandler = function () {
@@ -642,6 +790,27 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
       saveOwnerMonthGoal(business.businessSlug, parseResult.goalCents);
       renderOwnerDashboardScreen(screenRootElement, business.businessSlug, true);
       showToastMessage("Meta salva: " + formatPriceCentsAsBRL(parseResult.goalCents) + " neste mês.");
+    });
+  }
+  var weekGoalForm = document.getElementById("owner-week-goal-form");
+  if (weekGoalForm) {
+    weekGoalForm.addEventListener("submit", function (submitEvent) {
+      submitEvent.preventDefault();
+      var weekGoalInput = document.getElementById("owner-week-goal-input");
+      var weekParse = parseWeekGoalInput(weekGoalInput.value);
+      var weekErrorElement = document.getElementById("owner-week-goal-error");
+      if (weekParse.code !== "SUCCESS_WEEK_GOAL_PARSED") {
+        weekErrorElement.textContent = "Escreva quantos pedidos, só o número. Por exemplo: 40.";
+        weekErrorElement.classList.add("error-visible");
+        weekGoalInput.setAttribute("aria-invalid", "true");
+        weekGoalInput.focus();
+        return;
+      }
+      saveOwnerWeekGoal(business.businessSlug, weekParse.goalOrders);
+      renderOwnerDashboardScreen(screenRootElement, business.businessSlug, true);
+      var weekGoalTitle = document.getElementById("owner-week-goal-title");
+      if (weekGoalTitle) { weekGoalTitle.setAttribute("tabindex", "-1"); weekGoalTitle.focus(); } /* keyboard users stay on the card they just saved */
+      showToastMessage("Meta da semana salva: " + pluralOrders(weekParse.goalOrders) + ".");
     });
   }
   var csvButton = document.getElementById("owner-csv-button");

@@ -396,7 +396,7 @@ function buildOrdersCsvText(orders) {
 
 /* Visits → opened a product → ordered, with the share kept at each step. */
 /* Every number on the owner's screen: name, definition, the event that creates it and its limit (spec v1.1, 17.4).
-   needs is the lowest access the number appears with: "base", "trends" or "reports". */
+   needs is the lowest access the number appears with: "base", "trends" or "reports"; hiddenWith, the access that replaces it. */
 var OWNER_METRIC_DEFINITIONS = [
   { metricKey: "revenue", needs: "base", metricName: "Faturamento", definition: "Soma do valor dos pedidos que você marcou como entregues no período.",
     originEvent: "Você marca o pedido como entregue.", limitation: "Não é dinheiro recebido pelo app: a Vitrine não recebe pagamento. Pedido que não foi marcado não entra." },
@@ -413,12 +413,21 @@ var OWNER_METRIC_DEFINITIONS = [
   { metricKey: "chart", needs: "trends", metricName: "Pedidos entregues por dia ou semana", definition: "Os pedidos entregues do período, agrupados por dia (ou por semana em 90 dias).",
     originEvent: "Você marca o pedido como entregue.", limitation: "Conta o dia em que você marcou, não o dia em que o cliente pediu." },
   { metricKey: "peak", needs: "reports", metricName: "Horário de movimento", definition: "Dias e horas em que mais pedidos foram entregues.",
-    originEvent: "Você marca o pedido como entregue.", limitation: "Mostra quando você marca, que pode ser depois do pedido." }
+    originEvent: "Você marca o pedido como entregue.", limitation: "Mostra quando você marca, que pode ser depois do pedido." },
+  { metricKey: "weekChart", needs: "base", hiddenWith: "trends", metricName: "Pedidos entregues nos últimos 7 dias", definition: "Uma coluna por dia, de 7 dias atrás até ontem, com quantos pedidos você entregou.",
+    originEvent: "Você marca o pedido como entregue.", limitation: "Hoje não entra porque o dia ainda não acabou; ele fica na fita de hoje." },
+  { metricKey: "weekGoal", needs: "base", metricName: "Meta da semana", definition: "Quantos pedidos entregues você quer de segunda a domingo, e quantos já foram.",
+    originEvent: "Você marca o pedido como entregue; a meta é você quem escreve.", limitation: "Sem meta escrita, a sugestão é a média das 4 últimas semanas mais 10%. Conta pedidos, não dinheiro." },
+  { metricKey: "previousPeriod", needs: "reports", metricName: "Período anterior no gráfico", definition: "A marca clara atrás de cada coluna é o mesmo dia da semana (ou a mesma semana) no período logo antes.",
+    originEvent: "Os mesmos pedidos entregues, só que do período anterior.", limitation: "Feriado, chuva ou loja fechada num dos dois períodos mudam a comparação." },
+  { metricKey: "monthlyHistory", needs: "reports", metricName: "Pedidos entregues por mês", definition: "Valor dos pedidos entregues em cada mês dos últimos 12, e a diferença para o mês anterior.",
+    originEvent: "Você marca o pedido como entregue.", limitation: "O mês atual ainda não fechou e não é comparado. Não é dinheiro recebido pelo app." }
 ];
 
 function listOwnerMetricDefinitions(access) {
   var allowed = { base: true, trends: !!(access && access.canSeeTrends), reports: !!(access && access.canSeeReports) };
-  return OWNER_METRIC_DEFINITIONS.filter(function (metric) { return allowed[metric.needs]; });
+  /* hiddenWith: a number replaced by a fuller one on bigger plans (the 7-day columns give way to the period chart). */
+  return OWNER_METRIC_DEFINITIONS.filter(function (metric) { return allowed[metric.needs] && !(metric.hiddenWith && allowed[metric.hiddenWith]); });
 }
 
 function buildVisitFunnel(summary) {
@@ -483,6 +492,90 @@ function buildMonthGoalProgress(history, referenceDate, goalCents) {
   };
 }
 
+/* ---------- week goal (orders, Monday to Sunday) ---------- */
+
+var WEEK_GOAL_WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+function startOfMondayWeek(dateValue) {
+  var dayStart = startOfLocalDay(dateValue);
+  return addLocalDays(dayStart, -((dayStart.getDay() + 6) % 7));
+}
+
+function countOrdersOnDateKey(daysByKey, dateKey) { return daysByKey[dateKey] ? daysByKey[dateKey].orders.length : 0; }
+
+/* This week's delivered orders against a goal in orders. Unset goal: the last 4 closed weeks' average + 10%, rounded up to 5. */
+function buildWeekGoalProgress(history, referenceDate, goalOrders) {
+  if (!history || !Array.isArray(history.days)) { return { code: "ERROR_MISSING_HISTORY" }; }
+  var daysByKey = {};
+  history.days.forEach(function (day) { daysByKey[day.dateKey] = day; });
+  var weekStart = startOfMondayWeek(referenceDate);
+  var todayKey = buildDateKey(referenceDate);
+  var weekOrderCount = 0;
+  var days = WEEK_GOAL_WEEKDAY_ORDER.map(function (weekdayIndex, dayOffset) {
+    var dayDate = addLocalDays(weekStart, dayOffset);
+    var dateKey = buildDateKey(dayDate);
+    var dayState = dateKey === todayKey ? "today" : (dateKey < todayKey ? "past" : "future");
+    var orderCount = dayState === "future" ? null : countOrdersOnDateKey(daysByKey, dateKey);
+    if (orderCount !== null) { weekOrderCount += orderCount; }
+    return { dateKey: dateKey, dateLabel: formatShortDateLabel(dayDate), weekdayLabel: DASHBOARD_WEEKDAY_LABELS[weekdayIndex], dayState: dayState, orderCount: orderCount };
+  });
+  var closedWeekTotals = [1, 2, 3, 4].map(function (weeksBack) {
+    var total = 0;
+    for (var dayOffset = 0; dayOffset < 7; dayOffset += 1) { total += countOrdersOnDateKey(daysByKey, buildDateKey(addLocalDays(weekStart, dayOffset - 7 * weeksBack))); }
+    return total;
+  });
+  var averageWeek = closedWeekTotals.reduce(function (sum, total) { return sum + total; }, 0) / closedWeekTotals.length;
+  var suggestedGoalOrders = Math.max(5, Math.ceil((averageWeek * 1.1) / 5) * 5);
+  var isGoalSet = Number.isInteger(goalOrders) && goalOrders > 0;
+  var activeGoal = isGoalSet ? goalOrders : suggestedGoalOrders;
+  var daysLeftIncludingToday = days.filter(function (day) { return day.dayState !== "past"; }).length;
+  var ordersMissing = Math.max(0, activeGoal - weekOrderCount);
+  return {
+    code: "SUCCESS_WEEK_GOAL_BUILT", days: days, weekOrderCount: weekOrderCount, goalOrders: activeGoal, isGoalSet: isGoalSet,
+    suggestedGoalOrders: suggestedGoalOrders, closedWeekAverage: Math.round(averageWeek),
+    progressPercent: Math.round((weekOrderCount / activeGoal) * 100), isGoalReached: weekOrderCount >= activeGoal,
+    ordersMissing: ordersMissing, daysLeftIncludingToday: daysLeftIncludingToday,
+    ordersPerDayNeeded: ordersMissing && daysLeftIncludingToday ? Math.ceil(ordersMissing / daysLeftIncludingToday) : 0
+  };
+}
+
+/* "40" or "35 pedidos" → 40 orders; a fraction, zero or a huge number is an error, never a guess. */
+function parseWeekGoalInput(goalText) {
+  var cleanText = String(goalText || "").trim().replace(/\s*pedidos?$/i, "");
+  if (!/^\d{1,4}$/.test(cleanText)) { return { code: "ERROR_INVALID_WEEK_GOAL" }; }
+  var goalOrders = Number(cleanText);
+  if (goalOrders < 1 || goalOrders > 9999) { return { code: "ERROR_INVALID_WEEK_GOAL" }; }
+  return { code: "SUCCESS_WEEK_GOAL_PARSED", goalOrders: goalOrders };
+}
+
+/* ---------- last 12 months (Pro) ---------- */
+
+/* Calendar months ending with the current one (marked partial). Each closed month is compared with the one before. */
+function buildMonthlyHistorySeries(history, referenceDate, monthCount) {
+  var totalMonths = Number.isInteger(monthCount) && monthCount > 0 ? monthCount : 12;
+  var monthsByKey = {};
+  history.days.forEach(function (day) {
+    var monthKey = day.dateKey.slice(0, 7);
+    if (!monthsByKey[monthKey]) { monthsByKey[monthKey] = { orderCount: 0, revenueCents: 0 }; }
+    monthsByKey[monthKey].orderCount += day.orders.length;
+    monthsByKey[monthKey].revenueCents += day.orders.reduce(function (sum, order) { return sum + order.totalCents; }, 0);
+  });
+  var months = [];
+  for (var monthsBack = totalMonths - 1; monthsBack >= 0; monthsBack -= 1) {
+    var monthStart = new Date(referenceDate.getFullYear(), referenceDate.getMonth() - monthsBack, 1);
+    var monthKey = buildDateKey(monthStart).slice(0, 7);
+    var monthTotals = monthsByKey[monthKey] || { orderCount: 0, revenueCents: 0 };
+    months.push({ monthKey: monthKey, monthLabel: DASHBOARD_MONTH_LABELS[monthStart.getMonth()], year: monthStart.getFullYear(),
+      orderCount: monthTotals.orderCount, revenueCents: monthTotals.revenueCents, isPartial: monthsBack === 0, changePercent: null });
+  }
+  months.forEach(function (month, monthIndex) {
+    if (monthIndex === 0 || month.isPartial) { return; }
+    var change = computePeriodChange(month.revenueCents, months[monthIndex - 1].revenueCents);
+    month.changePercent = change.percentChange;
+  });
+  return months;
+}
+
 /* "R$ 1.500" or "1500,50" typed by the owner → cents; anything else is an error, never a guess. */
 function parseGoalInputToCents(goalText) {
   var cleanText = String(goalText || "").replace(/R\$|\s/g, "");
@@ -538,7 +631,13 @@ function resolveDashboardAccess(business) {
     planName: planName, canSeeTrends: canSeeTrends, canSeeReports: canSeeReports,
     periodOptions: canSeeTrends ? [7, 30, 90] : [7],
     recentOrderLimit: canSeeTrends ? null : 5,
-    historyDays: canSeeTrends ? DASHBOARD_HISTORY_DAYS : 7
+    historyDays: canSeeTrends ? DASHBOARD_HISTORY_DAYS : 7,
+    /* History charts by plan: Grátis sees its last 7 days in plain columns; Plus the 7/30/90-day chart;
+       Pro the same chart with the period before behind it, plus the last 12 months. Everyone can set a week goal. */
+    historyChart: canSeeTrends ? "period_chart" : "week_columns",
+    comparePreviousPeriod: canSeeReports,
+    monthlyHistoryMonths: canSeeReports ? 12 : 0,
+    canSetWeekGoal: true
   };
 }
 
@@ -585,6 +684,7 @@ if (typeof module !== "undefined" && module.exports) {
     listOrderHistory: listOrderHistory, buildOrdersCsvText: buildOrdersCsvText, resolveDashboardAccess: resolveDashboardAccess,
     formatCompactBRL: formatCompactBRL, buildNiceAxisTicks: buildNiceAxisTicks,
     buildVisitFunnel: buildVisitFunnel, buildOrderMixForPeriod: buildOrderMixForPeriod, buildMonthGoalProgress: buildMonthGoalProgress,
-    parseGoalInputToCents: parseGoalInputToCents, buildOwnerTips: buildOwnerTips
+    parseGoalInputToCents: parseGoalInputToCents, buildOwnerTips: buildOwnerTips,
+    buildWeekGoalProgress: buildWeekGoalProgress, parseWeekGoalInput: parseWeekGoalInput, buildMonthlyHistorySeries: buildMonthlyHistorySeries
   };
 }
