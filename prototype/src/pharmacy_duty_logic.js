@@ -105,12 +105,20 @@ function formatDutyPeriodLabel(periodStartDate, periodEndDate) {
   return periodStartDate.getDate() + " de " + startMonth + " a " + periodEndDate.getDate() + " de " + DUTY_MONTH_NAMES_PT[periodEndDate.getMonth()];
 }
 
+/* "por" + article contracts in Portuguese: "por o apresentador" -> "pelo apresentador", "por a" -> "pela". */
+function joinPortuguesePor(nameText) {
+  var articleMatch = /^(o|a|os|as)\s+/i.exec(nameText);
+  if (!articleMatch) { return "por " + nameText; }
+  var contracted = { o: "pelo", a: "pela", os: "pelos", as: "pelas" }[articleMatch[1].toLowerCase()];
+  return contracted + " " + nameText.slice(articleMatch[0].length);
+}
+
 /* "Fonte: <who>. Atualizada em 7 de dezembro por <name>." Empty when the roster has no valid source. */
 function describeDutyRosterSource(dutyRoster) {
   var updatedDate = dutyRoster ? parseIsoDateAtNoon(dutyRoster.updatedAtIso) : null;
   if (!updatedDate || typeof dutyRoster.sourceLabel !== "string" || typeof dutyRoster.responsibleName !== "string") { return ""; }
   return "Fonte: " + dutyRoster.sourceLabel + ". Atualizada em " + updatedDate.getDate() + " de " +
-    DUTY_MONTH_NAMES_PT[updatedDate.getMonth()] + " por " + dutyRoster.responsibleName + ".";
+    DUTY_MONTH_NAMES_PT[updatedDate.getMonth()] + " " + joinPortuguesePor(dutyRoster.responsibleName) + ".";
 }
 
 var DUTY_WEEKDAY_NAMES_PT_BY_JS_DAY = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -131,6 +139,7 @@ function applyDutyToOpenStatus(openStatus, businessSlug, dutyRoster, referenceDa
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     parseIsoDateAtNoon: parseIsoDateAtNoon,
+    joinPortuguesePor: joinPortuguesePor,
     countDaysBetweenDates: countDaysBetweenDates,
     addDaysToDate: addDaysToDate,
     findPharmacyOnDutyForDate: findPharmacyOnDutyForDate,

@@ -96,7 +96,10 @@ function listStoreEffectPlanSummaryLines(planName) {
   if (rules.extrasLimit === 0) { lines.push("Sem extras: prateleira, vídeo e story vêm no Plus"); }
   else if (rules.extrasLimit === null) { lines.push("Todos os extras ligados ao mesmo tempo: prateleira de destaques, vídeo do prato e imagem para story"); }
   else { lines.push("Até " + rules.extrasLimit + " extras à sua escolha: prateleira de destaques, vídeo do prato, imagem para story"); }
-  lines.push(rules.allowsSeasonal ? "Datas comemorativas à parte, como o enfeite de Natal (não entram na conta)" : "Datas comemorativas vêm no Plus");
+  /* Dona Lurdes 10/12: "(não entram na conta)" left the shop owner asking "que conta?"; say which limit, and only where one exists. */
+  if (!rules.allowsSeasonal) { lines.push("Datas comemorativas vêm no Plus"); }
+  else if (rules.extrasLimit === null) { lines.push("Datas comemorativas, como o enfeite de Natal"); }
+  else { lines.push("Datas comemorativas, como o enfeite de Natal, à parte: não contam nos " + rules.extrasLimit + " extras"); }
   lines.push(rules.extrasLimit === null ? "Troque os efeitos quando quiser" : "Troque os efeitos quando quiser, sem pagar a mais");
   return lines;
 }

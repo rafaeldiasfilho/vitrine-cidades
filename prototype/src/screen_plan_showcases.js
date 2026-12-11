@@ -7,13 +7,14 @@
 
 var PUBLIC_STORE_BASE_URL = "https://rafaeldiasfilho.github.io/vitrine-cidades/";
 
+/* One short line for whoever is buying (Rafael 10/12, after Dona Lurdes): which plan this demo store shows, and a link that opens
+   that same plan on "Planos". The "No Plus: ..." offer stays out of the store page; it lives on "Planos". */
 function buildPlanDemoBandHtml(business) {
   var planNote = buildPlanDemoNote(business);
-  var upsellHtml = planNote.upsellLabels.length === 0 ? "" :
-    '<span class="plan-demo-upsell">No ' + escapeHtmlText(planNote.nextPlanLabel) + ": " + escapeHtmlText(planNote.upsellLabels.slice(0, 3).join(", ")) + ".</span>";
-  return '<a class="plan-demo-band plan-demo-' + planNote.planName + '" href="#/planos">' +
+  if (!planNote.showBand) { return ""; }
+  return '<a class="plan-demo-band plan-demo-' + planNote.planName + '" href="' + planNote.plansLinkHash + '">' +
     '<span class="plan-badge">' + escapeHtmlText(planNote.planLabel) + "</span>" +
-    '<span class="plan-demo-text">Loja de exemplo do plano ' + escapeHtmlText(planNote.planLabel) + upsellHtml + "</span>" +
+    '<span class="plan-demo-text">Loja de exemplo do plano ' + escapeHtmlText(planNote.planLabel) + "</span>" +
     '<span class="plan-demo-arrow" aria-hidden="true">→</span></a>';
 }
 
