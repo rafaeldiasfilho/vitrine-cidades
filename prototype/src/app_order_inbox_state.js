@@ -3,10 +3,13 @@
    ("Meus pedidos") and the store inbox (#/dono) read the same list, so a presenter can open both in two tabs and
    see the status change live (the "storage" event). Never sent anywhere; forgotten after 2 days. */
 
-var APP_ORDER_STORAGE_KEY = "vitrine-demo-app-orders-v1";
+/* v2 (10/12): states marked by the store, with their times. v1 orders (with "aceitar · 30 min") are simply dropped. */
+var APP_ORDER_STORAGE_KEY = "vitrine-demo-app-orders-v2";
+var APP_ORDER_OLD_STORAGE_KEYS = ["vitrine-demo-app-orders-v1"];
 
 function loadAppOrders() {
   try {
+    APP_ORDER_OLD_STORAGE_KEYS.forEach(function (oldKey) { window.localStorage.removeItem(oldKey); });
     var storedText = window.localStorage.getItem(APP_ORDER_STORAGE_KEY);
     if (!storedText) { return []; }
     var validationResult = validateStoredAppOrders(JSON.parse(storedText), Date.now());

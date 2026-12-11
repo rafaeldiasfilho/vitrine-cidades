@@ -55,8 +55,8 @@
 .send-mark-hint { margin: 0 16px 10px; text-align: center; font-size: var(--text-meta); }
 .my-order-items { margin: 0 0 var(--space-2); font-size: var(--text-meta); }
 .my-order-owner-link { font-size: var(--text-small); }
-.order-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; list-style: none; margin: 0 0 var(--space-2); padding: 0; }
-.order-track-step { padding-top: 8px; border-top: 4px solid var(--line); font-size: 13px; color: var(--ink-soft); }
+.order-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; list-style: none; margin: 0 0 var(--space-2); padding: 0; }
+.order-track-step { padding-top: 8px; border-top: 4px solid var(--line); font-size: 12px; line-height: 1.25; color: var(--ink-soft); }
 .order-track-step.is-reached { border-top-color: var(--wa-green); color: var(--ink); font-weight: 600; }
 
 /* Store inbox on the owner dashboard */
