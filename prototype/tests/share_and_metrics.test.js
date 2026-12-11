@@ -46,9 +46,10 @@ test("every demo product has a slug that makes a valid share link", () => {
 test("every owner number has name, definition, origin event and limitation, and access limits what is listed", () => {
   assert.ok(MD.OWNER_METRIC_DEFINITIONS.length >= 8);
   MD.OWNER_METRIC_DEFINITIONS.forEach((metric) => ["metricName", "definition", "originEvent", "limitation"].forEach((field) => assert.ok(metric[field].length > (field === "metricName" ? 3 : 10), metric.metricKey + " " + field)));
-  assert.equal(MD.listOwnerMetricDefinitions({ canSeeTrends: false, canSeeReports: false }).length, 3);
-  assert.equal(MD.listOwnerMetricDefinitions({ canSeeTrends: true, canSeeReports: false }).length, 7);
-  assert.equal(MD.listOwnerMetricDefinitions({ canSeeTrends: true, canSeeReports: true }).length, MD.OWNER_METRIC_DEFINITIONS.length);
+  /* 10/12: + meta da semana (todos), colunas de 7 dias (só Grátis), período anterior e 12 meses (Pro). */
+  assert.equal(MD.listOwnerMetricDefinitions({ canSeeTrends: false, canSeeReports: false }).length, 5);
+  assert.equal(MD.listOwnerMetricDefinitions({ canSeeTrends: true, canSeeReports: false }).length, 8);
+  assert.equal(MD.listOwnerMetricDefinitions({ canSeeTrends: true, canSeeReports: true }).length, MD.OWNER_METRIC_DEFINITIONS.length - 1);
 });
 
 test("the definitions never call a click or an opened chat a sale or a sent order", () => {

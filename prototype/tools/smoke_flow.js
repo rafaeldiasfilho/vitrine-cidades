@@ -112,6 +112,20 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   check("painel do dono mostra o pedido de teste na fita de hoje", await page.locator(".cash-tape .test-tag").count() >= 1);
   check("painel do dono (Pro) tem gráfico, produtos e horário de movimento",
     await page.locator(".owner-chart-svg .chart-bar").count() === 7 && await page.locator(".product-rank-row").count() > 0 && await page.locator(".heat-table").count() === 1);
+  check("painel do dono (Pro) mostra o período anterior atrás das colunas e os 12 meses",
+    await page.locator(".owner-chart-svg .chart-bar-previous").count() > 0 && await page.locator(".month-columns .month-column").count() === 12);
+  check("meta da semana tem os 7 dias, de segunda a domingo", await page.locator(".week-days .week-day").count() === 7);
+  await page.locator(".owner-week-goal .goal-edit summary").click();
+  await page.fill("#owner-week-goal-input", "2,5");
+  await page.click('#owner-week-goal-form button[type="submit"]');
+  check("meta da semana recusa número quebrado", /só o número/.test(await page.locator("#owner-week-goal-error").innerText()));
+  await page.fill("#owner-week-goal-input", "45");
+  await page.click('#owner-week-goal-form button[type="submit"]');
+  check("meta da semana salva vale depois de redesenhar", /de 45 pedidos/.test(await page.locator(".owner-week-goal .goal-numbers").innerText()));
+  await page.selectOption("#owner-plan-select", "free");
+  check("no Grátis aparecem as colunas de 7 dias e a meta da semana, sem 12 meses",
+    await page.locator(".week-columns .week-column").count() === 7 && await page.locator(".owner-week-goal").count() === 1 && await page.locator(".month-columns").count() === 0);
+  await page.selectOption("#owner-plan-select", "pro");
   await page.click('[data-period-days="30"]');
   check("trocar para 30 dias redesenha o gráfico", await page.locator(".owner-chart-svg .chart-bar").count() === 30);
   await page.fill("#history-search-input", "x-salada");

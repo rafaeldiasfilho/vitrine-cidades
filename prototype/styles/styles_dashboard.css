@@ -240,3 +240,53 @@
   .owner-pair > .owner-card { margin: 0; }
   .owner-col-period > .owner-pair { margin-left: var(--space-4); }
 }
+
+/* ---- week goal (every plan): seven day boxes; a filled box reached the goal's daily pace ---- */
+.week-days { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: var(--space-3) 0 var(--space-1); padding: 0; }
+.week-day {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: var(--radius-control);
+  border: 1px solid var(--line); background: var(--card); font-variant-numeric: tabular-nums;
+}
+.week-day-label { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+.week-day-count { font-size: 17px; font-weight: 700; line-height: 1.2; }
+.week-day.is-on-pace { background: color-mix(in srgb, var(--accent-text) 16%, var(--card)); border-color: var(--accent-text); }
+.week-day.is-today { border-width: 2px; border-color: var(--ink); }
+.week-day.is-future { border-style: dashed; color: var(--ink-soft); }
+.week-goal-legend { display: flex; align-items: center; gap: var(--space-1); margin: var(--space-1) 0 0; font-size: 13px; color: var(--ink-soft); }
+.week-legend-box {
+  display: inline-block; width: 14px; height: 14px; border-radius: 4px; flex: 0 0 auto;
+  background: color-mix(in srgb, var(--accent-text) 16%, var(--card)); border: 1px solid var(--accent-text);
+}
+
+/* ---- Grátis history: last 7 closed days in columns, the count on top of each ---- */
+.week-columns, .month-columns { list-style: none; display: grid; align-items: end; margin: var(--space-2) 0; padding: 0; font-variant-numeric: tabular-nums; }
+.week-columns { grid-template-columns: repeat(7, 1fr); gap: var(--space-2); }
+.month-columns { grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.week-column, .month-column { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.week-column-value { font-size: 14px; font-weight: 700; }
+.month-column-value { font-size: 11px; font-weight: 700; min-height: 14px; white-space: nowrap; }
+.week-column-track { display: flex; align-items: flex-end; width: 100%; height: 110px; }
+.month-column-track { display: flex; align-items: flex-end; width: 100%; height: 120px; }
+.week-column-bar, .month-column-bar { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--accent-text) 55%, var(--card)); }
+.week-column.is-best .week-column-bar, .month-column.is-best .month-column-bar { background: var(--accent-text); }
+.month-column.is-partial .month-column-bar {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent-text) 55%, var(--card)) 0 4px, color-mix(in srgb, var(--accent-text) 18%, var(--card)) 4px 8px);
+}
+.week-column-label, .month-column-label { font-size: 12px; color: var(--ink-soft); }
+.week-columns-summary, .month-columns-summary { margin: var(--space-2) 0 0; }
+
+/* ---- Pro: the period before, a light wider column behind each one ---- */
+.chart-bar-previous { fill: color-mix(in srgb, var(--ink-soft) 34%, var(--card)); }
+/* Bug 10/12: on the dark card the previous-period mark almost disappeared. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chart-bar-previous { fill: color-mix(in srgb, var(--ink-soft) 55%, var(--card)); }
+  :root:not([data-theme="light"]) .chart-legend-swatch.is-previous { background: color-mix(in srgb, var(--ink-soft) 55%, var(--card)); }
+}
+:root[data-theme="dark"] .chart-bar-previous { fill: color-mix(in srgb, var(--ink-soft) 55%, var(--card)); }
+:root[data-theme="dark"] .chart-legend-swatch.is-previous { background: color-mix(in srgb, var(--ink-soft) 55%, var(--card)); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-2) 0 0; font-size: 13px; color: var(--ink-soft); }
+.chart-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+.chart-legend-swatch.is-current { background: var(--accent-text); }
+.chart-legend-swatch.is-previous { background: color-mix(in srgb, var(--ink-soft) 34%, var(--card)); }
+.chart-tooltip-previous { opacity: 0.8; }
