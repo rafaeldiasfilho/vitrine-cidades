@@ -18,6 +18,8 @@ var MERCHANT_PLAN_ADDED_FEATURES = {
   plus: ["custom_accent_theme", "product_photos", "featured_highlights", "weekly_stats"],
   pro: ["featured_product_showcase", "rich_motion", "product_video", "story_image_generator", "sales_reports"]
 };
+/* Monthly prices in reais, set by Rafael on 2026-12-10 (Plus 140, Pro 200). */
+var MERCHANT_PLAN_MONTHLY_PRICES = { free: 0, plus: 140, pro: 200 };
 var MERCHANT_PLAN_PRODUCT_LIMITS = { free: 30, plus: 150, pro: null };
 /* RDC 44/2009 art. 54 (not legal advice): pharmacies get no promotion or product showcase, whatever the plan. */
 var PHARMACY_BLOCKED_FEATURES = ["featured_highlights", "featured_product_showcase", "story_image_generator", "product_video"];
@@ -84,7 +86,7 @@ function setMerchantPlanInBusiness(business, planName) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     MERCHANT_PLAN_ORDER: MERCHANT_PLAN_ORDER, MERCHANT_PLAN_LABELS: MERCHANT_PLAN_LABELS,
-    resolveMerchantPlan: resolveMerchantPlan, listMerchantPlanFeatures: listMerchantPlanFeatures,
+    MERCHANT_PLAN_MONTHLY_PRICES: MERCHANT_PLAN_MONTHLY_PRICES, resolveMerchantPlan: resolveMerchantPlan, listMerchantPlanFeatures: listMerchantPlanFeatures,
     isMerchantFeatureEnabled: isMerchantFeatureEnabled, countMerchantProducts: countMerchantProducts,
     checkMerchantProductLimit: checkMerchantProductLimit, buildMerchantPlanClassNames: buildMerchantPlanClassNames,
     setMerchantPlanInBusiness: setMerchantPlanInBusiness, arePlanScreensArchived: arePlanScreensArchived,

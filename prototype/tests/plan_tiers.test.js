@@ -58,3 +58,11 @@ test("Pro's ticked extras arrive ticked in the order sheet", () => {
 test("the plan styles are loaded by the page", () => {
   assert.match(readProjectFile("index.html"), /href="styles\/styles_plan_tiers\.css\?v=/);
 });
+
+test("plan prices are Grátis 0, Plus 140 and Pro 200 per month, and the screen shows them", () => {
+  const { MERCHANT_PLAN_MONTHLY_PRICES } = require("../src/merchant_plan_logic.js");
+  assert.deepEqual(MERCHANT_PLAN_MONTHLY_PRICES, { free: 0, plus: 140, pro: 200 });
+  const screen = readProjectFile("src/screen_plans.js");
+  assert.match(screen, /MERCHANT_PLAN_MONTHLY_PRICES\[planRow\.planName\]/);
+  assert.doesNotMatch(screen, /preço a definir/);
+});
