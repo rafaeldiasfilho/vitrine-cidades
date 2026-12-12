@@ -33,7 +33,7 @@
 .store-qr-url { margin: 4px 0 var(--space-2); font-size: 13px; color: var(--ink-soft); word-break: break-all; }
 .letter-roll-char { display: inline-block; }
 
-/* "Mais pedidos" (12/12, in place of the wooden shelf): three plain cards, no frame around them, no planks, no motion. */
+/* "Destaques da casa" (12/12, in place of the wooden shelf): three plain cards, no frame around them, no planks, no motion. */
 .plan-showcase.shelf-showcase { padding: 0; background: none; border: 0; border-radius: 0; }
 .shelf-showcase .section-heading { margin: 0 0 var(--space-2); }
 .most-ordered-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }

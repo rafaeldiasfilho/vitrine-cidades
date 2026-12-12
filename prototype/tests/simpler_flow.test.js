@@ -1,6 +1,6 @@
 "use strict";
 /* 12/12, Rafael: "deixar mais simples e direto, sem se perder" + "não gostei do efeito destaques da vitrine".
-   Guards for the simpler flow: store page goes straight to the menu, "Ver sacola" bar, "Mais pedidos" in place of the
+   Guards for the simpler flow: store page goes straight to the menu, "Ver sacola" bar, "Destaques da casa" in place of the
    wooden shelf, a home without the same shops three times, a short privacy line in the bag. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -51,7 +51,7 @@ test("store page: the menu comes right after the shop's basics; the rest waits i
   assert.doesNotMatch(plan, /buildPlanDemoBandHtml|buildPlanToolsHtml/, "plan note and tools are not above the menu any more");
 });
 
-test("'Mais pedidos' replaces the wooden shelf: at most 3 plain cards, no planks, no glass, no motion", () => {
+test("'Destaques da casa' replaces the wooden shelf: at most 3 plain cards, no planks, no glass, no motion", () => {
   global.escapeHtmlText = (text) => String(text);
   global.formatPriceCentsAsBRL = (cents) => "R$ " + (cents / 100).toFixed(2).replace(".", ",");
   global.resolveProductAd = () => ({});
@@ -67,7 +67,7 @@ test("'Mais pedidos' replaces the wooden shelf: at most 3 plain cards, no planks
   const business = { menuSections: [{ products: [product("a"), product("b"), product("c"), product("d"), product("e", { soldOut: true })] }] };
   const html = build(business);
   assert.equal((html.match(/class="most-ordered-card"/g) || []).length, 3, "eight in Sushi Hana before, three now");
-  assert.match(html, /<h2 class="section-heading" id="most-ordered-title">Mais pedidos<\/h2>/);
+  assert.match(html, /<h2 class="section-heading" id="most-ordered-title">Destaques da casa<\/h2>/);
   assert.doesNotMatch(html, /shelf-plank|shelf-glass-shine|Destaques da vitrine|rotate/);
   assert.equal(build({ menuSections: [{ products: [product("a")] }] }), "", "one product is not a list");
   const css = read("styles/styles_showcases.css") + read("styles/styles_motion.css");
@@ -106,10 +106,16 @@ test("bug 12/12 (Dona Lurdes): 'Planos' no longer promises the wooden shelf", ()
   const { describeStoreEffectPlanLines } = require("../src/store_effect_plan_logic.js");
   const source = read("src/store_effect_plan_logic.js");
   assert.doesNotMatch(source, /prateleira de destaques|Sem extras: prateleira/);
-  assert.match(source, /mais pedidos, vídeo do prato/);
+  assert.match(source, /destaques da casa, vídeo do prato/);
   assert.ok(describeStoreEffectPlanLines === undefined || typeof describeStoreEffectPlanLines === "function");
 });
 
 test("bug 12/12 (Dona Lurdes): on a computer the city button does not stretch like a search box", () => {
   assert.match(read("styles/styles_desktop.css"), /\.city-selector-button \{ justify-self: start; \}/);
+});
+
+test("12/12 (Rafael): the owner's picks are called 'Destaques da casa', never 'Mais pedidos' (the app counts no orders)", () => {
+  const files = ["src/screen_plan_showcases.js", "src/plan_showcase_logic.js", "src/store_effect_logic.js", "src/store_effect_plan_logic.js"].map(read).join("\n");
+  assert.doesNotMatch(files, /Mais pedidos|mais pedidos, vídeo/);
+  assert.match(read("src/store_effect_logic.js"), /effectLabel: "Destaques da casa"/);
 });

@@ -93,9 +93,9 @@ function listStoreEffectPlanSummaryLines(planName) {
   if (!rules) { return []; }
   var lines = [];
   lines.push(rules.coverNames === null ? "Todas as capas, inclusive a cortina com as fotos dos produtos" : "Capa com troca suave das fotos (a mesma em todas as lojas)");
-  if (rules.extrasLimit === 0) { lines.push("Sem extras: mais pedidos, vídeo e story vêm no Plus"); }
-  else if (rules.extrasLimit === null) { lines.push("Todos os extras ligados ao mesmo tempo: mais pedidos, vídeo do prato e imagem para story"); }
-  else { lines.push("Até " + rules.extrasLimit + " extras à sua escolha: mais pedidos, vídeo do prato, imagem para story"); }
+  if (rules.extrasLimit === 0) { lines.push("Sem extras: destaques da casa, vídeo e story vêm no Plus"); }
+  else if (rules.extrasLimit === null) { lines.push("Todos os extras ligados ao mesmo tempo: destaques da casa, vídeo do prato e imagem para story"); }
+  else { lines.push("Até " + rules.extrasLimit + " extras à sua escolha: destaques da casa, vídeo do prato, imagem para story"); }
   /* Dona Lurdes 10/12: "(não entram na conta)" left the shop owner asking "que conta?"; say which limit, and only where one exists. */
   if (!rules.allowsSeasonal) { lines.push("Datas comemorativas vêm no Plus"); }
   else if (rules.extrasLimit === null) { lines.push("Datas comemorativas, como o enfeite de Natal"); }
