@@ -72,7 +72,7 @@ test("bug page layers over the bottom nav on iPhone: the nav stacks above page c
   pageLayers.forEach((layer) => assert.ok(layer < navLayer, "page layer " + layer + " stays under the nav"));
 });
 
-test("tapping a product picture opens the spotlight, once; a 'Mais pedidos' card opens the order sheet (12/12)", () => {
+test("tapping a product picture opens the spotlight, once; a 'Destaques da casa' card opens the order sheet (12/12)", () => {
   const businessSource = readProjectFile("src/screen_business_page.js");
   assert.match(businessSource, /class="menu-product-emoji menu-product-zoom[^"]*" data-zoom-product-slug=/);
   assert.match(businessSource, /\[data-zoom-product-slug\]"\)\.forEach[\s\S]{0,200}openProductSpotlight\(business,/);

@@ -43,14 +43,14 @@ function buildShelfPictureHtml(business, menuProduct) {
   return adView.photoSrc ? buildProductAdPictureHtml(adView, "shelf") : (menuProduct.productEmoji || "🍽️");
 }
 
-/* "Mais pedidos" (Rafael 12/12: the wooden shelf with tilted tags read as noise and repeated half the menu): at most 3 plain cards,
+/* "Destaques da casa" (Rafael 12/12; named so because the owner picks them, the app counts no orders. The wooden shelf with tilted tags read as noise and repeated half the menu): at most 3 plain cards,
    photo, name and price, no planks and no animation. Still the merchant's "prateleira" effect, so "Aparência" turns it on and off. */
 var MOST_ORDERED_LIMIT = 3;
 function buildShelfShowcaseHtml(business) {
   var shelfProducts = listShowcaseProducts(business).slice(0, MOST_ORDERED_LIMIT);
   if (shelfProducts.length < 2) { return ""; }
   return '<section class="plan-showcase shelf-showcase" aria-labelledby="most-ordered-title">' +
-    '<h2 class="section-heading" id="most-ordered-title">Mais pedidos</h2><div class="most-ordered-row">' +
+    '<h2 class="section-heading" id="most-ordered-title">Destaques da casa</h2><div class="most-ordered-row">' +
     shelfProducts.map(function (menuProduct) {
       return '<button type="button" class="most-ordered-card" data-shelf-product-slug="' + escapeHtmlText(menuProduct.productSlug) + '">' +
         '<span class="shelf-item-emoji most-ordered-picture" aria-hidden="true">' + buildShelfPictureHtml(business, menuProduct) + "</span>" +
@@ -66,7 +66,7 @@ function buildSeasonGarlandHtml(business) {
     '<span class="season-garland-text">Boas festas!</span><span class="season-garland-sub">' + escapeHtmlText(business.businessName) + " deseja um feliz Natal.</span></div>";
 }
 
-/* Above the menu only the date decoration and "Mais pedidos"; the plan note and the QR/video/story tools live in "Sobre a loja". */
+/* Above the menu only the date decoration and "Destaques da casa"; the plan note and the QR/video/story tools live in "Sobre a loja". */
 function buildPlanShowcasesHtml(business) {
   var showcaseHtml = buildSeasonGarlandHtml(business);
   if (isStoreExtraEffectOn(business, "prateleira")) { return showcaseHtml + buildShelfShowcaseHtml(business); }
@@ -77,7 +77,7 @@ function wireShelfShowcase(screenRootElement, business) {
   screenRootElement.querySelectorAll("[data-shelf-product-slug]").forEach(function (shelfButton) {
     shelfButton.addEventListener("click", function () {
       var menuProduct = findMenuProductBySlug(business, shelfButton.getAttribute("data-shelf-product-slug"));
-      /* "Mais pedidos" goes straight to the order sheet (one tap less than the big picture view). */
+      /* "Destaques da casa" goes straight to the order sheet (one tap less than the big picture view). */
       if (menuProduct) { openProductSheet(business, menuProduct); }
     });
   });
