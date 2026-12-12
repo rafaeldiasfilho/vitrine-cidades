@@ -72,12 +72,12 @@ test("bug page layers over the bottom nav on iPhone: the nav stacks above page c
   pageLayers.forEach((layer) => assert.ok(layer < navLayer, "page layer " + layer + " stays under the nav"));
 });
 
-test("tapping a product picture, a shelf item opens the spotlight, once", () => {
+test("tapping a product picture opens the spotlight, once; a 'Mais pedidos' card opens the order sheet (12/12)", () => {
   const businessSource = readProjectFile("src/screen_business_page.js");
   assert.match(businessSource, /class="menu-product-emoji menu-product-zoom[^"]*" data-zoom-product-slug=/);
   assert.match(businessSource, /\[data-zoom-product-slug\]"\)\.forEach[\s\S]{0,200}openProductSpotlight\(business,/);
   const showcaseSource = readProjectFile("src/screen_plan_showcases.js");
-  assert.match(showcaseSource, /if \(menuProduct\) \{ openProductSpotlight\(business, menuProduct,/);
+  assert.match(showcaseSource, /if \(menuProduct\) \{ openProductSheet\(business, menuProduct\); \}/);
   const spotlightSource = readProjectFile("src/screen_product_spotlight.js");
   assert.match(spotlightSource, /if \(!menuProduct \|\| document\.querySelector\(SPOTLIGHT_OPEN_GUARD_SELECTOR\)\) \{ return; \}/, "double tap opens one view");
   assert.match(spotlightSource, /attachModalHistoryEntry\(/, "phone back button closes it and stays on the store");

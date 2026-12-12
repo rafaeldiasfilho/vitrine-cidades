@@ -13,7 +13,7 @@ var STORE_EFFECT_DEFAULT = "suave";
 var STORE_EFFECT_CATALOG = {
   suave: { effectKind: "cover", effectLabel: "Troca suave", effectHint: "As fotos da capa trocam com um esmaecido.", isPromotional: false, suitsCategories: [] },
   cortina: { effectKind: "cover", effectLabel: "Cortina", effectHint: "A foto nova sobe de baixo para cima, como uma cortina.", isPromotional: false, suitsCategories: ["lanchonetes", "japonesa", "comida-caseira"] },
-  prateleira: { effectKind: "showcase", effectLabel: "Prateleira de destaques", effectHint: "Os produtos em destaque numa prateleira de vitrine.", isPromotional: true, suitsCategories: ["lanchonetes", "comida-caseira", "sorveterias", "japonesa"] },
+  prateleira: { effectKind: "showcase", effectLabel: "Mais pedidos", effectHint: "Até 3 produtos em destaque, em cartões simples, antes do cardápio.", isPromotional: true, suitsCategories: ["lanchonetes", "comida-caseira", "sorveterias", "japonesa"] },
   video: { effectKind: "tool", effectLabel: "Vídeo do prato", effectHint: "Um vídeo curto do prato, com capítulos.", isPromotional: true, suitsCategories: ["japonesa", "comida-caseira"] },
   story: { effectKind: "tool", effectLabel: "Imagem para story", effectHint: "Uma imagem pronta do produto para postar no story.", isPromotional: true, suitsCategories: ["lanchonetes", "comida-caseira", "sorveterias", "japonesa"] },
   /* A decoration, not a promotion: no price, no product. First date effect because December is now; Páscoa, festa junina

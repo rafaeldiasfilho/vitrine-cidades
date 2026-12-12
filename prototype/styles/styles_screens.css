@@ -51,14 +51,6 @@
 .category-tile.tile-farmacias { background: var(--tile-pharmacy-bg); border-color: var(--tile-pharmacy-line); }
 
 /* Horizontal rail */
-.open-now-rail { display: flex; gap: 10px; overflow-x: auto; padding: 2px 16px 6px; scrollbar-width: none; }
-.open-now-card {
-  flex: 0 0 150px; background: var(--card); border: 1px solid var(--line);
-  border-radius: var(--radius-card); padding: var(--space-3); font-size: var(--text-meta);
-}
-.open-now-card .open-now-emoji { font-size: 24px; }
-.open-now-card .open-now-name { font-weight: 700; margin-top: 4px; }
-.open-now-card .open-now-meta { color: var(--ink-soft); font-size: var(--text-small); margin-top: 2px; }
 
 /* Business list rows */
 .business-list { margin: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
@@ -172,8 +164,6 @@
 .info-tag.tag-cheapest { background: transparent; border: 1px solid var(--open-green); color: var(--open-green); }
 .preview-stale { opacity: 0.6; }
 .sold-out-state { margin-left: auto; color: var(--ink-soft); font-size: var(--text-small); }
-.awning-merchant-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-1); color: var(--on-awning); font-size: var(--text-body); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.merchant-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 16px; }
 .preview-product-pair { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 8px; }
 .merchant-preview-frame { margin: 0 16px; border: 2px dashed var(--field-line); border-radius: var(--radius-card); overflow: hidden; background: var(--paper); }
 .merchant-preview-frame .back-button { display: none; }
@@ -193,6 +183,11 @@
   .handout-qr svg { width: 70mm; }
 }
 .privacy-notice-text { margin: var(--space-1) var(--space-4) var(--space-4); font-size: var(--text-small); line-height: 1.45; color: var(--ink-soft); }
+.privacy-notice-text > summary { cursor: pointer; list-style: none; min-height: 44px; display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; }
+.privacy-notice-text > summary::-webkit-details-marker { display: none; }
+.privacy-more { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.privacy-notice-text[open] .privacy-more { display: none; }
+.privacy-notice-text p { margin: 0; }
 
 /* Mobile fixes (2026-12-04): prices never split from "R$", fixed checkout footer */
 .pharmacy-price-row > span:last-child { flex: none; white-space: nowrap; }
@@ -235,18 +230,6 @@
 .business-row-meta .status-chip { white-space: normal; max-width: 100%; }
 .storefront:active { transform: translateY(1px); }
 
-/* "Abertos agora" clothesline: cards hang on cords from a wire, with a yellow peg. */
-.open-now-line { position: relative; }
-.open-now-line::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; z-index: 1; background: var(--sign-cord); border-radius: 2px; pointer-events: none; }
-.open-now-rail { align-items: flex-start; padding: 0 16px 14px; }
-.open-now-card {
-  --hang-drop: 0px; position: relative; flex: 0 0 150px; margin-top: calc(26px + var(--hang-drop));
-  border-top: 4px solid var(--paint); box-shadow: 0 3px 0 rgba(27, 24, 56, 0.06);
-  transform-origin: 50% calc(-17px - var(--hang-drop));
-}
-.open-now-card::before { content: ""; position: absolute; left: 50%; width: 2px; margin-left: -1px; top: calc(-21px - var(--hang-drop)); height: calc(17px + var(--hang-drop)); background: var(--sign-cord); }
-.open-now-card::after { content: ""; position: absolute; left: 50%; top: -13px; width: 12px; height: 16px; margin-left: -6px; background: var(--sun); border: 1.5px solid var(--sign-cord); border-radius: 3px; }
-.open-now-card .open-now-name { font-family: var(--font-display); font-stretch: var(--sign-stretch); font-size: 17px; font-weight: 800; line-height: 1.2; }
 
 /* Store page: the facade. Awning across the top, painted sign board, a window with the emoji, the door sign. */
 .business-cover { height: 222px; display: block; }
@@ -374,3 +357,37 @@
 .field-hint-text { display: block; margin-top: 4px; font-size: var(--text-small); color: var(--ink-soft); }
 .print-slot { height: 10px; margin: 0 4px -4px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 70%, transparent); position: relative; z-index: 1; }
 .confirm-button.is-confirmed { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--awning-deep); }
+
+/* "Ver sacola" bar (12/12): above the tabs while the bag has something; z-index 29 keeps it under the nav and the sheets.
+   The page gets room at the bottom so the bar never hides the last product. Computer: the slip beside the menu does this job. */
+.cart-bar { position: fixed; left: var(--space-3); right: var(--space-3); bottom: calc(var(--nav-height, 80px) + var(--space-2)); z-index: 29;
+  display: flex; align-items: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-4); border-radius: var(--radius-control);
+  background: var(--awning); color: var(--on-awning); font-weight: 700; font-size: 16px; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+.cart-bar[hidden] { display: none; }
+.cart-bar-label { flex: 1; }
+.cart-bar:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+body.has-cart-bar #screen-root { padding-bottom: 72px; }
+@keyframes cart-bar-pop { 0% { transform: translateY(12px); opacity: .4; } 100% { transform: none; opacity: 1; } }
+.cart-bar-pop { animation: cart-bar-pop 260ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .cart-bar-pop { animation: none; } }
+@media (min-width: 960px) { .cart-bar { display: none; } body.has-cart-bar #screen-root { padding-bottom: 0; } }
+
+/* "Sobre a loja" (12/12): what tells about the shop waits after the menu, closed, one tap to open. */
+.store-about { margin: var(--space-5, 24px) var(--space-4) 0; border-top: 1px solid var(--line); }
+.store-about-summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-weight: 700; font-size: 18px; cursor: pointer; list-style: none; }
+.store-about-summary::-webkit-details-marker { display: none; }
+.store-about-summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--ink-soft); }
+.store-about[open] > .store-about-summary::after { content: "−"; }
+.store-about-summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
+.store-about-body { margin: 0 calc(-1 * var(--space-4)); padding-bottom: var(--space-2); }
+
+/* Simpler home (12/12): a search field in the header, plantão in one line, one way in for shop owners. */
+.home-search-link { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; margin-top: var(--space-3); padding: 0 var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--card); color: var(--ink-soft); font-size: var(--text-body); text-decoration: none; }
+.home-search-link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
+.home-search-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.duty-banner-compact { align-items: center; }
+.home-merchant-entry { margin: var(--space-5) var(--space-4) 0; }
+.home-merchant-button { display: block; width: 100%; text-align: center; }
+.home-merchant-more { margin: var(--space-3) 0 0; font-size: var(--text-small); color: var(--ink-soft); line-height: 1.8; }
+.home-merchant-more a { color: var(--ink); font-weight: 600; }

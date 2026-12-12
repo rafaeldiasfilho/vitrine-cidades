@@ -51,8 +51,18 @@ function buildBusinessHeadHtml(business, openStatus) {
     }).join("") + "</ul></div>" +
     '<div class="payment-chip-row">' + business.paymentMethods.map(function (paymentMethod) {
       return '<span class="payment-chip">' + escapeHtmlText(paymentMethod) + "</span>";
-    }).join("") + "</div>" + buildStorePromiseSealHtml(business) + buildStoreShareButtonHtml(business)) +
-    buildOperatingNoticeHtml(openStatus, business) + buildProfileBadgeHtml(business);
+    }).join("") + "</div>") +
+    buildOperatingNoticeHtml(openStatus, business);
+}
+
+/* Simpler store page (Rafael 12/12, "sem se perder"): the top only helps to order (cover, hours, delivery, payment, then the menu).
+   Everything else about the shop (price promise, seal, who runs it, share, QR, plan note) waits in "Sobre a loja", after the menu. */
+function buildStoreAboutHtml(business) {
+  /* A pharmacy already has "Sobre esta farmácia" above: its fold is about the business data instead (no two "Sobre" in a row). */
+  var aboutTitle = Array.isArray(business.pharmacyProducts) ? "Mais dados da farmácia" : "Sobre a loja";
+  return '<details class="store-about"><summary class="store-about-summary">' + aboutTitle + '</summary><div class="store-about-body">' +
+    buildStorePromiseSealHtml(business) + buildProfileBadgeHtml(business) + buildStoreTrustHtml(business) +
+    buildStoreShareButtonHtml(business) + buildPlanDemoBandHtml(business) + buildPlanToolsHtml(business) + "</div></details>";
 }
 
 /* Spec v1.1, seção 6: the page always says whether the hours were confirmed today, or are just the usual ones. */
@@ -234,9 +244,10 @@ function renderBusinessScreen(screenRootElement, businessSlug, sharedProductSlug
   var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
   /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
   screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + buildStoreBrandScopeClassName(business) + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
-    buildLeftoverCardHtml(business) + buildStoreTrustHtml(business) +
-    (isServiceBusiness ? buildServiceListHtml(business) : isRetailBusiness ? buildRetailCatalogHtml(business) : isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) : buildMenuSectionsHtml(business) + buildOwnerTagsFootnoteHtml(business) +
-      '<div class="demo-footer-note">Toque em um produto para montar o pedido.</div>' + buildPhotoCreditsHtml(business)) + buildReportErrorButtonHtml(business) + "</div>" +
+    buildLeftoverCardHtml(business) +
+    (isServiceBusiness ? buildServiceListHtml(business) + buildStoreAboutHtml(business) : isRetailBusiness ? buildRetailCatalogHtml(business) + buildStoreAboutHtml(business)
+      : isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) + buildStoreAboutHtml(business) : buildMenuSectionsHtml(business) + buildStoreAboutHtml(business) + buildOwnerTagsFootnoteHtml(business) +
+      buildPhotoCreditsHtml(business)) + buildReportErrorButtonHtml(business) + "</div>" +
     (isPharmacyBusiness || isServiceBusiness || isRetailBusiness ? "" : buildDesktopCartPanelHtml(business)) + "</div>";
   wireDesktopCartPanel(screenRootElement);
 
@@ -382,7 +393,8 @@ function openProductSheet(business, menuProduct, sheetOptions) {
       if (!sheetOverlayElement.isConnected) { return; } /* the person left the store while the button confirmed */
       closeProductSheet();
       bumpCartTab();
-      showToastMessage(buildItemAddedToastText(readIsDesktopLayout()));
+      var addedToastText = buildItemAddedToastText(readIsDesktopLayout());
+      if (addedToastText) { showToastMessage(addedToastText); } else { popCartBar(); }
     });
   });
 }

@@ -146,7 +146,9 @@ test("wiring: the screens call the new pieces and none of them touches the cart"
   const businessPage = read("src/screen_business_page.js");
   ["buildStorePromiseSealHtml(", "buildStoreTrustHtml(", "buildLeftoverCardHtml(", "buildOwnerTagsHtml(", "wireStoreTrust("].forEach((call) => assert.ok(businessPage.includes(call), call));
   const home = read("src/screen_home.js");
-  ["buildCityMomentsHtml(", "buildCityLeftoversHtml(", "buildCityPicksHtml(", "wireCityMoments("].forEach((call) => assert.ok(home.includes(call), call));
+  /* 12/12 simpler home: "Pra agora" and "Escolhas da cidade" left the home (same shops shown three times); "Sobrou hoje" stays. */
+  assert.ok(home.includes("buildCityLeftoversHtml("));
+  ["buildCityMomentsHtml(", "buildCityPicksHtml("].forEach((call) => assert.ok(!home.includes(call), call));
   assert.ok(read("src/screen_merchant_panel.js").includes("buildOwnerDailyHtml("));
   assert.ok(read("src/app_router.js").includes('"o-que-voce-paga"'));
   ["src/screen_store_trust.js", "src/screen_city_moments.js", "src/screen_owner_daily.js", "src/owner_daily_state.js"].forEach((fileName) => {

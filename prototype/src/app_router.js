@@ -153,6 +153,33 @@ function updateCartBadgeCount() {
   var badgeSpokenElement = document.getElementById("nav-cart-count-text");
   if (badgeSpokenElement) { badgeSpokenElement.textContent = itemsCount > 0 ? ", " + itemsCount + (itemsCount === 1 ? " item" : " itens") : ""; }
   if (typeof refreshDesktopCartPanel === "function") { refreshDesktopCartPanel(); }
+  refreshCartBar();
+}
+
+/* "Ver sacola" bar above the tabs (buildCartBarView in desktop_layout_logic.js decides when it shows). */
+function refreshCartBar() {
+  var barElement = document.getElementById("cart-bar");
+  if (!barElement) { return; }
+  var screenRootElement = document.getElementById("screen-root");
+  var routeName = screenRootElement ? screenRootElement.getAttribute("data-route-name") : "inicio";
+  /* Same total as the bag's footer (Dona Lurdes 12/12: the bar said R$ 95 and the bag R$ 55): open shops only, delivery included. */
+  var bagTotalCents = typeof calculateBagGrandTotalCents === "function" && typeof readCartBusinesses === "function"
+    ? calculateBagGrandTotalCents(readCartBusinesses()) : calculateCartSubtotalCents(CURRENT_CART_STATE);
+  var barView = buildCartBarView(routeName, countCartItems(CURRENT_CART_STATE), bagTotalCents, readIsDesktopLayout());
+  barElement.hidden = !barView.isVisible;
+  document.body.classList.toggle("has-cart-bar", barView.isVisible);
+  if (!barView.isVisible) { return; }
+  barElement.querySelector(".cart-bar-label").textContent = barView.labelText;
+  barElement.querySelector(".cart-bar-total").textContent = formatPriceCentsAsBRL(barView.totalCents);
+}
+
+/* Right after "Adicionar" the bar nudges once, so the eye finds it (no motion when the person asked for less). */
+function popCartBar() {
+  var barElement = document.getElementById("cart-bar");
+  if (!barElement || barElement.hidden || readPrefersReducedMotion()) { return; }
+  barElement.classList.remove("cart-bar-pop");
+  void barElement.offsetWidth;
+  barElement.classList.add("cart-bar-pop");
 }
 
 /* Computer layout: the brand and the search field live in the top bar (hidden on phones, see styles_desktop.css). */

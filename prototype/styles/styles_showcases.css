@@ -33,16 +33,15 @@
 .store-qr-url { margin: 4px 0 var(--space-2); font-size: 13px; color: var(--ink-soft); word-break: break-all; }
 .letter-roll-char { display: inline-block; }
 
-/* Shelf (Plus, Doces da Dona Cida): a confectioner's glass case with wooden planks. */
-.shelf-case { position: relative; overflow: hidden; padding: var(--space-2) var(--space-2) 0; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(180deg, var(--paper), var(--card)); }
-.shelf-glass-shine { position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: translateX(-120%) skewX(-12deg); pointer-events: none; z-index: 2; }
-.shelf-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding-bottom: 14px; margin-bottom: var(--space-2); }
-.shelf-plank { position: absolute; left: -8px; right: -8px; bottom: 0; height: 12px; background: linear-gradient(180deg, #C89B6A, #9C6E42); border-radius: 2px; box-shadow: 0 4px 6px rgba(60, 35, 10, .25); }
-.shelf-item { --item-index: 0; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 4px; border: 0; background: none; color: var(--ink); cursor: pointer; font: inherit; text-align: center; }
-.shelf-item:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 10px; }
-.shelf-item-emoji { font-size: 44px; line-height: 1; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .22)); }
-.shelf-item-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
-.shelf-item-tag { font-size: 13px; font-weight: 800; background: var(--tag-paper); color: var(--tag-paper-ink); padding: 1px 8px; border-radius: 4px; transform: rotate(-3deg); }
+/* "Mais pedidos" (12/12, in place of the wooden shelf): three plain cards, no frame around them, no planks, no motion. */
+.plan-showcase.shelf-showcase { padding: 0; background: none; border: 0; border-radius: 0; }
+.shelf-showcase .section-heading { margin: 0 0 var(--space-2); }
+.most-ordered-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.most-ordered-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.most-ordered-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.most-ordered-picture { display: grid; place-items: center; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 8px; background: var(--paper); font-size: 40px; line-height: 1; margin-bottom: 2px; }
+.most-ordered-name { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.most-ordered-price { font-size: 14px; font-weight: 800; }
 
 /* Video and story sheets */
 .video-frame { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; margin-top: var(--space-2); }
