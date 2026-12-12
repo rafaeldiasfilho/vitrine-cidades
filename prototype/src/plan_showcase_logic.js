@@ -12,12 +12,12 @@ var merchantPlanApi = (typeof module !== "undefined" && module.exports) ? requir
 var PLAN_DEMO_STORES = {
   free: [{ businessSlug: "sorveteria-geladinho-demo", demoEffect: "Cardápio com animação leve" }],
   plus: [
-    { businessSlug: "doces-da-dona-cida-demo", demoEffect: "Prateleira de destaques e QR da loja" },
+    { businessSlug: "doces-da-dona-cida-demo", demoEffect: "Mais pedidos e QR da loja" },
     { businessSlug: "farmacia-central-demo", demoEffect: "QR da loja, sem destaque nem promoção (regra da farmácia)" }
   ],
   pro: [
-    { businessSlug: "sushi-hana-demo", demoEffect: "Prateleira de destaques, vídeo curto e imagem para story" },
-    { businessSlug: "lanchonete-do-trevo-demo", demoEffect: "Prateleira de destaques e imagem para story" }
+    { businessSlug: "sushi-hana-demo", demoEffect: "Mais pedidos, vídeo curto e imagem para story" },
+    { businessSlug: "lanchonete-do-trevo-demo", demoEffect: "Mais pedidos e imagem para story" }
   ]
 };
 

@@ -177,7 +177,9 @@ function buildCustomerFieldsHtml(cartEntries) {
     '<div class="field-error-text" id="error-delivery-address" role="alert"></div>' +
     '<label class="field-label" for="checkout-reference-input">Ponto de referência <span class="muted-text">(sem CEP, para o entregador achar)</span></label>' +
     '<input id="checkout-reference-input" class="field-input" placeholder="Ex.: perto da praça, casa de muro verde" autocomplete="off" enterkeyhint="next" maxlength="120" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryReferenceText) + '"></div>' +
-    '<p class="privacy-notice-text">' + escapeHtmlText(buildOrderPrivacyNoticeText(joinNamesInPortuguese(receiverNames), appStoresCount > 0)) + "</p>" +
+    /* 12/12, sacola enxuta: one line says where the data goes; the full LGPD notice opens with "Saiba mais". */
+    '<details class="privacy-notice-text"><summary>Seus dados vão só para a loja, para este pedido. <span class="privacy-more">Saiba mais</span></summary>' +
+    "<p>" + escapeHtmlText(buildOrderPrivacyNoticeText(joinNamesInPortuguese(receiverNames), appStoresCount > 0)) + "</p></details>" +
     buildRememberDataHtml();
 }
 
@@ -185,8 +187,7 @@ function buildCustomerFieldsHtml(cartEntries) {
 function buildRememberDataHtml() {
   var hasSavedData = readSavedCheckoutCustomer() !== null;
   return '<div class="remember-data"><label class="owner-daily-switch"><input type="checkbox" id="checkout-remember-input"' + (hasSavedData ? " checked" : "") + ">" +
-    '<span><strong>Lembrar meus dados neste aparelho</strong><span class="muted-text block-text">Nome, endereço e ponto de referência ficam só neste aparelho, para o próximo pedido. ' +
-    "Não vão para servidor nenhum e só chegam à loja quando você envia um pedido. Somem sozinhos em " + SAVED_CHECKOUT_RETENTION_DAYS + " dias.</span></span></label>" +
+    '<span><strong>Lembrar meus dados neste aparelho</strong><span class="muted-text block-text">Para o próximo pedido. Não vão para servidor nenhum; somem em ' + SAVED_CHECKOUT_RETENTION_DAYS + " dias.</span></span></label>" +
     (hasSavedData ? '<button type="button" class="ghost-button" id="checkout-forget-button">Apagar dados salvos</button>' : "") + "</div>";
 }
 
@@ -195,6 +196,13 @@ function buildRememberDataHtml() {
 function joinNamesInPortuguese(names) {
   if (names.length <= 1) { return names.join(""); }
   return names.slice(0, -1).join(", ") + " e " + names[names.length - 1];
+}
+
+/* Bug 12/12 (Dona Lurdes): the footer said "Total das 3 lojas" and the summary "Total das 2 lojas" for the same R$ 55.
+   Both count only the open shops, the ones the total adds up. */
+function buildBagTotalLabel(cartEntries) {
+  var openStoresCount = countOpenCartStores(cartEntries);
+  return openStoresCount > 1 ? "Total das " + openStoresCount + " lojas" : "Total";
 }
 
 function calculateBagGrandTotalCents(cartEntries) {
@@ -210,7 +218,7 @@ function buildCartTotalsHtml(cartEntries) {
       (isStoreFeeToAgree(cartEntry) ? " + entrega" : "") + "</span></div>";
   }).join("");
   return '<div class="totals-box">' + storeLines +
-    '<div class="totals-line totals-grand"><span>' + (countOpenCartStores(cartEntries) > 1 ? "Total das " + countOpenCartStores(cartEntries) + " lojas" : "Total") + "</span><span>" +
+    '<div class="totals-line totals-grand"><span>' + buildBagTotalLabel(cartEntries) + "</span><span>" +
     formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries)) + "</span></div>" +
     (cartEntries.length > 1 ? '<p class="totals-split-note">Cada loja cobra a parte dela, na entrega ou no Pix dela.</p>' : "") + "</div>";
 }
@@ -275,7 +283,7 @@ function renderCartScreen(screenRootElement) {
     buildCustomerFieldsHtml(cartEntries) + "</div>" +
     '<div class="checkout-side">' + buildCartTotalsHtml(cartEntries) +
     '<div class="demo-footer-note">Na demonstração, o pedido pelo app fica neste aparelho (veja no Painel do dono) e o de WhatsApp vai para um número de teste seu.</div>' +
-    '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>' + (cartEntries.length > 1 ? "Total das " + cartEntries.length + " lojas" : "Total") + "</span>" +
+    '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>' + buildBagTotalLabel(cartEntries) + "</span>" +
     '<strong id="checkout-footer-total-value">' + buildRollingNumberHtml(formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries))) + "</strong></div>" +
     '<p class="checkout-footer-fee-note" id="checkout-footer-fee-note"' + (cartEntries.some(isStoreFeeToAgree) ? "" : " hidden") + ">+ entrega a combinar com a loja</p>" +
     '<button class="primary-button" id="generate-order-button"' + (openStoresCount === 0 ? " disabled" : "") + ">" + escapeHtmlText(buildSendButtonLabel(cartEntries)) + "</button></div></div></div>";

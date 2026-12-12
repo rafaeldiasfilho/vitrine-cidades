@@ -45,9 +45,22 @@ function buildSideCartSummary(cartState, viewedBusinessSlug) {
   };
 }
 
-/* After "Adicionar": on a phone the cart is the bottom tab; on a computer it is the slip beside the menu. */
+/* After "Adicionar": on a computer the toast points to the slip beside the menu; on a phone the "Ver sacola" bar shows
+   up instead (12/12), so no toast covers the menu. */
 function buildItemAddedToastText(isDesktopLayout) {
-  return isDesktopLayout ? "Adicionado. Seu pedido está ao lado do cardápio." : "Adicionado. A sacola está na aba de baixo.";
+  return isDesktopLayout ? "Adicionado. Seu pedido está ao lado do cardápio." : "";
+}
+
+/* "Ver sacola" bar (Rafael 12/12, "sem se perder"): on a phone, while the bag has something and the person is still
+   browsing (início, categoria, loja, busca), a bar above the tabs says how much is in it and opens it. Never on the bag
+   or sending screens, never on the shop owner's screens, never on a computer (the slip is beside the menu there). */
+var CART_BAR_ROUTE_NAMES = ["inicio", "categoria", "loja", "buscar"];
+function buildCartBarView(routeName, itemsCount, subtotalCents, isDesktopLayout) {
+  var count = Number(itemsCount) || 0;
+  if (isDesktopLayout || count <= 0 || CART_BAR_ROUTE_NAMES.indexOf(routeName || "inicio") === -1) {
+    return { code: "SUCCESS_CART_BAR_HIDDEN", isVisible: false, labelText: "", totalCents: 0 };
+  }
+  return { code: "SUCCESS_CART_BAR_SHOWN", isVisible: true, labelText: "Ver sacola · " + count + (count === 1 ? " item" : " itens"), totalCents: Math.max(0, Number(subtotalCents) || 0) };
 }
 
 /* Screens for shop owners: the top bar marks "Para comerciantes" on them (dono/administrador/admin: owner dashboard). */
@@ -68,7 +81,7 @@ function shouldUseScreenTransition(transitionContext) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     DESKTOP_LAYOUT_MIN_WIDTH_PX: DESKTOP_LAYOUT_MIN_WIDTH_PX, DESKTOP_LAYOUT_MEDIA_QUERY: DESKTOP_LAYOUT_MEDIA_QUERY,
-    isDesktopLayoutWidth: isDesktopLayoutWidth, buildSideCartSummary: buildSideCartSummary, buildItemAddedToastText: buildItemAddedToastText,
+    isDesktopLayoutWidth: isDesktopLayoutWidth, buildSideCartSummary: buildSideCartSummary, buildItemAddedToastText: buildItemAddedToastText, buildCartBarView: buildCartBarView, CART_BAR_ROUTE_NAMES: CART_BAR_ROUTE_NAMES,
     MERCHANT_ROUTE_NAMES: MERCHANT_ROUTE_NAMES, isMerchantRouteName: isMerchantRouteName,
     shouldUseScreenTransition: shouldUseScreenTransition
   };

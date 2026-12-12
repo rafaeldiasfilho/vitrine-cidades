@@ -131,20 +131,20 @@
   }
   .home-city-name { font-size: 56px; letter-spacing: -1px; font-stretch: var(--sign-stretch); }
   .home-awning-subtitle { font-size: 20px; grid-column: 1; }
-  .awning-merchant-link { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 0 20px; border: 2px solid var(--on-awning); border-radius: var(--radius-pill); font-weight: 700; }
+  .home-search-link { display: none; } /* the top bar has the search field on a computer */
+  .city-selector-button { justify-self: start; } /* Dona Lurdes 12/12: stretched, it looked like a search box */
   .home-content { padding-top: var(--space-6); }
   .duty-banner { margin: 0; padding: 16px 20px; }
   .category-grid { margin: 0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-4); }
   .category-tile:last-child:nth-child(odd) { grid-column: auto; }
   .category-tile { min-height: 84px; font-size: 18px; }
   .category-tile:hover { border-color: var(--ink); }
-  .open-now-line { margin: 0 calc(-1 * var(--space-4)); }
   .storefront-street { margin: 0; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-5); }
   .storefront { transition: transform 0.15s ease, box-shadow 0.15s ease; }
   .storefront:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(27, 24, 56, 0.12); }
-  .merchant-links { margin: 0; }
-  /* The footer carries the merchant links on a computer, so the home list does not repeat them. */
-  .home-content > .section-heading:has(+ .merchant-links), .home-content > .merchant-links { display: none; }
+  .home-merchant-entry { margin: var(--space-6) 0 0; max-width: 480px; }
+  /* The footer carries the merchant links on a computer, so the home does not repeat them. */
+  .home-merchant-more { display: none; }
   .search-input-wrap, .notice-board { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
   .notice-board { padding: var(--space-5); }
   .search-input-wrap { max-width: 640px; }
@@ -163,6 +163,9 @@
   .business-head .screen-title { font-size: 36px; }
   .store-facts { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; column-gap: var(--space-5); }
   .closed-notice, .plan-showcase, .plan-tools, .plan-demo-band { margin-left: 0; margin-right: 0; }
+  .most-ordered-row { grid-template-columns: repeat(3, minmax(0, 180px)); } /* 12/12: cards keep a phone-like size beside the slip */
+  .store-about { margin-left: 0; margin-right: 0; }
+  .store-about-body { margin: 0; }
   /* The slip beside the menu already says how to order; the phone's "toque" hint and the repeated demo line go. */
   .business-layout:has(.desktop-cart-panel) .business-plan-scope > .demo-footer-note:last-child, .home-content > .demo-footer-note:last-child { display: none; }
   .menu-section-tabs { top: var(--nav-height); margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }

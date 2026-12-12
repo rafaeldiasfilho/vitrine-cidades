@@ -63,7 +63,7 @@
 .ad-frame-tall .menu-product-line { flex-wrap: wrap; gap: 4px; }
 
 /* --- Shelf, search (the product view lives in styles_showcases.css) ------------------------------------------ */
-.shelf-item-emoji .ad-picture { width: 64px; height: 64px; border-radius: 12px; font-size: 64px; box-shadow: 0 6px 10px rgba(0, 0, 0, .2); }
+.shelf-item-emoji .ad-picture { width: 100%; height: 100%; border-radius: 0; font-size: 40px; box-shadow: none; }
 .shelf-item-emoji .ad-caption, .shelf-item-emoji .ad-badge { display: none; }
 .business-row-ad { overflow: hidden; font-size: 50px; }
 .business-row-ad .ad-caption, .business-row-ad .ad-badge { display: none; }

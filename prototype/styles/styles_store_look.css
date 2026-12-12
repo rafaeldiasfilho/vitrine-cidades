@@ -37,10 +37,8 @@
 @keyframes look-fade { 0%, 35% { opacity: 0; } 50%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes look-wipe { 0%, 35% { clip-path: inset(100% 0 0 0); } 55%, 90% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
 
-.look-shelf { position: absolute; inset: 8px 6px 14px; display: flex; gap: 4px; align-items: flex-end; border-bottom: 5px solid var(--tag-ink); }
-.look-shelf-item { position: relative; inset: auto; flex: 1; height: 34px; border-radius: 6px; animation: look-pop 2.8s ease-in-out infinite; }
-.look-shelf-item:nth-child(2) { animation-delay: 0.25s; }
-.look-shelf-item:nth-child(3) { animation-delay: 0.5s; }
+.look-shelf { position: absolute; inset: 10px 6px; display: flex; gap: 4px; align-items: stretch; }
+.look-shelf-item { position: relative; inset: auto; flex: 1; border-radius: 6px; border: 1px solid var(--line); }
 .look-shelf-item.look-pic-emoji { font-size: 20px; }
 @keyframes look-pop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
 
